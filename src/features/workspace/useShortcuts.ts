@@ -32,6 +32,31 @@ export function useShortcuts(actions: ShortcutActions) {
   const plan = usePlanStore()
   const selection = useSelectionStore()
 
+  /** Shortcuts with Ctrl (or Cmd on macOS). */
+  const withModifier: Record<string, (e: KeyboardEvent) => void> = {
+    z: (e) => (e.shiftKey ? project.redo() : project.undo()),
+    y: () => project.redo(),
+    s: () => actions.save(),
+    o: () => actions.open(),
+    a: () => selection.set(Object.keys(plan.level.walls).map((id) => ({ kind: 'wall', id }))),
+  }
+
+  /** Single-key shortcuts. Tool keys come from BUILD_TOOLS. */
+  const plain: Record<string, () => void> = {
+    delete: () => actions.deleteSelection(),
+    backspace: () => actions.deleteSelection(),
+    escape: () => selection.clear(),
+    f: () => actions.fit(),
+    g: () => (editor.snap.grid = !editor.snap.grid),
+    '+': () => actions.zoomBy(1.25),
+    '=': () => actions.zoomBy(1.25),
+    '-': () => actions.zoomBy(0.8),
+    '1': () => (editor.layout = '2d'),
+    '2': () => (editor.layout = 'split'),
+    '3': () => (editor.layout = '3d'),
+  }
+  for (const t of BUILD_TOOLS) plain[t.key.toLowerCase()] = () => (editor.tool = t.id)
+
   function onKey(e: KeyboardEvent) {
     if (isTyping(e)) return
     if (actions.forwardToPlan(e)) {
@@ -40,29 +65,16 @@ export function useShortcuts(actions: ShortcutActions) {
     }
     if (e.type !== 'keydown') return
 
-    const mod = e.ctrlKey || e.metaKey
     const key = e.key.toLowerCase()
-    const handled = (() => {
-      if (mod && key === 'z' && !e.shiftKey) return (project.undo(), true)
-      if ((mod && key === 'z' && e.shiftKey) || (mod && key === 'y')) return (project.redo(), true)
-      if (mod && key === 's') return (actions.save(), true)
-      if (mod && key === 'o') return (actions.open(), true)
-      if (mod && key === 'a') {
-        selection.set(Object.keys(plan.level.walls).map((id) => ({ kind: 'wall' as const, id })))
-        return true
-      }
-      if (mod || e.altKey) return false
-      if (key === 'delete' || key === 'backspace') return (actions.deleteSelection(), true)
-      if (key === 'escape') return (selection.clear(), true)
-      if (key === 'f') return (actions.fit(), true)
-      if (key === 'g') return ((editor.snap.grid = !editor.snap.grid), true)
-      if (key === '+' || key === '=') return (actions.zoomBy(1.25), true)
-      if (key === '-') return (actions.zoomBy(0.8), true)
-      const tool = BUILD_TOOLS.find((t) => t.key.toLowerCase() === key)
-      if (tool) return ((editor.tool = tool.id), true)
-      return false
-    })()
-    if (handled) e.preventDefault()
+    const action =
+      e.ctrlKey || e.metaKey
+        ? withModifier[key]
+        : e.altKey
+          ? undefined
+          : (plain[key] as ((e: KeyboardEvent) => void) | undefined)
+    if (!action) return
+    e.preventDefault()
+    action(e)
   }
 
   onMounted(() => {

@@ -11,6 +11,7 @@ import { distance } from '@/core/geometry/vec2'
 import { containsPoint } from '@/core/geometry/polygon'
 import { addOpening, swingIntoRoom } from '@/core/operations/openings'
 import { updateRoom } from '@/core/operations/rooms'
+import { setAutoRoofKind } from '@/core/operations/roofs'
 import { addWall } from '@/core/operations/walls'
 import { deriveRooms } from '@/core/plan/rooms'
 
@@ -75,5 +76,7 @@ export function createSampleHouse(): Project {
     name(level, { x: 700, y: 200 }, 'Bedroom', '#b89272')
     name(level, { x: 600, y: 600 }, 'Bathroom', '#cfd8dc')
     name(level, { x: 850, y: 600 }, 'Study', '#c8a27a')
+
+    setAutoRoofKind(level, 'hip')
   })
 }

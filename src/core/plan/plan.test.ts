@@ -204,3 +204,50 @@ describe('door swing', () => {
     expect(level.openings[id]!.flipped).toBe(sides.left === null)
   })
 })
+
+describe('outlines and roofs', () => {
+  it('finds the outline of a building with inner rooms', async () => {
+    const { detectOutlines } = await import('./rooms')
+    const { area, signedArea } = await import('../geometry/polygon')
+    const level = createLevel('L')
+    rect(level, 0, 0, 400, 300)
+    addWall(level, vec(200, 0), vec(200, 300))
+    const outlines = detectOutlines(level)
+    expect(outlines).toHaveLength(1)
+    expect(area(outlines[0]!)).toBe(120000)
+    expect(signedArea(outlines[0]!)).toBeGreaterThan(0)
+  })
+
+  it('grows a polygon outward', async () => {
+    const { offsetPolygon, area } = await import('../geometry/polygon')
+    const square = [vec(0, 0), vec(100, 0), vec(100, 100), vec(0, 100)]
+    const grown = offsetPolygon(square, 10)
+    expect(area(grown)).toBeCloseTo(120 * 120)
+    expect(grown[0]).toEqual({ x: -10, y: -10 })
+  })
+
+  it('builds a gable roof with its ridge at the expected height', async () => {
+    const { buildRoofShape } = await import('./roofShape')
+    const outline = [vec(0, 0), vec(800, 0), vec(800, 600), vec(0, 600)]
+    const shape = buildRoofShape({
+      outline,
+      baseHeight: 270,
+      roof: { kind: 'gable', pitch: 45, overhang: 0, thickness: 20, direction: 0 },
+    })
+    expect(shape.surfaces).toHaveLength(2)
+    expect(shape.gables).toHaveLength(2)
+    const top = Math.max(...shape.surfaces.flat().map((p) => p.z))
+    expect(top).toBeCloseTo(270 + 300)
+  })
+
+  it('builds hip and shed roofs', async () => {
+    const { buildRoofShape } = await import('./roofShape')
+    const outline = [vec(0, 0), vec(800, 0), vec(800, 600), vec(0, 600)]
+    const base = { pitch: 30, overhang: 40, thickness: 20, direction: 0 }
+    const hip = buildRoofShape({ outline, baseHeight: 270, roof: { ...base, kind: 'hip' } })
+    expect(hip.surfaces).toHaveLength(4)
+    const shed = buildRoofShape({ outline, baseHeight: 270, roof: { ...base, kind: 'shed' } })
+    expect(shed.surfaces).toHaveLength(1)
+    expect(shed.gables).toHaveLength(3)
+  })
+})

@@ -4,8 +4,9 @@ Design a house in 2D and see it in 3D: walls, doors and windows, rooms, roofs, m
 furniture. The goal is a build mode in the spirit of life-simulation games, with a precise
 2D plan editor next to the 3D view.
 
-> **Status:** being rebuilt. The new 2D editor is the main screen. The 3D view, materials,
-> furniture, roofs and multiple levels come next. The old editor is still at `/legacy`.
+> **Status:** being rebuilt. The 2D plan editor and the 3D view (walls, doors and windows,
+> floors, ceilings, roofs, cutaway) work. Paint and materials, furniture, multiple levels and
+> the exterior come next. The old editor is still at `/legacy`.
 > See [docs/architecture.md](docs/architecture.md).
 
 ## Using the editor
@@ -22,8 +23,17 @@ furniture. The goal is a build mode in the spirit of life-simulation games, with
 | `Ctrl+S` / `Ctrl+O` | Save / open a `.house.json` file            |
 | `F`, `+`, `-`       | Fit, zoom in, zoom out                      |
 | `G`                 | Toggle grid snapping                        |
+| `1` / `2` / `3`     | Plan only / plan and 3D side by side / 3D   |
 | `Alt` (held)        | Draw without snapping                       |
 | `Space` + drag      | Pan (or middle mouse button)                |
+
+In the 3D view, drag to orbit, right-drag to pan, scroll to zoom and click to select. The
+toolbar switches between **Walls up**, **Cutaway** (walls between the camera and the rooms
+are cut down) and **Walls down**, and shows or hides the roof.
+
+To trace an existing plan, open the inspector with nothing selected, add a **Background
+picture**, press **Calibrate**, click both ends of a line whose real length you know, type
+that length and press Enter.
 
 The project is also saved in the browser automatically.
 
@@ -58,7 +68,7 @@ src/
     history/    undo/redo
     units/      metric and imperial lengths
   stores/       Pinia stores: project, editor, selection
-  features/     workspace, editor2d, inspector, project (viewer3d and catalog later)
+  features/     workspace, editor2d, viewer3d, inspector, project (catalog later)
   ui/           shared UI components
   legacy/       the old editor, kept running until it is replaced
 public/assets/  3D models and textures, served as static files

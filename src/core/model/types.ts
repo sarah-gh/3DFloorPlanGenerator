@@ -128,8 +128,13 @@ export interface Level {
 }
 
 /** A reference image (a scanned plan) shown under the 2D editor. */
+/** A reference picture (scan or photo of a plan) shown under the 2D plan for tracing. */
 export interface BackgroundImage {
   dataUrl: string
+  /** Size of the picture in pixels. */
+  width: number
+  height: number
+  /** Plan position of the picture's top-left corner. */
   position: Vec2
   /** Centimeters per image pixel, set by calibrating against a known length. */
   scale: number

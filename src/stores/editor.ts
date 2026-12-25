@@ -4,7 +4,21 @@ import { DEFAULTS } from '@/core/model/defaults'
 import type { WallKind } from '@/core/model/types'
 import { useProjectStore } from './project'
 
-export type BuildTool = 'select' | 'wall' | 'room' | 'door' | 'window' | 'arch' | 'measure'
+export type BuildTool =
+  | 'select'
+  | 'wall'
+  | 'room'
+  | 'door'
+  | 'window'
+  | 'arch'
+  | 'measure'
+  /** Not on the tool rail: started from the Background section of the inspector. */
+  | 'calibrate'
+
+export type ViewLayout = '2d' | '3d' | 'split'
+
+/** How walls are shown in 3D. */
+export type WallDisplay = 'up' | 'cutaway' | 'down'
 
 export interface SnapSettings {
   grid: boolean
@@ -32,6 +46,11 @@ export const useEditorStore = defineStore('editor', () => {
   const tool = ref<BuildTool>('select')
   const activeLevelId = ref(projectStore.project.levelOrder[0]!)
   const showDimensions = ref(true)
+  const layout = ref<ViewLayout>('split')
+  const wallDisplay = ref<WallDisplay>('cutaway')
+  const showRoof = ref(true)
+  /** Bumped to ask the plan view to fit everything in view. */
+  const fitRequest = ref(0)
   const snap = ref<SnapSettings>({
     grid: true,
     gridSize: 10,
@@ -57,5 +76,16 @@ export const useEditorStore = defineStore('editor', () => {
     },
   )
 
-  return { tool, activeLevelId, showDimensions, snap, wallOptions, openingOptions }
+  return {
+    tool,
+    activeLevelId,
+    showDimensions,
+    layout,
+    wallDisplay,
+    showRoof,
+    fitRequest,
+    snap,
+    wallOptions,
+    openingOptions,
+  }
 })

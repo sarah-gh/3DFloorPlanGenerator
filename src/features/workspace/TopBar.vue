@@ -1,9 +1,17 @@
 <script setup lang="ts">
 import AppIcon from '@/ui/AppIcon.vue'
 import IconButton from '@/ui/IconButton.vue'
+import SegmentedControl from '@/ui/SegmentedControl.vue'
+import { useEditorStore, type ViewLayout } from '@/stores/editor'
 import { useProjectStore } from '@/stores/project'
 
 const project = useProjectStore()
+const editor = useEditorStore()
+const layouts: { value: ViewLayout; label: string }[] = [
+  { value: '2d', label: 'Plan' },
+  { value: 'split', label: 'Split' },
+  { value: '3d', label: '3D' },
+]
 defineEmits<{ new: []; open: []; save: []; sample: [] }>()
 </script>
 
@@ -15,6 +23,12 @@ defineEmits<{ new: []; open: []; save: []; sample: [] }>()
       <span class="sep">/</span>
       <span class="name">{{ project.project.name }}</span>
     </div>
+    <SegmentedControl
+      :value="editor.layout"
+      :options="layouts"
+      title="Layout (1, 2, 3)"
+      @change="(v) => (editor.layout = v)"
+    />
     <div class="group">
       <IconButton icon="file" label="New" show-label @click="$emit('new')" />
       <IconButton icon="folder" label="Open" shortcut="Ctrl+O" show-label @click="$emit('open')" />

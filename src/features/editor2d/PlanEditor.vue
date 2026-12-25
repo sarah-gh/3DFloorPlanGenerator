@@ -6,12 +6,14 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Vec2 } from '@/core/model/types'
+import { backgroundBounds } from '@/core/operations/background'
 import { useEditorStore } from '@/stores/editor'
 import { usePlanStore } from '@/stores/plan'
 import { createViewport } from './viewport'
 import { createToolContext } from './tools/context'
 import { createTools } from './tools'
 import type { PlanPointerEvent } from './tools/types'
+import BackgroundLayer from './layers/BackgroundLayer.vue'
 import GridLayer from './layers/GridLayer.vue'
 import RoomsLayer from './layers/RoomsLayer.vue'
 import WallsLayer from './layers/WallsLayer.vue'
@@ -107,9 +109,14 @@ function onWheel(e: WheelEvent) {
   viewport.zoomAt(localPoint(e), factor)
 }
 
-/** Fits the whole level in view. */
+/** Fits the whole level in view, and the background picture if there is one. */
 function fitToPlan() {
   const points = Object.values(plan.level.nodes).map((n) => n.position)
+  const bg = ctx.project.project.background
+  if (bg) {
+    const b = backgroundBounds(bg)
+    points.push({ x: b.x, y: b.y }, { x: b.x + b.width, y: b.y + b.height })
+  }
   if (points.length > 0) viewport.fit(points)
 }
 
@@ -126,6 +133,11 @@ function handleKey(e: KeyboardEvent): boolean {
   if (e.type !== 'keydown') return false
   return tool.value.onKeyDown?.(e) ?? false
 }
+
+watch(
+  () => editor.fitRequest,
+  () => fitToPlan(),
+)
 
 let resizeObserver: ResizeObserver | null = null
 onMounted(() => {
@@ -169,13 +181,17 @@ defineExpose({
       <GridLayer :view="view" :grid-size="editor.snap.gridSize" />
       <g :transform="worldTransform">
         <RoomsLayer :px="px" />
+        <BackgroundLayer />
         <WallsLayer :px="px" :show-nodes="editor.tool === 'select'" />
         <OpeningsLayer />
         <DimensionsLayer v-if="editor.showDimensions" :px="px" />
         <OverlayLayer :overlay="tool.overlay.value" :px="px" />
       </g>
     </svg>
-    <div v-if="Object.keys(plan.level.walls).length === 0" class="empty">
+    <div
+      v-if="Object.keys(plan.level.walls).length === 0 && !ctx.project.project.background"
+      class="empty"
+    >
       <strong>Start with the Room tool (R) or the Wall tool (W)</strong>
       <span>Drag to draw a room, or click corner by corner to draw walls.</span>
     </div>

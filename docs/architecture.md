@@ -19,7 +19,8 @@ features/ ──▶ stores/ ──▶ core/
   - `editor2d/`: the SVG plan editor, its layers and its tools
   - `inspector/`: the panel that edits the selection
   - `project/`: saving, opening, autosave, the sample house
-  - `viewer3d/`, `catalog/`: coming in later phases
+  - `viewer3d/`: the Three.js view, built from the document
+  - `catalog/`: coming in a later phase
 - **`ui/`** holds generic components with no knowledge of houses.
 - **`legacy/`** is the previous editor. Nothing new may import from it. It is deleted once
   the new editor covers its features.
@@ -58,6 +59,9 @@ Computed from a level, never stored, and recomputed on every change (`stores/pla
   gets the inside or outside default.
 - `snap.ts`: snapping for tools (corner, wall, angle, alignment, grid, in that order).
 - `hitTest.ts`: what lies under the pointer.
+- `roofShape.ts`: roof surfaces from a building outline. Flat roofs follow the outline;
+  gable, hip and shed roofs are built over the outline's bounding rectangle, so on an L- or
+  T-shaped house they cover the whole rectangle.
 
 ## The 2D editor (`features/editor2d`)
 
@@ -69,6 +73,28 @@ new file plus one line in `tools/index.ts`.
 
 The SVG layers in `layers/` draw the plan in plan units (cm) inside one transformed group;
 text and strokes are sized in screen pixels with `px()` and `vector-effect`.
+
+The background picture (`project.background`) is drawn by `BackgroundLayer.vue` under the
+walls. The calibrate tool rescales it with `calibrateBackground` in `core/operations`.
+
+## The 3D view (`features/viewer3d`)
+
+- `build/` turns the document into Three.js objects and knows nothing about the camera.
+  `buildHouse.ts` makes one mesh per wall (full height and a cut-down copy), one per floor
+  and ceiling, procedural door and window models (`openingModels.ts`) and the roofs.
+  Wall meshes are built directly rather than with CSG: each face is split into strips at the
+  opening edges, and the openings get reveals. Material groups follow `WALL_SLOTS` (left
+  face, right face, top and ends), so each face gets its own finish. Every mesh carries a
+  `PickTag` (`userData.pick`) naming the wall, opening or room it stands for.
+- `engine/ViewerEngine.ts` owns the renderer, lights, camera controls, picking and the
+  selection highlight. It renders only when something changed.
+- `engine/wallDisplay.ts` decides per wall, from the camera, which version to show in
+  cutaway mode, and when the roof and ceilings are visible.
+- `Viewer3D.vue` rebuilds the model on the next frame after any document change and keeps
+  the selection in step with the 2D editor.
+
+Units: the document is in centimeters; the 3D root group is scaled by 0.01 so the scene is in
+meters.
 
 ## Changes and undo
 

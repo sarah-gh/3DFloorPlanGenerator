@@ -51,6 +51,18 @@ function prunedWallIds(level: Level): Set<Id> {
 
 /** Finds every enclosed face of the level's wall graph. */
 export function detectFaces(level: Level): DetectedFace[] {
+  return traceFaces(level).inner
+}
+
+/**
+ * The outer boundary of each building (each connected group of enclosing walls), as a
+ * polygon running clockwise on screen like room faces do. Used for roofs.
+ */
+export function detectOutlines(level: Level): Vec2[][] {
+  return traceFaces(level).outer.map((f) => [...f.polygon].reverse())
+}
+
+function traceFaces(level: Level): { inner: DetectedFace[]; outer: DetectedFace[] } {
   const wallIds = prunedWallIds(level)
   const outgoing = new Map<Id, HalfEdge[]>()
   const pos = (id: Id) => level.nodes[id]!.position
@@ -74,6 +86,7 @@ export function detectFaces(level: Level): DetectedFace[] {
   const key = (e: HalfEdge) => `${e.from}>${e.to}>${e.wallId}`
   const visited = new Set<string>()
   const faces: DetectedFace[] = []
+  const outer: DetectedFace[] = []
 
   for (const list of outgoing.values()) {
     for (const first of list) {
@@ -95,12 +108,13 @@ export function detectFaces(level: Level): DetectedFace[] {
       }
       const polygon = nodeIds.map((id) => ({ ...pos(id) }))
       // Interior faces run one way round; the outside of each building runs the other.
-      if (signedArea(polygon) > 1e-6) {
-        faces.push({ nodeIds, wallIds: faceWalls, polygon, area: area(polygon) })
-      }
+      const signed = signedArea(polygon)
+      const face = { nodeIds, wallIds: faceWalls, polygon, area: area(polygon) }
+      if (signed > 1e-6) faces.push(face)
+      else if (signed < -1e-6) outer.push(face)
     }
   }
-  return faces
+  return { inner: faces, outer }
 }
 
 /** A point guaranteed to lie inside the polygon, used to label it and to anchor its Room. */

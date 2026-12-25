@@ -1,10 +1,12 @@
 <script setup lang="ts">
 /** The main screen: top bar, tool rail, plan editor, inspector and status bar. */
-import { computed, ref } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import { createProject } from '@/core/model/factory'
 import { ProjectFormatError } from '@/core/model/serialize'
 import type { Project } from '@/core/model/types'
 import PlanEditor from '@/features/editor2d/PlanEditor.vue'
+// Three.js is large: load the 3D view in its own chunk, so the plan editor shows first.
+const Viewer3D = defineAsyncComponent(() => import('@/features/viewer3d/Viewer3D.vue'))
 import InspectorPanel from '@/features/inspector/InspectorPanel.vue'
 import { useInspector } from '@/features/inspector/useInspector'
 import { downloadProject, pickProjectFile } from '@/features/project/projectFile'
@@ -77,10 +79,15 @@ useShortcuts({
   <div class="workspace">
     <TopBar @new="newProject" @open="open" @save="save" @sample="loadSample" />
     <div class="body">
-      <ToolRail />
-      <main class="stage">
-        <ToolOptions />
-        <PlanEditor ref="planEditor" />
+      <ToolRail v-if="editor.layout !== '3d'" />
+      <main class="stage" :class="editor.layout">
+        <section v-if="editor.layout !== '3d'" class="pane plan" aria-label="Floor plan">
+          <ToolOptions />
+          <PlanEditor ref="planEditor" />
+        </section>
+        <section v-if="editor.layout !== '2d'" class="pane view3d" aria-label="3D view">
+          <Viewer3D />
+        </section>
       </main>
       <InspectorPanel />
     </div>
@@ -107,8 +114,16 @@ useShortcuts({
   min-height: 0;
 }
 .stage {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.pane {
   position: relative;
   flex: 1;
   min-width: 0;
+}
+.stage.split .plan {
+  border-right: 1px solid var(--border);
 }
 </style>
