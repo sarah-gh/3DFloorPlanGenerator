@@ -338,6 +338,169 @@ def rug():
     box("Field", (1.84, 1.24, 0.01), (0, 0, 0), m["rug"], 0.004)
 
 
+# Lighting --------------------------------------------------------------------------------
+
+
+def lamp_shade(name, r_bottom, r_top, height, z, mat):
+    """An open drum or cone shade, its bottom rim at height z."""
+    bpy.ops.mesh.primitive_cone_add(
+        vertices=40, radius1=r_bottom, radius2=r_top, depth=height, end_fill_type="NOTHING",
+        location=(0, 0, z + height / 2),
+    )
+    o = bpy.context.active_object
+    o.name = name
+    mod = o.modifiers.new("solid", "SOLIDIFY")
+    mod.thickness = 0.004
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    o.data.materials.append(mat)
+    smooth(o)
+    return o
+
+
+def floor_lamp():
+    m = mats()
+    shade = material("Lamp shade", "#efe6d2", 0.9)
+    cylinder("Base", 0.15, 0.025, (0, 0, 0), m["black"], bevel=0.008)
+    cylinder("Pole", 0.012, 1.38, (0, 0, 0.025), m["steel"], vertices=16)
+    lamp_shade("Shade", 0.22, 0.17, 0.3, 1.32, shade)
+    cylinder("Socket", 0.025, 0.06, (0, 0, 1.38), m["steel"], vertices=16)
+
+
+def table_lamp():
+    m = mats()
+    shade = material("Lamp shade", "#efe6d2", 0.9)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=0.09, location=(0, 0, 0.1))
+    body = bpy.context.active_object
+    body.name = "Body"
+    body.scale = (1, 1, 1.15)
+    bpy.ops.object.transform_apply(scale=True)
+    body.data.materials.append(material("Lamp ceramic", "#5f7f86", 0.25))
+    smooth(body)
+    cylinder("Neck", 0.012, 0.1, (0, 0, 0.19), m["steel"], vertices=16)
+    lamp_shade("Shade", 0.15, 0.11, 0.2, 0.25, shade)
+
+
+# Garden ----------------------------------------------------------------------------------
+
+
+def leafy(name, radius, location, mat, squash=1.0, seed=0, detail=3):
+    """A lumpy ball of foliage."""
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=detail, radius=radius, location=location)
+    o = bpy.context.active_object
+    o.name = name
+    o.scale = (1, 1, squash)
+    bpy.ops.object.transform_apply(scale=True)
+    tex = bpy.data.textures.new(f"{name} noise", "CLOUDS")
+    tex.noise_scale = radius * 0.6
+    tex.noise_depth = 2
+    mod = o.modifiers.new("lumps", "DISPLACE")
+    mod.texture = tex
+    mod.strength = radius * 0.35
+    mod.mid_level = 0.5
+    mod.texture_coords = "GLOBAL"
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    o.data.materials.append(mat)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    return o
+
+
+def tree_round():
+    bark = material("Bark", "#5b4433", 0.9)
+    leaves = material("Leaves", "#4f7a37", 0.85)
+    leaves_light = material("Leaves light", "#6b9443", 0.85)
+    bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=0.16, radius2=0.09, depth=2.0, location=(0, 0, 1.0))
+    trunk = bpy.context.active_object
+    trunk.name = "Trunk"
+    trunk.data.materials.append(bark)
+    smooth(trunk)
+    for i, (x, y, z, r) in enumerate(
+        [(0, 0, 3.0, 1.35), (0.75, 0.3, 2.55, 0.9), (-0.7, -0.35, 2.6, 0.95), (0.2, -0.7, 2.4, 0.8),
+         (-0.3, 0.75, 2.45, 0.85), (0.1, 0.1, 3.75, 0.85)]
+    ):
+        leafy(f"Crown {i}", r, (x, y, z), leaves if i % 2 == 0 else leaves_light, 0.9)
+
+
+def tree_conifer():
+    bark = material("Bark", "#5b4433", 0.9)
+    needles = material("Needles", "#2f5233", 0.85)
+    cylinder("Trunk", 0.12, 0.9, (0, 0, 0), bark, vertices=12)
+    for i, (z, r, h) in enumerate([(0.6, 1.25, 1.7), (1.5, 1.0, 1.6), (2.35, 0.75, 1.4), (3.1, 0.48, 1.25)]):
+        bpy.ops.mesh.primitive_cone_add(vertices=14, radius1=r, radius2=0.02, depth=h, location=(0, 0, z + h / 2))
+        o = bpy.context.active_object
+        o.name = f"Tier {i}"
+        tex = bpy.data.textures.new(f"Tier {i} noise", "CLOUDS")
+        tex.noise_scale = 0.25
+        o.modifiers.new("sub", "SUBSURF").levels = 1
+        bpy.ops.object.modifier_apply(modifier="sub")
+        mod = o.modifiers.new("lumps", "DISPLACE")
+        mod.texture = tex
+        mod.strength = 0.12
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+        o.data.materials.append(needles)
+        smooth(o)
+
+
+def hedge():
+    leaves = material("Hedge", "#3f6b2f", 0.9)
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.5))
+    o = bpy.context.active_object
+    o.name = "Hedge"
+    o.scale = (1.5, 0.6, 1.0)
+    bpy.ops.object.transform_apply(scale=True)
+    bev = o.modifiers.new("round", "BEVEL")
+    bev.width = 0.12
+    bev.segments = 3
+    bpy.ops.object.modifier_apply(modifier=bev.name)
+    sub = o.modifiers.new("sub", "SUBSURF")
+    sub.levels = 3
+    sub.subdivision_type = "SIMPLE"
+    bpy.ops.object.modifier_apply(modifier=sub.name)
+    tex = bpy.data.textures.new("Hedge noise", "CLOUDS")
+    tex.noise_scale = 0.12
+    tex.noise_depth = 2
+    mod = o.modifiers.new("leaves", "DISPLACE")
+    mod.texture = tex
+    mod.strength = 0.06
+    mod.texture_coords = "GLOBAL"
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    o.data.materials.append(leaves)
+    for p in o.data.polygons:
+        p.use_smooth = True
+
+
+def flower_bush(color):
+    """A round leafy bush dotted with flowers."""
+    import random
+
+    rng = random.Random(7)
+    leaves = material("Bush leaves", "#4a7a35", 0.85)
+    petals = material(f"Flowers {color}", color, 0.6)
+    bush = leafy("Bush", 0.32, (0, 0, 0.3), leaves, 0.85, detail=3)
+    # Flowers sit on the bush's surface, on its upper part.
+    spots = [v.co.copy() for v in bush.data.vertices if v.co.z > 0.22]
+    rng.shuffle(spots)
+    for i, co in enumerate(spots[:46]):
+        bpy.ops.mesh.primitive_ico_sphere_add(
+            subdivisions=1, radius=rng.uniform(0.025, 0.04), location=(co.x, co.y, co.z)
+        )
+        o = bpy.context.active_object
+        o.name = f"Flower {i}"
+        o.data.materials.append(petals)
+
+
+def flower_bush_red():
+    flower_bush("#c8323a")
+
+
+def flower_bush_pink():
+    flower_bush("#e58fb5")
+
+
+def flower_bush_yellow():
+    flower_bush("#f2c53d")
+
+
 GENERATORS = {
     "bed_single": bed_single,
     "bed_double": bed_double,
@@ -354,4 +517,12 @@ GENERATORS = {
     "vanity": vanity,
     "tv_stand": tv_stand,
     "rug": rug,
+    "floor_lamp": floor_lamp,
+    "table_lamp": table_lamp,
+    "tree_round": tree_round,
+    "tree_conifer": tree_conifer,
+    "hedge": hedge,
+    "flower_bush_red": flower_bush_red,
+    "flower_bush_pink": flower_bush_pink,
+    "flower_bush_yellow": flower_bush_yellow,
 }

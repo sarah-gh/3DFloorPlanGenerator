@@ -7,13 +7,14 @@ import FormRow from '@/ui/FormRow.vue'
 import LengthInput from '@/ui/LengthInput.vue'
 import SegmentedControl from '@/ui/SegmentedControl.vue'
 import SelectInput from '@/ui/SelectInput.vue'
-import { getOpeningStyle, stylesFor } from '@/core/openings/styles'
+import { getOpeningStyle, sizeForStyle, stylesFor } from '@/core/openings/styles'
 import { AREA_PRESETS } from '@/core/operations/areas'
 import { stairSteps } from '@/core/operations/stairs'
 import { finishDisplayColor } from '@/core/materials/catalog'
 import { usePlanStore } from '@/stores/plan'
 import { useEditorStore } from '@/stores/editor'
 import { useProjectStore } from '@/stores/project'
+import { useFurnitureStore } from '@/stores/furniture'
 
 const editor = useEditorStore()
 const project = useProjectStore()
@@ -32,6 +33,13 @@ const openingKind = computed(() =>
   editor.tool === 'door' || editor.tool === 'window' || editor.tool === 'arch' ? editor.tool : null,
 )
 const plan = usePlanStore()
+const hand = useFurnitureStore()
+
+/** Opens the furniture catalog at its garden plants. */
+function openGarden() {
+  hand.category = 'garden'
+  editor.tool = 'furniture'
+}
 /** A comfortable length for a flight up to the next floor: 26 cm per step. */
 const suggestedLength = computed(() => Math.round((stairSteps(plan.rise).count - 1) * 26))
 
@@ -48,7 +56,10 @@ function setStyle(id: string) {
   const options = editor.openingOptions[kind]
   const style = getOpeningStyle(id, kind)
   options.catalogId = style.id
-  if (options.width < style.minWidth) options.width = style.defaultWidth
+  const size = sizeForStyle(style, options)
+  options.width = size.width
+  options.height = size.height
+  if (kind === 'window') options.sillHeight = size.sillHeight
 }
 </script>
 
@@ -114,6 +125,7 @@ function setStyle(id: string) {
       <span class="dot" :style="{ background: finishDisplayColor(p.finish) }" />
       {{ p.name }}
     </button>
+    <button type="button" class="link" @click="openGarden">Plants &amp; trees…</button>
   </div>
   <div v-else-if="openingKind" class="options">
     <FormRow v-if="styleOptions.length > 1" label="Style">
@@ -186,13 +198,19 @@ function setStyle(id: string) {
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 15%);
 }
 .options {
+  /* Centered, but never wider than the pane: on a narrow pane the fields wrap instead of
+     spilling over the tool rail. */
   position: absolute;
   top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 12px;
+  right: 12px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 0 auto;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 8px 16px;
   padding: 6px 12px;
   border-radius: var(--radius-lg);
   background: var(--surface);

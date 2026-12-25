@@ -5,6 +5,8 @@ import { addWall } from '@/core/operations/walls'
 import { addOpening } from '@/core/operations/openings'
 import { computeWallOutlines } from '@/core/plan/wallOutline'
 import { vec } from '@/core/geometry/vec2'
+import { signedArea } from '@/core/geometry/polygon'
+import { openingOutline } from '@/core/openings/shape'
 import { buildWallGeometry, WALL_SLOTS } from './wallGeometry'
 
 /** Total triangle area of one material slot, and the average normal of that slot. */
@@ -28,14 +30,14 @@ function slotStats(g: THREE.BufferGeometry, slot: number) {
   return { area, normal: normal.normalize() }
 }
 
-function setup(withWindow: boolean) {
+function setup(withWindow: boolean, catalogId = 'w') {
   const level = createLevel('L')
   const [wallId] = addWall(level, vec(0, 0), vec(400, 0), { thickness: 20, height: 270 })
   if (withWindow) {
     addOpening(level, {
       wallId: wallId!,
       kind: 'window',
-      catalogId: 'w',
+      catalogId,
       offset: 200,
       width: 100,
       height: 120,
@@ -97,5 +99,25 @@ describe('wall geometry', () => {
       freeEnd: false,
     })
     expect(slotStats(g, WALL_SLOTS.left).area).toBeCloseTo(400 * 40)
+  })
+
+  it('cuts round and arched holes to their shape', () => {
+    for (const [id, shape] of [
+      ['window-round', 'round'],
+      ['window-arched', 'arched'],
+    ] as const) {
+      const { wall, outline, openings } = setup(true, id)
+      const g = buildWallGeometry({
+        wall,
+        outline,
+        openings,
+        height: 270,
+        freeStart: false,
+        freeEnd: false,
+      })
+      const hole = signedArea(openingOutline(shape, 100, 120))
+      expect(slotStats(g, WALL_SLOTS.left).area).toBeCloseTo(400 * 270 - hole, 0)
+      expect(slotStats(g, WALL_SLOTS.right).area).toBeCloseTo(400 * 270 - hole, 0)
+    }
   })
 })

@@ -345,5 +345,31 @@
     ],
     "source": "https://polyhaven.com/a/pavement_03",
     "license": "CC0-1.0"
+  },
+  {
+    "id": "farm_soil",
+    "name": "Farm Soil",
+    "authors": [
+      "Amal Kumar"
+    ],
+    "sizeCm": [
+      200,
+      200
+    ],
+    "source": "https://polyhaven.com/a/farm_soil",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "yellow_flower_mulch",
+    "name": "Yellow Flower Mulch",
+    "authors": [
+      "Dimitrios Savva"
+    ],
+    "sizeCm": [
+      200,
+      200
+    ],
+    "source": "https://polyhaven.com/a/yellow_flower_mulch",
+    "license": "CC0-1.0"
   }
 ]

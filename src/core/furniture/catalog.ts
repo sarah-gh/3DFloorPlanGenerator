@@ -17,6 +17,7 @@ export type FurnitureCategory =
   | 'living'
   | 'lighting'
   | 'decor'
+  | 'garden'
 
 /** Where an item goes: on the floor, hung on a wall, or hung from the ceiling. */
 export type FurniturePlacement = 'floor' | 'wall' | 'ceiling'
@@ -43,7 +44,22 @@ export interface FurnitureDef {
   surface?: FurnitureSurface
   /** A small item (a vase, books) that goes on top of tables and cabinets. */
   stackable?: boolean
+  /** The item gives off light (a lamp). */
+  light?: FurnitureLight
 }
+
+/**
+ * A lamp's light: where its bulb is (cm, in the item's frame: x along the width, y toward the
+ * front, z above the base), how bright (candela) and what color.
+ */
+export interface FurnitureLight {
+  at: [number, number, number]
+  power: number
+  color?: string
+}
+
+/** The warm white of an ordinary bulb. */
+export const LAMP_COLOR = '#ffd6a0'
 
 /**
  * The top of a piece of furniture: its height above the item's base, and the area on it in
@@ -72,6 +88,7 @@ export const FURNITURE_CATEGORIES: readonly { id: FurnitureCategory; label: stri
   { id: 'living', label: 'Living' },
   { id: 'lighting', label: 'Lighting' },
   { id: 'decor', label: 'Decor' },
+  { id: 'garden', label: 'Garden' },
 ]
 
 /** Footprint size (width, depth) of an item, for unknown ids a 50 cm square. */

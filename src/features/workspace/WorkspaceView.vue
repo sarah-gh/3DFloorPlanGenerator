@@ -131,6 +131,7 @@ useShortcuts({
   position: relative;
   flex: 1;
   min-width: 0;
+  overflow: hidden;
 }
 .stage.split .plan {
   border-right: 1px solid var(--border);

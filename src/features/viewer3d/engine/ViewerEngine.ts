@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import CameraControls from 'camera-controls'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import type { Vec2 } from '@/core/model/types'
+import { daylight, type Daylight } from '@/core/lighting/daylight'
 import {
   FLOOR_LIFT,
   isInactive,
@@ -40,8 +41,14 @@ export class ViewerEngine {
   readonly camera = new THREE.PerspectiveCamera(ORBIT_FOV, 1, 0.1, 2000)
   readonly controls: CameraControls
   private readonly sun = new THREE.DirectionalLight('#fff6e8', 2.2)
+  private readonly hemi = new THREE.HemisphereLight('#ffffff', '#9c9484', 0.8)
   /** Fill light for walk mode, where the ceilings keep the sun out. */
   private readonly indoor = new THREE.AmbientLight('#fff7ee', 0)
+  /** The light of the time of day, and the house's box the sun is fitted to. */
+  private light: Daylight = daylight(13)
+  private sunBox = new THREE.Box3(new THREE.Vector3(-3, 0, -3), new THREE.Vector3(3, 3, 3))
+  /** Environment maps by brightness, made when first needed (see `environmentAt`). */
+  private readonly environments = new Map<number, THREE.Texture>()
   private readonly clock = new THREE.Clock()
   private readonly highlightMaterial = new THREE.LineBasicMaterial({ color: HIGHLIGHT })
   private readonly highlightFill = new THREE.MeshBasicMaterial({
@@ -77,11 +84,9 @@ export class ViewerEngine {
     host.appendChild(this.renderer.domElement)
 
     this.scene.background = new THREE.Color(SKY)
-    const pmrem = new THREE.PMREMGenerator(this.renderer)
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-    pmrem.dispose()
+    this.scene.environment = this.environmentAt(1)
 
-    this.scene.add(new THREE.HemisphereLight('#ffffff', '#9c9484', 0.8))
+    this.scene.add(this.hemi)
     this.sun.castShadow = true
     this.sun.shadow.mapSize.set(2048, 2048)
     this.sun.shadow.bias = -0.0004
@@ -171,7 +176,7 @@ export class ViewerEngine {
     this.camera.near = 0.05
     this.camera.fov = WALK_FOV
     this.camera.updateProjectionMatrix()
-    this.indoor.intensity = 1.1
+    this.walkLight()
     const eye = new THREE.Vector3(at.x / 100, floor / 100 + EYE, at.y / 100)
     const look = eye.clone().addScaledVector(dir, LOOK_AHEAD)
     void c.setLookAt(eye.x, eye.y, eye.z, look.x, look.y, look.z, false)
@@ -434,7 +439,7 @@ export class ViewerEngine {
     this.controls.dispose()
     this.highlightMaterial.dispose()
     this.highlightFill.dispose()
-    this.scene.environment?.dispose()
+    for (const t of this.environments.values()) t.dispose()
     this.renderer.dispose()
     this.renderer.domElement.remove()
   }
@@ -447,12 +452,71 @@ export class ViewerEngine {
     this.highlights.length = 0
   }
 
-  /** Points the sun from the south-west, high, and fits its shadow to the house. */
+  /** Sets the light of a time of day: sun (or moon), sky, ambient light and reflections. */
+  setDaylight(light: Daylight) {
+    this.light = light
+    this.sun.color.set(light.sunColor)
+    this.sun.intensity = light.sunIntensity
+    this.hemi.color.set(light.ambientSky)
+    this.hemi.groundColor.set(light.ambientGround)
+    this.hemi.intensity = light.ambientIntensity
+    ;(this.scene.background as THREE.Color).set(light.skyColor)
+    this.host.style.background = light.skyColor
+    this.scene.environment = this.environmentAt(light.environment)
+    this.furniture.setLampLevel(0.3 + 0.7 * light.night)
+    this.walkLight()
+    this.fitSun(this.sunBox)
+    this.invalidate()
+  }
+
+  /** The walk-mode fill light, dimmed at night so lamps show. */
+  private walkLight() {
+    this.indoor.intensity = this.walk ? 1.1 * (1 - 0.85 * this.light.night) : 0
+  }
+
+  /**
+   * The room-like environment map, at a brightness (1 = day). Three.js 0.160 has no
+   * scene-wide environment intensity, so dimmer maps are made from a dimmed copy of the room,
+   * in 5% steps, and kept.
+   */
+  private environmentAt(level: number): THREE.Texture {
+    const step = Math.max(1, Math.round(Math.min(1, level) * 20))
+    let texture = this.environments.get(step)
+    if (!texture) {
+      const room = new RoomEnvironment()
+      const k = step / 20
+      // Dim what gives off light: the point light and the glowing panels (basic materials,
+      // some shared between meshes, so each once).
+      const dimmed = new Set<THREE.Material>()
+      room.traverse((o) => {
+        if (o instanceof THREE.Light) o.intensity *= k
+        if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshBasicMaterial) {
+          if (!dimmed.has(o.material)) o.material.color.multiplyScalar(k)
+          dimmed.add(o.material)
+        }
+      })
+      const pmrem = new THREE.PMREMGenerator(this.renderer)
+      texture = pmrem.fromScene(room, 0.04).texture
+      pmrem.dispose()
+      room.traverse((o) => {
+        if (o instanceof THREE.Mesh) {
+          o.geometry.dispose()
+          ;(o.material as THREE.Material).dispose()
+        }
+      })
+      this.environments.set(step, texture)
+    }
+    return texture
+  }
+
+  /** Points the sun along the time of day's direction and fits its shadow to the house. */
   private fitSun(box: THREE.Box3) {
+    this.sunBox = box.clone()
     const c = box.getCenter(new THREE.Vector3())
     const size = box.getSize(new THREE.Vector3())
     const r = Math.max(size.x, size.z, 6) * 0.75 + 4
-    this.sun.position.set(c.x - r * 0.8, r * 1.6, c.z + r * 1.1)
+    const d = this.light.direction
+    this.sun.position.set(c.x + d.x * r * 2, c.y + d.y * r * 2, c.z + d.z * r * 2)
     this.sun.target.position.copy(c)
     const cam = this.sun.shadow.camera
     cam.left = -r

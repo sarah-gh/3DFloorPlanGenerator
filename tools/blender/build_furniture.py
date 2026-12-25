@@ -249,6 +249,10 @@ def render_plan(size, path):
 def build(item):
     reset()
     credit = import_item(item)
+    if item.get("keep"):
+        for o in list(bpy.context.scene.objects):
+            if o.type == "MESH" and o.name not in item["keep"]:
+                bpy.data.objects.remove(o, do_unlink=True)
     bake_transforms()
     size = normalize(item.get("turn", 0))
     surface = measure_surface(size) if item.get("surface") else None
@@ -274,6 +278,8 @@ def build(item):
         entry["surface"] = surface
     if item.get("stackable"):
         entry["stackable"] = True
+    if item.get("light"):
+        entry["light"] = item["light"]
     print(f"BUILT {item['id']}: {entry['size']} cm, {before} -> {after} triangles")
     return entry
 

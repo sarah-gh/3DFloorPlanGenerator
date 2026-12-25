@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { getFurniture } from '@/core/furniture/catalog'
+import { getFurniture, type FurnitureCategory } from '@/core/furniture/catalog'
 import {
   blockedByWall,
   normalizeAngle,
@@ -55,6 +55,8 @@ export const useFurnitureStore = defineStore('furniture', () => {
   const catalogId = ref<string | null>(null)
   /** Rotation of the item in hand, when it is not against a wall. */
   const rotation = ref(0)
+  /** The catalog's open category (kept while the tool is closed). */
+  const category = ref<FurnitureCategory | 'all'>('all')
   const ghost = ref<FurnitureGhost | null>(null)
   let lastPoint: { point: Vec2; free: boolean; tolerance: number } | null = null
 
@@ -295,6 +297,7 @@ export const useFurnitureStore = defineStore('furniture', () => {
   }
 
   return {
+    category,
     catalogId,
     rotation,
     ghost,

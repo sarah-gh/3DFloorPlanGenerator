@@ -118,20 +118,32 @@ walls. The calibrate tool rescales it with `calibrateBackground` in `core/operat
   around the house is part of the model too. Groups of levels other than the active one
   are flagged `userData.inactive`, and picking and painting look through them.
   Wall meshes are built directly rather than with CSG: each face is split into strips at the
-  opening edges, and the openings get reveals. Material groups follow `WALL_SLOTS` (left
+  opening edges, and the openings get reveals. Arched and round openings are cut along their
+  profile (`openingProfile` in `core/openings/shape.ts`: bottom and top heights across the
+  width), so the strips break at every profile point and the reveals follow the curve. The
+  door and window models extrude the same outline (`openingOutline`), so frame, glass and
+  leaf fit the hole; their own geometries are flagged `userData.ownGeometry` and disposed
+  with the model. Material groups follow `WALL_SLOTS` (left
   face, right face, top and ends), so each face gets its own finish. Every mesh carries a
   `PickTag` (`userData.pick`) naming the wall, opening or room it stands for.
 - `engine/ViewerEngine.ts` owns the renderer, lights, camera controls, picking and the
   selection highlight. It renders only when something changed. Walk mode (`startWalk`) keeps
   the orbit controls but puts their target a centimeter in front of the eye, so dragging
   turns the head; keys move the eye, and rays against the active level's walls keep it from
-  walking through them.
+  walking through them. `setDaylight` applies the light of a time of day
+  (`core/lighting/daylight.ts`: sun direction, colors and strengths, sky, ambient light, how
+  dark it is): Three.js 0.160 has no scene-wide environment intensity, so dimmer environment
+  maps are made from a dimmed copy of the room environment, in 5% steps, and cached.
 - `engine/wallDisplay.ts` decides per wall, from the camera, which version to show in
   cutaway mode, and when the roof and ceilings are visible.
 - `furniture/FurnitureLayer.ts` keeps the furniture apart from the house model, matched by
   item id, so moving a chair changes one transform instead of rebuilding the walls.
   `furniture/modelCache.ts` loads each GLB once (Draco decoder in `public/assets/draco/`)
-  and hands out clones that share geometry and materials.
+  and hands out clones that share geometry and materials. Lamps (catalog items with a
+  `light`: bulb position, power, color) get a point light and a glowing bulb. At most 16
+  lamps give off real light at once and the first 4 cast shadows (so walls stop their light);
+  the active level's lamps come first. Lamp models do not cast shadows, since the bulb sits
+  inside the shade. By day lamps shine at 30%.
 - `Viewer3D.vue` rebuilds the house on the next frame after a change to the walls,
   openings, rooms, roofs, stairs or areas of a visible level, to the settings, or to the
   active level. It syncs the furniture layer (the furniture of every visible level, each
@@ -162,8 +174,14 @@ dropped over a top takes its height; the stackable items standing on an item ("r
 turn and get copied with it, and drop to the floor when it is deleted. In 3D, small things
 follow the point where the pointer meets the table top, not the floor under it.
 
-Door and window **styles** are opening `catalogId`s listed in `core/openings/styles.ts`; the
-plan symbol (`OpeningsLayer.vue`) and the 3D model (`build/openingModels.ts`) follow them.
+Door and window **styles** are opening `catalogId`s listed in `core/openings/styles.ts`, each
+with a shape (`rect`, `arched`, `round`) and default sizes; the plan symbol
+(`OpeningsLayer.vue`), the hole in the wall and the 3D model (`build/openingModels.ts`) follow
+them. An opening may override its frame and leaf colors (`frameColor`, `leafColor`); the
+material library keeps one tinted copy per color.
+
+Source entries in `tools/assets/furniture.json` may name `keep` (the objects to keep from a
+Poly Haven file that holds several plants) and `light` (copied into the catalog).
 
 ## Changes and undo
 

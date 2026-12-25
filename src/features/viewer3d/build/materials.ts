@@ -3,6 +3,7 @@
  * surfaces with the same finish share one material and one set of textures.
  */
 import * as THREE from 'three'
+import { DEFAULT_FRAME_COLOR, DEFAULT_LEAF_COLOR } from '@/core/openings/styles'
 import { getMaterial, type MaterialDef } from '@/core/materials/catalog'
 import type { SurfaceFinish } from '@/core/model/types'
 import { textureUrl, type TextureMap } from '@/features/materials/textures'
@@ -69,8 +70,8 @@ export class MaterialLibrary {
   /** Fixed materials for trim, frames and glass. */
   readonly wallTop = new THREE.MeshStandardMaterial({ color: '#4a4f57', roughness: 0.9 })
   readonly reveal = new THREE.MeshStandardMaterial({ color: '#ece9e3', roughness: 0.9 })
-  readonly frame = new THREE.MeshStandardMaterial({ color: '#f4f2ee', roughness: 0.5 })
-  readonly doorLeaf = new THREE.MeshStandardMaterial({ color: '#9c7350', roughness: 0.55 })
+  readonly frame = new THREE.MeshStandardMaterial({ color: DEFAULT_FRAME_COLOR, roughness: 0.5 })
+  readonly doorLeaf = new THREE.MeshStandardMaterial({ color: DEFAULT_LEAF_COLOR, roughness: 0.55 })
   readonly metal = new THREE.MeshStandardMaterial({
     color: '#b9bcc0',
     roughness: 0.3,
@@ -85,7 +86,24 @@ export class MaterialLibrary {
     depthWrite: false,
   })
 
+  private readonly tints = new Map<string, THREE.MeshStandardMaterial>()
+
+  /** The frame or door leaf material in another color (a black frame, a green door). */
+  tinted(base: 'frame' | 'doorLeaf', color: string | undefined): THREE.MeshStandardMaterial {
+    if (!color) return this[base]
+    const key = `${base}|${color}`
+    let m = this.tints.get(key)
+    if (!m) {
+      m = this[base].clone()
+      m.color.set(color)
+      this.tints.set(key, m)
+    }
+    return m
+  }
+
   dispose() {
+    for (const m of this.tints.values()) m.dispose()
+    this.tints.clear()
     for (const m of this.cache.values()) m.dispose()
     this.cache.clear()
     for (const t of this.textures.values()) t.dispose()

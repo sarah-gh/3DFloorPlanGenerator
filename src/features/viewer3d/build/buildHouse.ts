@@ -313,7 +313,10 @@ function buildLevel(b: LevelBuild): void {
       )
       opModel.applyMatrix4(basis)
       opModel.position.set(center.x, 0, center.y)
-      opModel.traverse((o) => tag(o, { kind: 'opening', id: opening.id }))
+      opModel.traverse((o) => {
+        tag(o, { kind: 'opening', id: opening.id })
+        if (o.userData.ownGeometry) geometries.push((o as THREE.Mesh).geometry)
+      })
       group.add(opModel)
       entry.openings.push(opModel)
     }

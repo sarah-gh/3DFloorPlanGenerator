@@ -6,8 +6,8 @@ furniture. The goal is a build mode in the spirit of life-simulation games, with
 
 > **Status:** being rebuilt. The 2D plan editor, the 3D view (walls, doors and windows,
 > floors, ceilings, roofs, cutaway), painting with real materials, furniture, several floors
-> with stairs, and the garden (fences, lawns, patios, paths) work. Export and onboarding come
-> next. The old editor is still at `/legacy`.
+> with stairs, the garden (fences, lawns, flower beds, plants and trees), day and night and
+> lamps work. Export and onboarding come next. The old editor is still at `/legacy`.
 > See [docs/architecture.md](docs/architecture.md).
 
 ## Using the editor
@@ -65,8 +65,24 @@ painting work as usual. `Esc` leaves it.
 
 Every tool button shows its name, shortcut and what it does when the pointer rests on it.
 
-Doors and windows come in several styles (panel, glazed, French, sliding; casement, grid,
-sliding, single pane): pick one in the tool options before placing, or in the inspector.
+Doors and windows come in many styles, pick one in the tool options before placing, or in
+the inspector:
+
+- doors: panel, flush, glazed, arched, with a transom (glass above), with side lights,
+  French, sliding glass, barn (slides on a rail along the wall);
+- windows: casement, with a top light, arched, round, floor to ceiling, grid, sliding,
+  single pane;
+- arches: square or round-topped.
+
+Width, height and (for windows) sill height can be set freely; a style brings sensible
+sizes when you switch to it. The inspector also sets the **frame color** and, for doors, the
+**door color**.
+
+**Day and night.** The sun button at the right of the 3D toolbar sets the time of day: drag
+the slider or pick Morning, Noon, Sunset or Night. The sun moves and the sky, light and
+shadows follow. **Lamps** (Furniture › Lighting: ceiling lamps, pendants, chandeliers, floor,
+table, desk and wall lamps) give off light; they show best at night. Switch one in the
+inspector, or all of them from the sun button.
 
 **Floors.** The floor switcher at the bottom left of the plan moves between floors and adds
 one on top: either with the same outside walls as the floor below, or empty. Each floor sits
@@ -77,9 +93,12 @@ the 3D view shows the active floor with the floors under it (floors above are hi
 floor height, and they cut an opening in the floor above. `R` turns them while placing.
 
 **Garden.** **Fences** (`E`) are drawn like walls but do not make rooms. **Outdoor areas**
-(`L`) are lawns, patios, paths, driveways, gravel and decks: pick one in the tool options,
-then drag a rectangle or click the corners (close it on the first corner, with a double-click
-or with Enter). Paint them, stairs and fences like any other surface.
+(`L`) are lawns, patios, paths, driveways, gravel, decks, flower beds (soil) and mulch beds:
+pick one in the tool options, then drag a rectangle or click the corners (close it on the
+first corner, with a double-click or with Enter). Paint them, stairs and fences like any
+other surface. **Plants** are in Furniture › Garden (or "Plants & trees…" in the area tool's
+options): flower bushes, flower patches and borders, a fern, a wild bush, a hedge, two kinds
+of tree, planters and an outdoor wall lantern.
 
 To trace an existing plan, open the inspector with nothing selected, add a **Background
 picture**, press **Calibrate**, click both ends of a line whose real length you know, type
@@ -114,7 +133,8 @@ src/
     model/      project document types, defaults, factories, file format
     materials/  material catalog, color palette, house styles
     furniture/  furniture catalog (generated) and placement: footprints, wall snapping
-    openings/   door, window and arch styles
+    openings/   door, window and arch styles, and their shapes (rectangular, arched, round)
+    lighting/   the light of a time of day
     geometry/   vectors, segments, polygons
     plan/       derived geometry: rooms, wall outlines, snapping, hit testing
     operations/ edits to the document (walls, openings, ...)
@@ -137,7 +157,8 @@ Material textures are from [Poly Haven](https://polyhaven.com) and are
 [public/assets/textures/polyhaven/credits.json](public/assets/textures/polyhaven/credits.json).
 
 Most furniture models are also from Poly Haven (CC0); the rest (beds, kitchen, bathroom,
-wardrobe, TV stand, rug) are modeled by `tools/blender/procedural_furniture.py`. Each item's
+wardrobe, TV stand, rug, floor and table lamps, flower bushes, trees, hedge) are modeled by
+`tools/blender/procedural_furniture.py`. Each item's
 source and authors are in [src/core/furniture/catalog.json](src/core/furniture/catalog.json)
 and shown in the inspector.
 

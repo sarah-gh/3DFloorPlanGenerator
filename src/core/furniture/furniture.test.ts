@@ -31,8 +31,24 @@ describe('furniture catalog', () => {
   it('has unique ids and sensible sizes', () => {
     expect(new Set(FURNITURE.map((d) => d.id)).size).toBe(FURNITURE.length)
     for (const d of FURNITURE) {
-      expect(d.size.every((v) => v > 0 && v < 400)).toBe(true)
+      // Trees may be taller than a room.
+      const max = d.category === 'garden' ? 800 : 400
+      expect(
+        d.size.every((v) => v > 0 && v < max),
+        d.id,
+      ).toBe(true)
       expect(d.credit.license).toBeTruthy()
+    }
+  })
+
+  it('gives every lamp a light inside its own box', () => {
+    const lamps = FURNITURE.filter((d) => d.light)
+    expect(lamps.length).toBeGreaterThanOrEqual(8)
+    for (const d of lamps) {
+      const [x, y, z] = d.light!.at
+      const [w, depth, h] = d.size
+      expect(Math.abs(x) <= w / 2 && Math.abs(y) <= depth / 2 && z >= 0 && z <= h, d.id).toBe(true)
+      expect(d.light!.power).toBeGreaterThan(0)
     }
   })
 

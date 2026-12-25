@@ -98,6 +98,19 @@ const move = (axis: 'x' | 'y', v: number) =>
     <FormRow v-if="standsOn" label="Stands on">
       <span>{{ standsOn }}</span>
     </FormRow>
+    <FormRow v-if="def?.light" label="Light" hint="Lamps light up the room, most visibly at night">
+      <IconButton
+        icon="bulb"
+        :label="item.lightOn === false ? 'Off: turn on' : 'On: turn off'"
+        show-label
+        :active="item.lightOn !== false"
+        @click="
+          patch(item.lightOn === false ? 'Turn lamp on' : 'Turn lamp off', {
+            lightOn: item.lightOn === false,
+          })
+        "
+      />
+    </FormRow>
     <FormRow v-if="carrying" label="Carries">
       <span>{{ carrying === 1 ? '1 thing' : `${carrying} things` }} that move with it</span>
     </FormRow>

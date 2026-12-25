@@ -66,3 +66,20 @@ const structuredCloneItem = (item: FurnitureItem): FurnitureItem => ({
   ...item,
   position: { ...item.position },
 })
+
+/** Whether an item is a lamp. */
+export const isLamp = (item: FurnitureItem) => getFurniture(item.catalogId)?.light !== undefined
+
+/** Switches every lamp on these levels on or off. Returns how many lamps there are. */
+export function switchLamps(levels: Iterable<Level>, on: boolean): number {
+  let count = 0
+  for (const level of levels) {
+    for (const item of Object.values(level.furniture)) {
+      if (!isLamp(item)) continue
+      count++
+      if (on) delete item.lightOn
+      else item.lightOn = false
+    }
+  }
+  return count
+}

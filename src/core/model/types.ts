@@ -73,6 +73,10 @@ export interface Opening {
   hingeSide: 'start' | 'end'
   /** Doors: swing toward the wall's left face (false) or right face (true). */
   flipped: boolean
+  /** Color of the frame (and window sashes); the style's own when missing. */
+  frameColor?: string
+  /** Doors: color of the leaf; the style's own when missing. */
+  leafColor?: string
 }
 
 /**
@@ -99,6 +103,8 @@ export interface FurnitureItem {
   rotation: number
   /** Optional color override for the catalog item's main material. */
   color?: string
+  /** For lamps: switched off when false (on by default). */
+  lightOn?: boolean
 }
 
 /**

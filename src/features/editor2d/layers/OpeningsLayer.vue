@@ -55,6 +55,24 @@ function shape(opening: Opening): OpeningShape | null {
     if (style === 'door-sliding') {
       sliding()
       jambs()
+    } else if (style === 'door-barn') {
+      // A leaf hung in front of the wall, a little wider than the gap.
+      const face = scale(swing, wall.thickness / 2 + 4)
+      const over = scale(dir, 4)
+      lines.push([add(sub(a, over), face), add(add(b, over), face)])
+      jambs()
+    } else if (style === 'door-sidelights') {
+      // A narrower leaf between two fixed glass panels.
+      const leafW = Math.min(95, (opening.width - 10) * 0.6)
+      const t = (1 - leafW / opening.width) / 2
+      const la = lerp(a, b, t)
+      const lb = lerp(a, b, 1 - t)
+      const hinge = opening.hingeSide === 'start' ? la : lb
+      const jamb = opening.hingeSide === 'start' ? lb : la
+      const l = leaf(hinge, jamb, swing, leafW)
+      lines.push(l.line, [a, la], [lb, b])
+      arcs.push(l.arc)
+      jambs()
     } else if (style === 'door-double') {
       const mid = lerp(a, b, 0.5)
       for (const l of [

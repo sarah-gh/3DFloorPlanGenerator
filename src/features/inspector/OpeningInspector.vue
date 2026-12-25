@@ -6,7 +6,16 @@ import FormRow from '@/ui/FormRow.vue'
 import IconButton from '@/ui/IconButton.vue'
 import LengthInput from '@/ui/LengthInput.vue'
 import SelectInput from '@/ui/SelectInput.vue'
-import { getOpeningStyle, stylesFor } from '@/core/openings/styles'
+import {
+  DEFAULT_FRAME_COLOR,
+  DEFAULT_LEAF_COLOR,
+  OPENING_COLOR_PRESETS,
+  getOpeningStyle,
+  hasColoredLeaf,
+  sizeForStyle,
+  stylesFor,
+} from '@/core/openings/styles'
+import ColorInput from '@/ui/ColorInput.vue'
 import { getWallLength } from '@/core/model/queries'
 import DeleteButton from './DeleteButton.vue'
 import InspectorSection from './InspectorSection.vue'
@@ -33,9 +42,10 @@ const styleOptions = computed(() =>
 function setStyle(id: string) {
   const next = getOpeningStyle(id, opening.value.kind)
   const room = wall.value ? getWallLength(plan.level, wall.value) : Infinity
-  const width =
-    opening.value.width < next.minWidth ? Math.min(next.defaultWidth, room) : opening.value.width
-  patch(`Change ${title.value.toLowerCase()} style`, { catalogId: next.id, width })
+  const size = sizeForStyle(next, opening.value, room)
+  // Doors and arches stand on the floor.
+  if (opening.value.kind !== 'window') size.sillHeight = 0
+  patch(`Change ${title.value.toLowerCase()} style`, { catalogId: next.id, ...size })
 }
 </script>
 
@@ -99,7 +109,76 @@ function setStyle(id: string) {
       />
     </FormRow>
   </InspectorSection>
+  <InspectorSection v-if="opening.kind !== 'arch'" title="Colors">
+    <FormRow label="Frame">
+      <div class="colors">
+        <ColorInput
+          label="Frame color"
+          :value="opening.frameColor ?? DEFAULT_FRAME_COLOR"
+          @commit="(c) => patch('Change frame color', { frameColor: c })"
+        />
+        <div class="presets">
+          <button
+            v-for="p in OPENING_COLOR_PRESETS"
+            :key="p.color"
+            class="swatch"
+            :class="{ on: (opening.frameColor ?? DEFAULT_FRAME_COLOR) === p.color }"
+            :style="{ background: p.color }"
+            :aria-label="`${p.name} frame`"
+            :title="p.name"
+            @click="patch('Change frame color', { frameColor: p.color })"
+          />
+        </div>
+      </div>
+    </FormRow>
+    <FormRow v-if="hasColoredLeaf(style)" label="Door">
+      <div class="colors">
+        <ColorInput
+          label="Door color"
+          :value="opening.leafColor ?? DEFAULT_LEAF_COLOR"
+          @commit="(c) => patch('Change door color', { leafColor: c })"
+        />
+        <div class="presets">
+          <button
+            v-for="p in OPENING_COLOR_PRESETS"
+            :key="p.color"
+            class="swatch"
+            :class="{ on: (opening.leafColor ?? DEFAULT_LEAF_COLOR) === p.color }"
+            :style="{ background: p.color }"
+            :aria-label="`${p.name} door`"
+            :title="p.name"
+            @click="patch('Change door color', { leafColor: p.color })"
+          />
+        </div>
+      </div>
+    </FormRow>
+  </InspectorSection>
   <InspectorSection title="Actions">
     <DeleteButton :label="`Delete ${title.toLowerCase()}`" @click="deleteSelection" />
   </InspectorSection>
 </template>
+
+<style scoped>
+.colors {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.swatch {
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.swatch.on {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+</style>

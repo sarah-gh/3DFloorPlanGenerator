@@ -6,7 +6,7 @@
  * which is a negative turn around the world's up axis.
  */
 import * as THREE from 'three'
-import { footprintSize } from '@/core/furniture/catalog'
+import { LAMP_COLOR, footprintSize, getFurniture } from '@/core/furniture/catalog'
 import type { FurnitureItem, Id } from '@/core/model/types'
 import type { FurnitureGhost } from '@/stores/furniture'
 import { FLOOR_LIFT, type PickTag } from '../build/buildHouse'
@@ -15,6 +15,51 @@ import { loadFurnitureModel } from './modelCache'
 interface Entry {
   group: THREE.Group
   catalogId: string
+  /** A lamp's light and glowing bulb, if the item is a lamp. */
+  lamp: THREE.Group | null
+  lightOn: boolean
+}
+
+/**
+ * At most this many lamps give off real light at once (each one costs every surface's
+ * shader); the others still glow. Lamps nearer the start of the list win.
+ */
+const MAX_LIGHTS = 16
+/** The first lamps also cast shadows, so walls stop their light (six shadow renders each). */
+const MAX_SHADOWS = 4
+/** How far (m) a lamp's light reaches. */
+const LAMP_RANGE = 6
+
+const bulbGeometry = new THREE.SphereGeometry(0.035, 12, 8)
+const bulbMaterials = new Map<string, THREE.MeshBasicMaterial>()
+function bulbMaterial(color: string) {
+  let m = bulbMaterials.get(color)
+  if (!m) {
+    m = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(2.5) })
+    m.toneMapped = false
+    bulbMaterials.set(color, m)
+  }
+  return m
+}
+
+/** The light and bulb of a lamp, in the item's frame (m). */
+function makeLamp(catalogId: string): THREE.Group | null {
+  const light = getFurniture(catalogId)?.light
+  if (!light) return null
+  const color = light.color ?? LAMP_COLOR
+  const lamp = new THREE.Group()
+  lamp.name = 'lamp'
+  lamp.position.set(light.at[0] / 100, light.at[2] / 100, light.at[1] / 100)
+  const point = new THREE.PointLight(color, light.power, LAMP_RANGE, 2)
+  point.name = 'lamp light'
+  point.userData.power = light.power
+  point.shadow.mapSize.set(512, 512)
+  point.shadow.bias = -0.002
+  point.shadow.camera.near = 0.05
+  const bulb = new THREE.Mesh(bulbGeometry, bulbMaterial(color))
+  bulb.raycast = () => {}
+  lamp.add(point, bulb)
+  return lamp
 }
 
 const placeholderMaterial = new THREE.MeshStandardMaterial({
@@ -63,7 +108,21 @@ export class FurnitureLayer {
    * Makes the scene show exactly these items. `floorOf` gives the elevation of the floor each
    * item stands on (its level's), in cm.
    */
+  /** How strongly lamps shine (1 at night; less by day, when the eye is used to the sun). */
+  private lampLevel = 1
+
+  setLampLevel(level: number) {
+    if (level === this.lampLevel) return
+    this.lampLevel = level
+    for (const entry of this.entries.values()) {
+      const point = entry.lamp?.getObjectByName('lamp light') as THREE.PointLight | undefined
+      if (point) point.intensity = point.userData.power * level
+    }
+    this.onChange()
+  }
+
   sync(items: readonly FurnitureItem[], floorOf: (item: FurnitureItem) => number = () => 0) {
+    let lights = 0
     const seen = new Set<Id>()
     for (const item of items) {
       seen.add(item.id)
@@ -77,11 +136,20 @@ export class FurnitureLayer {
         group.userData.pick = { kind: 'furniture', id: item.id } satisfies PickTag
         group.userData.catalogId = item.catalogId
         this.root.add(group)
-        entry = { group, catalogId: item.catalogId }
+        entry = { group, catalogId: item.catalogId, lamp: makeLamp(item.catalogId), lightOn: true }
         this.entries.set(item.id, entry)
-        this.fill(group, item.catalogId)
+        this.fill(entry)
       }
       setPose(entry.group, item, floorOf(item) + item.elevation)
+      if (entry.lamp) {
+        entry.lightOn = item.lightOn !== false
+        entry.lamp.visible = entry.lightOn
+        const point = entry.lamp.getObjectByName('lamp light') as THREE.PointLight
+        point.visible = entry.lightOn && lights < MAX_LIGHTS
+        point.castShadow = point.visible && lights < MAX_SHADOWS
+        point.intensity = point.userData.power * this.lampLevel
+        if (point.visible) lights++
+      }
     }
     for (const id of [...this.entries.keys()]) if (!seen.has(id)) this.remove(id)
     this.onChange()
@@ -151,8 +219,10 @@ export class FurnitureLayer {
     for (const id of [...this.entries.keys()]) this.remove(id)
   }
 
-  private fill(group: THREE.Group, catalogId: string) {
+  private fill(entry: Entry) {
+    const { group, catalogId, lamp } = entry
     group.add(placeholder(catalogId))
+    if (lamp) group.add(lamp)
     loadFurnitureModel(catalogId)
       .then((model) => {
         if (this.disposed || group.parent !== this.root || group.userData.catalogId !== catalogId)
@@ -160,6 +230,11 @@ export class FurnitureLayer {
         this.disposePlaceholders(group)
         group.clear()
         group.add(model)
+        if (lamp) {
+          // The bulb sits inside the fixture: its shade would shadow the whole room.
+          model.traverse((o) => (o.castShadow = false))
+          group.add(lamp)
+        }
         this.onChange()
       })
       .catch((error: unknown) => console.warn(`Could not load the model of ${catalogId}`, error))

@@ -87,7 +87,7 @@ export const BUILD_TOOLS: ToolEntry[] = [
     icon: 'tree',
     key: 'L',
     group: 'outdoor',
-    hint: 'Lawn, patio, path or deck: drag a rectangle or click corners',
+    hint: 'Lawn, patio, path, deck or flower bed: drag a rectangle or click corners. Plants and trees are in Furniture › Garden',
   },
   {
     id: 'measure',

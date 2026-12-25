@@ -67,6 +67,8 @@ export const useEditorStore = defineStore('editor', () => {
   const showRoof = ref(true)
   /** 3D camera: orbiting the house, or walking through it at eye height. */
   const cameraMode = ref<CameraMode>('orbit')
+  /** Time of day in the 3D view, in hours (13.5 = half past one). */
+  const timeOfDay = ref(13)
   /** Bumped to ask the plan view to fit everything in view. */
   const fitRequest = ref(0)
   const snap = ref<SnapSettings>({
@@ -106,6 +108,7 @@ export const useEditorStore = defineStore('editor', () => {
     wallDisplay,
     showRoof,
     cameraMode,
+    timeOfDay,
     fitRequest,
     snap,
     wallOptions,

@@ -11,6 +11,8 @@ export const AREA_PRESETS: readonly { id: string; name: string; finish: SurfaceF
   { id: 'pavers', name: 'Driveway', finish: { materialId: 'pavers', color: '#ffffff' } },
   { id: 'gravel', name: 'Gravel', finish: { materialId: 'gravel', color: '#ffffff' } },
   { id: 'deck', name: 'Deck', finish: { materialId: 'wood-planks', color: '#ffffff' } },
+  { id: 'bed', name: 'Flower bed', finish: { materialId: 'soil', color: '#ffffff' } },
+  { id: 'mulch', name: 'Mulch bed', finish: { materialId: 'mulch', color: '#ffffff' } },
 ]
 
 /** Adds an outdoor area. Points are stored clockwise on screen. Returns null if degenerate. */

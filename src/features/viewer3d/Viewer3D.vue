@@ -11,6 +11,8 @@ import { usePlanStore } from '@/stores/plan'
 import { useProjectStore } from '@/stores/project'
 import { useSelectionStore } from '@/stores/selection'
 import IconButton from '@/ui/IconButton.vue'
+import { daylight } from '@/core/lighting/daylight'
+import TimeOfDayControl from './TimeOfDayControl.vue'
 import AppButton from '@/ui/AppButton.vue'
 import { Vector3 } from 'three'
 import { area, centroid, containsPoint } from '@/core/geometry/polygon'
@@ -104,7 +106,8 @@ function syncFurniture() {
   const e = engine.value
   if (!e) return
   const floorOf = new Map<Id, number>()
-  const items = visibleLevels().flatMap((level) => {
+  // The active level first: its lamps get real light before those of the floors below.
+  const items = [...visibleLevels()].reverse().flatMap((level) => {
     const list = Object.values(level.furniture)
     for (const item of list) floorOf.set(item.id, level.elevation)
     return list
@@ -190,6 +193,11 @@ watch(
 )
 watch(() => hand.ghost, showGhost)
 watch(() => [editor.wallDisplay, editor.showRoof], applyDisplay)
+watch(
+  () => [engine.value, editor.timeOfDay] as const,
+  ([e, hour]) => e?.setDaylight(daylight(hour)),
+  { immediate: true },
+)
 
 /**
  * Where walking starts: in the selected room, the room in view, or the biggest room; a step
@@ -507,6 +515,8 @@ defineExpose({ fit: () => view('corner') })
         @click="view('corner')"
       />
       <IconButton icon="grid" label="Top view" hint="Look straight down" @click="view('top')" />
+      <span class="divider" />
+      <TimeOfDayControl />
     </div>
     <p v-if="walking" class="help">
       W A S D or arrow keys to walk · Shift to run · drag to look around · double-click the floor to
@@ -572,11 +582,16 @@ defineExpose({ fit: () => view('corner') })
   height: 100%;
 }
 .toolbar {
+  /* Centered, but kept inside the pane: on a narrow pane it wraps. */
   position: absolute;
   top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 12px;
+  right: 12px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 0 auto;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 5px 8px;
@@ -584,6 +599,7 @@ defineExpose({ fit: () => view('corner') })
   background: var(--surface);
   box-shadow: var(--shadow);
   white-space: nowrap;
+  z-index: 2;
 }
 .toggle {
   display: inline-flex;

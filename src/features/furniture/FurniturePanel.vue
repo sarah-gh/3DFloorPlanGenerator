@@ -15,7 +15,10 @@ const hand = useFurnitureStore()
 const editor = useEditorStore()
 const project = useProjectStore()
 
-const category = ref<FurnitureCategory | 'all'>('all')
+const category = computed({
+  get: () => hand.category,
+  set: (c: FurnitureCategory | 'all') => (hand.category = c),
+})
 const query = ref('')
 
 const categories = computed(() => [
