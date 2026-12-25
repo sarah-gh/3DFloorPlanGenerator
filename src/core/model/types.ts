@@ -1,0 +1,154 @@
+/**
+ * Project document model.
+ *
+ * Conventions:
+ * - All lengths are centimeters. All angles are degrees.
+ * - Plan coordinates: x grows to the right, y grows downward (screen space of the 2D editor).
+ *   The 3D viewer maps plan (x, y) to world (x, z) and uses y for elevation.
+ * - Collections are records keyed by id so that lookups are O(1) and ids stay stable.
+ * - The document holds only what the user authored. Derived data (room polygons, wall
+ *   outlines, roof meshes) is computed from it and never stored.
+ */
+
+export type Id = string
+
+export interface Vec2 {
+  x: number
+  y: number
+}
+
+export type UnitSystem = 'metric' | 'imperial'
+
+/** A color plus a material from the catalog, applied to one surface. */
+export interface SurfaceFinish {
+  materialId: string
+  color: string
+}
+
+/** A point where walls meet. Walls sharing a node are joined. */
+export interface WallNode {
+  id: Id
+  position: Vec2
+}
+
+export type WallKind = 'full' | 'half' | 'railing'
+
+/**
+ * A straight wall between two nodes.
+ * `left` and `right` are the two faces, as seen walking from the start node to the end node.
+ * Which face is interior or exterior is derived from the rooms around it.
+ */
+export interface Wall {
+  id: Id
+  startNodeId: Id
+  endNodeId: Id
+  kind: WallKind
+  thickness: number
+  height: number
+  left: SurfaceFinish
+  right: SurfaceFinish
+}
+
+export type OpeningKind = 'door' | 'window' | 'arch'
+
+/** A door, window or arch cut into one wall. It moves with its wall. */
+export interface Opening {
+  id: Id
+  wallId: Id
+  kind: OpeningKind
+  /** Catalog entry for the 3D model. */
+  catalogId: string
+  /** Distance from the wall's start node to the opening's center, along the wall. */
+  offset: number
+  width: number
+  height: number
+  /** Height of the bottom edge above the floor (0 for doors and arches). */
+  sillHeight: number
+  /** Doors: which end the hinge is on. */
+  hingeSide: 'start' | 'end'
+  /** Doors: swing toward the wall's left face (false) or right face (true). */
+  flipped: boolean
+}
+
+/**
+ * User data for a room. The room polygon itself is derived from the walls; this record
+ * is matched to a derived polygon by the polygon that contains `anchor`.
+ */
+export interface Room {
+  id: Id
+  name: string
+  anchor: Vec2
+  floor: SurfaceFinish
+  ceiling: {
+    enabled: boolean
+    finish: SurfaceFinish
+  }
+}
+
+export interface FurnitureItem {
+  id: Id
+  catalogId: string
+  position: Vec2
+  /** Height of the item's base above the level's floor. */
+  elevation: number
+  rotation: number
+  /** Optional color override for the catalog item's main material. */
+  color?: string
+}
+
+export type RoofKind = 'flat' | 'gable' | 'hip' | 'shed'
+
+export interface Roof {
+  id: Id
+  kind: RoofKind
+  /** Footprint polygon. Empty means: use the outline of the level's walls. */
+  outline: Vec2[]
+  pitch: number
+  overhang: number
+  thickness: number
+  /** Gable and shed roofs: direction of the ridge or slope, in degrees. */
+  direction: number
+  finish: SurfaceFinish
+}
+
+export interface Level {
+  id: Id
+  name: string
+  /** Height of this level's floor above ground. */
+  elevation: number
+  /** Default height for new walls on this level. */
+  wallHeight: number
+  nodes: Record<Id, WallNode>
+  walls: Record<Id, Wall>
+  openings: Record<Id, Opening>
+  rooms: Record<Id, Room>
+  furniture: Record<Id, FurnitureItem>
+  roofs: Record<Id, Roof>
+}
+
+/** A reference image (a scanned plan) shown under the 2D editor. */
+export interface BackgroundImage {
+  dataUrl: string
+  position: Vec2
+  /** Centimeters per image pixel, set by calibrating against a known length. */
+  scale: number
+  opacity: number
+}
+
+export interface ProjectSettings {
+  units: UnitSystem
+  defaultWallThickness: number
+  exteriorFinish: SurfaceFinish
+  interiorFinish: SurfaceFinish
+}
+
+export interface Project {
+  schemaVersion: number
+  id: Id
+  name: string
+  settings: ProjectSettings
+  /** Ordered bottom to top. */
+  levelOrder: Id[]
+  levels: Record<Id, Level>
+  background: BackgroundImage | null
+}
