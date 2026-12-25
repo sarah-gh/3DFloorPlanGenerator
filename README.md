@@ -24,6 +24,7 @@ and exports to PNG and PDF. See [docs/architecture.md](docs/architecture.md).
 | `P`                     | Paint walls, floors and the roof                     |
 | `B`                     | Furniture: pick from the catalog, click              |
 | `R` (item in hand)      | Turn it a quarter (`Shift+R`: 15°)                   |
+| `B` (item selected)     | Back to the furniture catalog                        |
 | `,` / `.`               | Turn selected furniture (`Shift`: 15°)               |
 | `Ctrl+D`                | Duplicate selected furniture                         |
 | `Delete`                | Delete the selection                                 |
@@ -50,13 +51,21 @@ offers whole-house styles.
 
 **Furniture** (`B`, or the sofa in the 3D toolbar) opens the catalog on the right. Pick an
 item and move the pointer over the plan or the 3D view: it backs onto a wall when it comes
-near one, and turns red where it would run into a wall. Click to place it, `Shift`+click to
-place another, `Alt` to place it without snapping; the catalog stays open for the next item,
-and `Esc` puts the item in hand back. Small things (vases, books, lamps, bowls) stand on the
-table, cabinet or counter under them, at its real height (measured from each model), and a
-table carries what stands on it when it is moved, turned or copied. With the Select tool,
-drag items to move them (in 2D or 3D); the inspector sets exact position, rotation and
-height.
+near one, and turns red where it would run into a wall. Before clicking, turn it with `R`
+(`Shift+R`: 15°) or the arrows and angle box on the catalog's "in hand" card. Click to place
+it: its details open in the inspector (color, position, height), and **Back to furniture**
+or `B` returns to the catalog. With **Keep placing** on (or with `Shift`+click), the item
+stays in hand to place several in a row. `Alt` places it without snapping, and `Esc` puts
+the item in hand back. Small things (vases, books, lamps, bowls) stand on the table, cabinet
+or counter under them, at its real height (measured from each model), and a table carries
+what stands on it when it is moved, turned or copied. With the Select tool, drag items to
+move them (in 2D or 3D); the inspector sets exact position, rotation and height.
+
+Every item's **color** can change: the inspector's swatches or picker color its main part (a
+sofa's fabric, a table's wood), keeping the texture's grain; "Original" undoes it. **Rugs**
+(Furniture › Rugs) are drawn by the app: the inspector changes their width, length, shape
+(rectangle or round), pattern (plain, border, stripes, checks, kilim, medallion) and both
+colors.
 
 **Walk mode** (`K`, or the walking figure in the 3D toolbar) puts the camera inside the house
 at eye height: `W` `A` `S` `D` or the arrow keys walk (`Shift` runs), dragging looks around,
@@ -169,7 +178,8 @@ Material textures are from [Poly Haven](https://polyhaven.com) and are
 [public/assets/textures/polyhaven/credits.json](public/assets/textures/polyhaven/credits.json).
 
 Most furniture models are also from Poly Haven (CC0); the rest (beds, kitchen, bathroom,
-wardrobe, TV stand, rug, floor and table lamps, flower bushes, trees, hedge) are modeled by
-`tools/blender/procedural_furniture.py`. Each item's
+wardrobe, TV stand, floor and table lamps, flower bushes, trees, hedge) are modeled by
+`tools/blender/procedural_furniture.py`, and rugs are drawn by the app
+(`features/furniture/rugPicture.ts`). Each item's
 source and authors are in [src/core/furniture/catalog.json](src/core/furniture/catalog.json)
 and shown in the inspector.

@@ -117,6 +117,9 @@ def decimate():
     ratio = TRIANGLE_BUDGET / before
     for o in meshes():
         bpy.context.view_layer.objects.active = o
+        # Modifiers cannot be applied over shape keys; furniture does not animate.
+        if o.data.shape_keys:
+            o.shape_key_clear()
         mod = o.modifiers.new("decimate", "DECIMATE")
         mod.ratio = ratio
         mod.use_collapse_triangulate = True
@@ -294,18 +297,25 @@ def main():
         with open(CATALOG, encoding="utf-8") as f:
             existing = {e["id"]: e for e in json.load(f)}
     built = {}
+    order = [i["id"] for i in items]
+
+    def write_catalog():
+        catalog = [built.get(i) or existing.get(i) for i in order]
+        catalog = [e for e in catalog if e]
+        os.makedirs(os.path.dirname(CATALOG), exist_ok=True)
+        with open(CATALOG, "w", encoding="utf-8") as f:
+            json.dump(catalog, f, indent=2)
+            f.write("\n")
+        return len(catalog)
+
     for item in items:
         if wanted and item["id"] not in wanted:
             continue
         built[item["id"]] = build(item)
-    order = [i["id"] for i in items]
-    catalog = [built.get(i) or existing.get(i) for i in order]
-    catalog = [e for e in catalog if e]
-    os.makedirs(os.path.dirname(CATALOG), exist_ok=True)
-    with open(CATALOG, "w", encoding="utf-8") as f:
-        json.dump(catalog, f, indent=2)
-        f.write("\n")
-    print(f"Catalog: {len(catalog)} items")
+        # Written after each item, so a failure later on keeps what was built so far.
+        if wanted:
+            write_catalog()
+    print(f"Catalog: {write_catalog()} items")
 
 
 main()

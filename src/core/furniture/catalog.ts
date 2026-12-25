@@ -6,6 +6,8 @@
  * `tools/assets/furniture.json` and rebuild.
  */
 import data from './catalog.json'
+import { RUG_PRESETS, RUG_THICKNESS } from './rugs'
+import type { ItemSize } from '../model/types'
 
 export type FurnitureCategory =
   | 'seating'
@@ -15,6 +17,7 @@ export type FurnitureCategory =
   | 'kitchen'
   | 'bathroom'
   | 'living'
+  | 'rugs'
   | 'lighting'
   | 'decor'
   | 'garden'
@@ -46,6 +49,8 @@ export interface FurnitureDef {
   stackable?: boolean
   /** The item gives off light (a lamp). */
   light?: FurnitureLight
+  /** Drawn by the app (rugs), with no model files; its size, pattern and colors can change. */
+  rug?: boolean
 }
 
 /**
@@ -72,7 +77,24 @@ export interface FurnitureSurface {
   round: boolean
 }
 
-export const FURNITURE: readonly FurnitureDef[] = data as FurnitureDef[]
+const RUGS: FurnitureDef[] = RUG_PRESETS.map((r) => ({
+  id: r.id,
+  name: r.name,
+  category: 'rugs',
+  placement: 'floor',
+  size: [r.size[0], r.size[1], RUG_THICKNESS],
+  triangles: 12,
+  credit: { source: 'procedural', authors: ['House Designer'], license: 'project' },
+  rug: true,
+}))
+
+export const FURNITURE: readonly FurnitureDef[] = [...(data as FurnitureDef[]), ...RUGS]
+
+/**
+ * What the catalog offers. The first, modeled rug ('rug') gave way to the drawn rugs, which
+ * can change; it stays in FURNITURE so projects that have one still show it.
+ */
+export const CATALOG: readonly FurnitureDef[] = FURNITURE.filter((d) => d.id !== 'rug')
 
 const byId = new Map(FURNITURE.map((d) => [d.id, d]))
 
@@ -86,14 +108,25 @@ export const FURNITURE_CATEGORIES: readonly { id: FurnitureCategory; label: stri
   { id: 'kitchen', label: 'Kitchen' },
   { id: 'bathroom', label: 'Bathroom' },
   { id: 'living', label: 'Living' },
+  { id: 'rugs', label: 'Rugs' },
   { id: 'lighting', label: 'Lighting' },
   { id: 'decor', label: 'Decor' },
   { id: 'garden', label: 'Garden' },
 ]
 
-/** Footprint size (width, depth) of an item, for unknown ids a 50 cm square. */
-export function footprintSize(catalogId: string): { width: number; depth: number; height: number } {
+/**
+ * Size of an item (width, depth, height): its own `size` if it has one (rugs), else the
+ * catalog's; for unknown ids a 50 cm cube.
+ */
+export function footprintSize(
+  catalogId: string,
+  size?: ItemSize,
+): { width: number; depth: number; height: number } {
   const def = getFurniture(catalogId)
   if (!def) return { width: 50, depth: 50, height: 50 }
-  return { width: def.size[0], depth: def.size[1], height: def.size[2] }
+  return {
+    width: size?.width ?? def.size[0],
+    depth: size?.depth ?? def.size[1],
+    height: def.size[2],
+  }
 }

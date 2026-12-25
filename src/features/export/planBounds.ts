@@ -15,7 +15,7 @@ export function levelBounds(level: Level, margin = 80) {
       ys.push(p.y)
     }
   for (const f of Object.values(level.furniture)) {
-    const { width, depth } = footprintSize(f.catalogId)
+    const { width, depth } = footprintSize(f.catalogId, f.size)
     const r = Math.hypot(width, depth) / 2
     xs.push(f.position.x - r, f.position.x + r)
     ys.push(f.position.y - r, f.position.y + r)

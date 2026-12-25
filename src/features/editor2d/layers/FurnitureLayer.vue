@@ -11,7 +11,8 @@ import type { FurnitureItem } from '@/core/model/types'
 import { useFurnitureStore } from '@/stores/furniture'
 import { usePlanStore } from '@/stores/plan'
 import { useSelectionStore } from '@/stores/selection'
-import { planUrl } from '@/features/furniture/assets'
+import { itemPlanUrl } from '@/features/furniture/assets'
+import { isRug } from '@/core/furniture/rugs'
 
 defineProps<{ px: (screenPixels: number) => number }>()
 
@@ -22,6 +23,9 @@ const hand = useFurnitureStore()
 interface Shape {
   id: string
   catalogId: string
+  href: string
+  /** Filter id that tints the top view to the item's color, if it has one. */
+  tint: string | null
   transform: string
   width: number
   depth: number
@@ -30,12 +34,27 @@ interface Shape {
 }
 
 const shape = (
-  item: Pick<FurnitureItem, 'id' | 'catalogId' | 'position' | 'rotation' | 'elevation'>,
+  item: Pick<
+    FurnitureItem,
+    | 'id'
+    | 'catalogId'
+    | 'position'
+    | 'rotation'
+    | 'elevation'
+    | 'size'
+    | 'color'
+    | 'pattern'
+    | 'accent'
+    | 'round'
+  >,
 ): Shape => {
-  const { width, depth } = footprintSize(item.catalogId)
+  const { width, depth } = footprintSize(item.catalogId, item.size)
   return {
     id: item.id,
     catalogId: item.catalogId,
+    href: itemPlanUrl(item),
+    // Rugs draw their own colors.
+    tint: item.color && !isRug(item.catalogId) ? tintId(item.color) : null,
     transform: `translate(${item.position.x} ${item.position.y}) rotate(${item.rotation})`,
     width,
     depth,
@@ -55,6 +74,12 @@ const shapes = computed(() =>
     ),
 )
 
+const tintId = (color: string) => `tint-${color.replace('#', '')}`
+/** The colors in use, each needing one tint filter. */
+const tints = computed(() => [
+  ...new Set(shapes.value.filter((s) => s.tint).map((s) => s.tint!.slice(5))),
+])
+
 const ghost = computed(() => {
   const g = hand.ghost
   return g ? { ...shape({ ...g, id: 'ghost' }), blocked: g.blocked } : null
@@ -69,9 +94,29 @@ const stateClass = (s: Shape) => ({
 
 <template>
   <g>
+    <defs v-if="tints.length">
+      <!-- Grey the top view, brighten it a little and multiply in the item's color. -->
+      <filter
+        v-for="hex in tints"
+        :id="`tint-${hex}`"
+        :key="hex"
+        color-interpolation-filters="sRGB"
+      >
+        <feColorMatrix type="saturate" values="0" result="grey" />
+        <feComponentTransfer in="grey" result="light">
+          <feFuncR type="linear" slope="1.25" />
+          <feFuncG type="linear" slope="1.25" />
+          <feFuncB type="linear" slope="1.25" />
+        </feComponentTransfer>
+        <feFlood :flood-color="`#${hex}`" result="color" />
+        <feBlend in="light" in2="color" mode="multiply" result="tinted" />
+        <feComposite in="tinted" in2="SourceAlpha" operator="in" />
+      </filter>
+    </defs>
     <g v-for="s in shapes" :key="s.id" :transform="s.transform" :class="['item', stateClass(s)]">
       <image
-        :href="planUrl(s.catalogId)"
+        :href="s.href"
+        :filter="s.tint ? `url(#${s.tint})` : undefined"
         :x="-s.width / 2"
         :y="-s.depth / 2"
         :width="s.width"
@@ -96,7 +141,7 @@ const stateClass = (s: Shape) => ({
       :class="{ blocked: ghost.blocked }"
     >
       <image
-        :href="planUrl(ghost.catalogId)"
+        :href="ghost.href"
         :x="-ghost.width / 2"
         :y="-ghost.depth / 2"
         :width="ghost.width"

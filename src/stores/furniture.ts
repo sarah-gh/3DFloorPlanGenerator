@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { getFurniture, type FurnitureCategory } from '@/core/furniture/catalog'
 import {
   blockedByWall,
@@ -24,6 +24,15 @@ import { useEditorStore } from './editor'
 import { usePlanStore } from './plan'
 import { useProjectStore } from './project'
 import { useSelectionStore } from './selection'
+
+const KEEP_KEY = 'house-designer:keep-placing'
+function readKeep(): boolean {
+  try {
+    return localStorage.getItem(KEEP_KEY) === '1'
+  } catch {
+    return false
+  }
+}
 
 /** How far (cm) from a wall an item's back still snaps against it. */
 export const WALL_SNAP = 25
@@ -58,6 +67,18 @@ export const useFurnitureStore = defineStore('furniture', () => {
   /** The catalog's open category (kept while the tool is closed). */
   const category = ref<FurnitureCategory | 'all'>('all')
   const ghost = ref<FurnitureGhost | null>(null)
+  /**
+   * Keep the item in hand after placing it, to place several in a row. Off: the placed item
+   * opens in the inspector, with a way back to the catalog. Remembered between visits.
+   */
+  const keepPlacing = ref(readKeep())
+  watch(keepPlacing, (on) => {
+    try {
+      localStorage.setItem(KEEP_KEY, on ? '1' : '0')
+    } catch {
+      // Private mode: the choice lasts for this visit only.
+    }
+  })
   let lastPoint: { point: Vec2; free: boolean; tolerance: number } | null = null
 
   const def = computed(() => (catalogId.value ? getFurniture(catalogId.value) : undefined))
@@ -67,9 +88,15 @@ export const useFurnitureStore = defineStore('furniture', () => {
 
   /** Takes a catalog item in hand and switches to the furniture tool. */
   function choose(id: string) {
+    // A new kind of item starts square; the same one keeps the angle it was turned to.
+    if (id !== catalogId.value) rotation.value = 0
     catalogId.value = id
-    rotation.value = 0
     ghost.value = null
+    editor.tool = 'furniture'
+  }
+
+  /** Opens the catalog, with whatever was in hand still there. */
+  function openCatalog() {
     editor.tool = 'furniture'
   }
 
@@ -118,7 +145,16 @@ export const useFurnitureStore = defineStore('furniture', () => {
     if (lastPoint) hover(lastPoint.point, lastPoint.free, lastPoint.tolerance)
   }
 
-  /** Puts the ghost into the plan. `keep` keeps the item in hand for another one. */
+  /** Sets the angle of the item in hand. */
+  function setHandRotation(degrees: number) {
+    rotation.value = normalizeAngle(degrees)
+    if (lastPoint) hover(lastPoint.point, lastPoint.free, lastPoint.tolerance)
+  }
+
+  /**
+   * Puts the ghost into the plan. With `keepPlacing` on, or `keep` (Shift), the item stays in
+   * hand for another one; otherwise the placed item opens in the inspector.
+   */
   function place(keep = false): Id | null {
     const g = ghost.value
     if (!g) return null
@@ -130,12 +166,14 @@ export const useFurnitureStore = defineStore('furniture', () => {
     changeLevel(`Add ${def.value?.name.toLowerCase() ?? 'furniture'}`, (lv) => {
       id = addFurniture(lv, g.catalogId, g.position, g.rotation, g.elevation)
     })
-    if (!keep) {
-      // Back to the catalog for the next item; the placed one is selected.
+    if (id) selection.select({ kind: 'furniture', id })
+    if (!keep && !keepPlacing.value) {
+      // Show the placed item's details; B (or Back) returns to the catalog.
       ghost.value = null
       catalogId.value = null
+      lastPoint = null
+      editor.tool = 'select'
     }
-    if (id) selection.select({ kind: 'furniture', id })
     return id
   }
 
@@ -302,9 +340,12 @@ export const useFurnitureStore = defineStore('furniture', () => {
     rotation,
     ghost,
     def,
+    keepPlacing,
     choose,
+    openCatalog,
     hover,
     rotateHand,
+    setHandRotation,
     place,
     leave,
     drop,

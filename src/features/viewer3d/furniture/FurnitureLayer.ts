@@ -11,6 +11,9 @@ import type { FurnitureItem, Id } from '@/core/model/types'
 import type { FurnitureGhost } from '@/stores/furniture'
 import { FLOOR_LIFT, type PickTag } from '../build/buildHouse'
 import { loadFurnitureModel } from './modelCache'
+import { applyColor } from './recolor'
+import { buildRug, disposeRug } from './rugMesh'
+import { getRugPreset, rugKey, rugStyle } from '@/core/furniture/rugs'
 
 interface Entry {
   group: THREE.Group
@@ -18,6 +21,11 @@ interface Entry {
   /** A lamp's light and glowing bulb, if the item is a lamp. */
   lamp: THREE.Group | null
   lightOn: boolean
+  /** The loaded model (not for rugs), to recolor. */
+  model: THREE.Object3D | null
+  color: string | null
+  /** For rugs: what their picture was drawn from. */
+  rugKey: string | null
 }
 
 /**
@@ -138,9 +146,31 @@ export class FurnitureLayer {
         group.userData.pick = { kind: 'furniture', id: item.id } satisfies PickTag
         group.userData.catalogId = item.catalogId
         this.root.add(group)
-        entry = { group, catalogId: item.catalogId, lamp: makeLamp(item.catalogId), lightOn: true }
+        entry = {
+          group,
+          catalogId: item.catalogId,
+          lamp: makeLamp(item.catalogId),
+          lightOn: true,
+          model: null,
+          color: item.color ?? null,
+          rugKey: null,
+        }
         this.entries.set(item.id, entry)
-        this.fill(entry)
+        if (!getRugPreset(item.catalogId)) this.fill(entry)
+      }
+      const rug = rugStyle(item)
+      if (rug) {
+        const { width, depth } = footprintSize(item.catalogId, item.size)
+        const key = rugKey(rug, width, depth)
+        if (entry.rugKey !== key) {
+          disposeRug(entry.group)
+          entry.group.clear()
+          entry.group.add(buildRug(rug, width, depth))
+          entry.rugKey = key
+        }
+      } else if (entry.color !== (item.color ?? null)) {
+        entry.color = item.color ?? null
+        if (entry.model) applyColor(entry.catalogId, entry.model, entry.color)
       }
       setPose(entry.group, item, floorOf(item) + item.elevation)
       if (entry.lamp) {
@@ -171,7 +201,11 @@ export class FurnitureLayer {
       this.ghostTinted = false
       this.root.add(group)
       group.add(placeholder(ghost.catalogId))
-      void loadFurnitureModel(ghost.catalogId).then((model) => {
+      const preset = getRugPreset(ghost.catalogId)
+      const model = preset
+        ? Promise.resolve<THREE.Object3D>(buildRug(preset, preset.size[0], preset.size[1]))
+        : loadFurnitureModel(ghost.catalogId)
+      void model.then((model) => {
         if (this.ghost?.group !== group || this.disposed) return
         model.traverse((o) => {
           if (!(o instanceof THREE.Mesh)) return
@@ -234,6 +268,8 @@ export class FurnitureLayer {
         this.disposePlaceholders(group)
         group.clear()
         group.add(model)
+        entry.model = model
+        if (entry.color) applyColor(catalogId, model, entry.color)
         if (lamp) {
           // The bulb sits inside the fixture: its shade would shadow the whole room.
           model.traverse((o) => (o.castShadow = false))
@@ -259,6 +295,7 @@ export class FurnitureLayer {
   private clearGhost() {
     if (!this.ghost) return
     this.disposePlaceholders(this.ghost.group)
+    disposeRug(this.ghost.group)
     this.ghost.group.removeFromParent()
     for (const m of this.ghost.materials) m.dispose()
     this.ghost = null
@@ -275,6 +312,7 @@ export class FurnitureLayer {
     const entry = this.entries.get(id)
     if (!entry) return
     this.disposePlaceholders(entry.group)
+    disposeRug(entry.group)
     entry.group.removeFromParent()
     this.entries.delete(id)
   }

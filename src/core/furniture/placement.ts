@@ -6,7 +6,7 @@
  * facing -y. `rotation` turns it clockwise on screen, in degrees.
  */
 import { getWallSegment } from '../model/queries'
-import type { Id, Level, Vec2 } from '../model/types'
+import type { Id, ItemSize, Level, Vec2 } from '../model/types'
 import { projectOnSegment } from '../geometry/segment'
 import { add, dot, normalize, perpendicular, scale, sub } from '../geometry/vec2'
 import { footprintSize, getFurniture } from './catalog'
@@ -23,8 +23,13 @@ export function rotate(v: Vec2, deg: number): Vec2 {
 export const normalizeAngle = (deg: number): number => ((deg % 360) + 360) % 360
 
 /** The four corners of an item's footprint, clockwise on screen from its back-left corner. */
-export function footprint(catalogId: string, position: Vec2, rotation: number): Vec2[] {
-  const { width, depth } = footprintSize(catalogId)
+export function footprint(
+  catalogId: string,
+  position: Vec2,
+  rotation: number,
+  size?: ItemSize,
+): Vec2[] {
+  const { width, depth } = footprintSize(catalogId, size)
   const w = width / 2
   const d = depth / 2
   return [
@@ -62,12 +67,14 @@ export function snapFurniture(
   point: Vec2,
   rotation: number,
   options: FurnitureSnapOptions,
+  size?: ItemSize,
 ): FurnitureSnap {
   const def = getFurniture(catalogId)
   const placement = def?.placement ?? 'floor'
-  const { depth } = footprintSize(catalogId)
+  const { depth } = footprintSize(catalogId, size)
 
-  if (placement !== 'ceiling') {
+  // Rugs lie wherever they are put: they do not back onto walls.
+  if (placement !== 'ceiling' && !def?.rug) {
     // Wall items reach further: the pointer is usually somewhere in the room.
     const reach = placement === 'wall' ? Math.max(60, options.tolerance) : options.tolerance
     let best: { wallId: Id; gap: number; point: Vec2; n: Vec2; offset: number } | null = null
@@ -143,10 +150,11 @@ export function blockedByWall(
   catalogId: string,
   position: Vec2,
   rotation: number,
+  size?: ItemSize,
 ): boolean {
   const placement = getFurniture(catalogId)?.placement ?? 'floor'
   if (placement !== 'floor') return false
-  const shape = footprint(catalogId, position, rotation)
+  const shape = footprint(catalogId, position, rotation, size)
   return Object.values(level.walls).some((wall) =>
     convexOverlap(shape, wallRectangle(level, wall.id), 1),
   )
@@ -179,7 +187,7 @@ export function planFurnitureMove(
       moves.set(
         id,
         options
-          ? snapFurniture(level, item.catalogId, target, rotation, options)
+          ? snapFurniture(level, item.catalogId, target, rotation, options, item.size)
           : { position: target, rotation },
       )
     }
@@ -192,7 +200,7 @@ export function planFurnitureMove(
   }
   const blocked = [...moves].some(([id, m]) => {
     const item = level.furniture[id]
-    return !!item && blockedByWall(level, item.catalogId, m.position, m.rotation)
+    return !!item && blockedByWall(level, item.catalogId, m.position, m.rotation, item.size)
   })
   return { moves, blocked }
 }

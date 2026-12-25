@@ -181,7 +181,7 @@
     "triangles": 1048,
     "credit": {
       "source": "https://polyhaven.com/a/dining_table",
-      "authors": ["Aron Łyczek"],
+      "authors": ["Aron \u0141yczek"],
       "license": "CC0-1.0",
       "title": "Dining Table"
     },
@@ -404,7 +404,7 @@
     "triangles": 182,
     "credit": {
       "source": "https://polyhaven.com/a/Shelf_01",
-      "authors": ["Gabriel Radić"],
+      "authors": ["Gabriel Radi\u0107"],
       "license": "CC0-1.0",
       "title": "Shelf 01"
     }
@@ -1295,6 +1295,1019 @@
       "source": "procedural",
       "authors": ["House Designer"],
       "license": "project"
+    }
+  },
+  {
+    "id": "rocking-chair",
+    "name": "Rocking chair",
+    "category": "seating",
+    "placement": "floor",
+    "size": [70.8, 83.3, 99.5],
+    "triangles": 11866,
+    "credit": {
+      "source": "https://polyhaven.com/a/Rockingchair_01",
+      "authors": ["Jorge Camacho"],
+      "license": "CC0-1.0",
+      "title": "Rockingchair 01"
+    }
+  },
+  {
+    "id": "chair-gallinera",
+    "name": "Rattan chair",
+    "category": "seating",
+    "placement": "floor",
+    "size": [58.1, 60.4, 103.4],
+    "triangles": 11560,
+    "credit": {
+      "source": "https://polyhaven.com/a/gallinera_chair",
+      "authors": ["Ulan Cabanilla"],
+      "license": "CC0-1.0",
+      "title": "Gallinera Chair"
+    }
+  },
+  {
+    "id": "armchair-chinese",
+    "name": "Chinese armchair",
+    "category": "seating",
+    "placement": "floor",
+    "size": [84.8, 78.9, 158.7],
+    "triangles": 2675,
+    "credit": {
+      "source": "https://polyhaven.com/a/chinese_armchair",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Chinese Armchair"
+    }
+  },
+  {
+    "id": "sofa-painted",
+    "name": "Painted wooden sofa",
+    "category": "seating",
+    "placement": "floor",
+    "size": [245.2, 78.7, 128.1],
+    "triangles": 5826,
+    "credit": {
+      "source": "https://polyhaven.com/a/painted_wooden_sofa",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Painted Wooden Sofa"
+    }
+  },
+  {
+    "id": "bench-painted",
+    "name": "Painted bench",
+    "category": "seating",
+    "placement": "floor",
+    "size": [116.5, 49.7, 88.9],
+    "triangles": 630,
+    "credit": {
+      "source": "https://polyhaven.com/a/painted_wooden_bench",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Painted Wooden Bench"
+    }
+  },
+  {
+    "id": "stool-wooden",
+    "name": "Footstool",
+    "category": "seating",
+    "placement": "floor",
+    "size": [26.5, 18.3, 18.2],
+    "triangles": 11146,
+    "credit": {
+      "source": "https://polyhaven.com/a/wooden_stool_02",
+      "authors": ["Kuutti Siitonen"],
+      "license": "CC0-1.0",
+      "title": "Wooden Stool 02"
+    }
+  },
+  {
+    "id": "stool-metal",
+    "name": "Metal stool",
+    "category": "seating",
+    "placement": "floor",
+    "size": [35.2, 35.5, 88.3],
+    "triangles": 8334,
+    "credit": {
+      "source": "https://polyhaven.com/a/metal_stool_01",
+      "authors": ["Ulan Cabanilla"],
+      "license": "CC0-1.0",
+      "title": "Metal Stool 01"
+    }
+  },
+  {
+    "id": "stool-folding",
+    "name": "Folding stool",
+    "category": "seating",
+    "placement": "floor",
+    "size": [52.8, 54.7, 44.2],
+    "triangles": 6324,
+    "credit": {
+      "source": "https://polyhaven.com/a/folding_wooden_stool",
+      "authors": ["Ulan Cabanilla"],
+      "license": "CC0-1.0",
+      "title": "Folding Wooden Stool"
+    }
+  },
+  {
+    "id": "chair-painted-blue",
+    "name": "Painted chair",
+    "category": "seating",
+    "placement": "floor",
+    "size": [63.9, 66.2, 126.4],
+    "triangles": 1246,
+    "credit": {
+      "source": "https://polyhaven.com/a/painted_wooden_chair_02",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Painted Wooden Chair 02"
+    }
+  },
+  {
+    "id": "coffee-table-wooden",
+    "name": "Wooden coffee table",
+    "category": "tables",
+    "placement": "floor",
+    "size": [154.0, 97.3, 52.3],
+    "triangles": 10404,
+    "credit": {
+      "source": "https://polyhaven.com/a/CoffeeTable_01",
+      "authors": ["Fernando Quinn"],
+      "license": "CC0-1.0",
+      "title": "Coffee Table 01"
+    },
+    "surface": {
+      "height": 52.3,
+      "rect": [-70.2, -40.6, 70.2, 40.6],
+      "round": false
+    }
+  },
+  {
+    "id": "coffee-table-glass",
+    "name": "Glass coffee table",
+    "category": "tables",
+    "placement": "floor",
+    "size": [119.9, 120.0, 36.9],
+    "triangles": 13645,
+    "credit": {
+      "source": "https://polyhaven.com/a/modern_coffee_table_02",
+      "authors": ["Amin"],
+      "license": "CC0-1.0",
+      "title": "Modern Coffee Table 02"
+    },
+    "surface": {
+      "height": 36.8,
+      "rect": [-58.0, -58.0, 58.0, 58.0],
+      "round": true
+    }
+  },
+  {
+    "id": "coffee-table-industrial",
+    "name": "Industrial side table",
+    "category": "tables",
+    "placement": "floor",
+    "size": [77.8, 75.8, 63.8],
+    "triangles": 20000,
+    "credit": {
+      "source": "https://polyhaven.com/a/industrial_coffee_table",
+      "authors": ["Ulan Cabanilla"],
+      "license": "CC0-1.0",
+      "title": "Industrial Coffee Table"
+    },
+    "surface": {
+      "height": 63.8,
+      "rect": [-36.9, -35.9, 36.9, 35.9],
+      "round": false
+    }
+  },
+  {
+    "id": "table-round-small",
+    "name": "Small round table",
+    "category": "tables",
+    "placement": "floor",
+    "size": [79.6, 79.6, 74.6],
+    "triangles": 4254,
+    "credit": {
+      "source": "https://polyhaven.com/a/round_wooden_table_02",
+      "authors": ["Ulan Cabanilla"],
+      "license": "CC0-1.0",
+      "title": "Round Wooden Table 02"
+    },
+    "surface": {
+      "height": 74.6,
+      "rect": [-37.8, -37.8, 37.8, 37.8],
+      "round": true
+    }
+  },
+  {
+    "id": "table-small",
+    "name": "Small wooden table",
+    "category": "tables",
+    "placement": "floor",
+    "size": [91.6, 44.0, 53.3],
+    "triangles": 3410,
+    "credit": {
+      "source": "https://polyhaven.com/a/small_wooden_table_01",
+      "authors": ["Ulan Cabanilla"],
+      "license": "CC0-1.0",
+      "title": "Small Wooden Table 01"
+    },
+    "surface": {
+      "height": 52.6,
+      "rect": [-43.8, -18.6, 43.8, 18.6],
+      "round": false
+    }
+  },
+  {
+    "id": "tea-table",
+    "name": "Low tea table",
+    "category": "tables",
+    "placement": "floor",
+    "size": [84.1, 83.6, 49.9],
+    "triangles": 2508,
+    "credit": {
+      "source": "https://polyhaven.com/a/chinese_tea_table",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Chinese Tea Table"
+    },
+    "surface": {
+      "height": 49.9,
+      "rect": [-40.1, -39.8, 40.1, 39.8],
+      "round": false
+    }
+  },
+  {
+    "id": "console-chinese",
+    "name": "Lacquered console",
+    "category": "tables",
+    "placement": "floor",
+    "size": [172.0, 33.9, 66.1],
+    "triangles": 13648,
+    "credit": {
+      "source": "https://polyhaven.com/a/chinese_console_table",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Chinese Console Table"
+    },
+    "surface": {
+      "height": 63.2,
+      "rect": [-78.6, -13.9, 78.6, 13.9],
+      "round": false
+    }
+  },
+  {
+    "id": "table-rattan",
+    "name": "Rattan table",
+    "category": "tables",
+    "placement": "floor",
+    "size": [83.0, 51.8, 48.8],
+    "triangles": 5528,
+    "credit": {
+      "source": "https://polyhaven.com/a/gallinera_table",
+      "authors": ["Ulan Cabanilla"],
+      "license": "CC0-1.0",
+      "title": "Gallinera Table"
+    },
+    "surface": {
+      "height": 48.8,
+      "rect": [-36.9, -22.3, 36.9, 22.3],
+      "round": false
+    }
+  },
+  {
+    "id": "table-painted",
+    "name": "Painted table",
+    "category": "tables",
+    "placement": "floor",
+    "size": [240.6, 113.7, 95.9],
+    "triangles": 600,
+    "credit": {
+      "source": "https://polyhaven.com/a/painted_wooden_table",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Painted Wooden Table"
+    },
+    "surface": {
+      "height": 95.9,
+      "rect": [-118.3, -54.8, 118.3, 54.8],
+      "round": false
+    }
+  },
+  {
+    "id": "table-farmhouse",
+    "name": "Plant stand",
+    "category": "tables",
+    "placement": "floor",
+    "size": [30.1, 30.1, 41.8],
+    "triangles": 1514,
+    "credit": {
+      "source": "https://polyhaven.com/a/WoodenTable_02",
+      "authors": ["Fran Calvente"],
+      "license": "CC0-1.0",
+      "title": "Wooden Table 02"
+    },
+    "surface": {
+      "height": 41.8,
+      "rect": [-13.0, -13.0, 13.0, 13.0],
+      "round": true
+    }
+  },
+  {
+    "id": "bed-gothic",
+    "name": "Carved double bed",
+    "category": "bedroom",
+    "placement": "floor",
+    "size": [149.4, 204.0, 153.4],
+    "triangles": 18745,
+    "credit": {
+      "source": "https://polyhaven.com/a/GothicBed_01",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Gothic Bed 01"
+    }
+  },
+  {
+    "id": "daybed",
+    "name": "Daybed",
+    "category": "bedroom",
+    "placement": "floor",
+    "size": [197.3, 85.5, 112.7],
+    "triangles": 2715,
+    "credit": {
+      "source": "https://polyhaven.com/a/vintage_day_bed",
+      "authors": ["Aron \u0141yczek"],
+      "license": "CC0-1.0",
+      "title": "Vintage Day Bed"
+    }
+  },
+  {
+    "id": "cabinet-gothic",
+    "name": "Carved cabinet",
+    "category": "storage",
+    "placement": "floor",
+    "size": [171.9, 111.7, 236.1],
+    "triangles": 12170,
+    "credit": {
+      "source": "https://polyhaven.com/a/GothicCabinet_01",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Gothic Cabinet 01"
+    }
+  },
+  {
+    "id": "commode-gothic",
+    "name": "Carved chest of drawers",
+    "category": "storage",
+    "placement": "floor",
+    "size": [120.1, 58.1, 121.2],
+    "triangles": 3897,
+    "credit": {
+      "source": "https://polyhaven.com/a/GothicCommode_01",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Gothic Commode 01"
+    },
+    "surface": {
+      "height": 121.2,
+      "rect": [-58.1, -27.0, 58.1, 27.0],
+      "round": false
+    }
+  },
+  {
+    "id": "drawers-vintage",
+    "name": "Vintage drawers",
+    "category": "storage",
+    "placement": "floor",
+    "size": [171.5, 100.7, 109.1],
+    "triangles": 5184,
+    "credit": {
+      "source": "https://polyhaven.com/a/vintage_wooden_drawer_01",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Vintage Wooden Drawer 01"
+    },
+    "surface": {
+      "height": 108.3,
+      "rect": [-83.8, -48.3, 83.8, 35.8],
+      "round": false
+    }
+  },
+  {
+    "id": "shelves-painted",
+    "name": "Wall shelf",
+    "category": "storage",
+    "placement": "wall",
+    "size": [51.1, 36.7, 112.5],
+    "triangles": 524,
+    "credit": {
+      "source": "https://polyhaven.com/a/painted_wooden_shelves",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Painted Wooden Shelves"
+    },
+    "elevation": 90
+  },
+  {
+    "id": "cupboard-painted",
+    "name": "Painted cupboard",
+    "category": "storage",
+    "placement": "floor",
+    "size": [99.7, 72.2, 256.9],
+    "triangles": 966,
+    "credit": {
+      "source": "https://polyhaven.com/a/painted_wooden_cabinet_02",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Painted Wooden Cabinet 02"
+    },
+    "surface": {
+      "height": 245.3,
+      "rect": [-44.7, -34.1, 44.7, -2.0],
+      "round": false
+    }
+  },
+  {
+    "id": "tv-retro",
+    "name": "Retro TV",
+    "category": "living",
+    "placement": "floor",
+    "size": [60.0, 47.1, 45.7],
+    "triangles": 1918,
+    "credit": {
+      "source": "https://polyhaven.com/a/Television_01",
+      "authors": ["Gabriel Radi\u0107"],
+      "license": "CC0-1.0",
+      "title": "Television 01"
+    },
+    "stackable": true
+  },
+  {
+    "id": "tv-portable",
+    "name": "Portable TV",
+    "category": "living",
+    "placement": "floor",
+    "size": [40.0, 35.0, 41.1],
+    "triangles": 2310,
+    "credit": {
+      "source": "https://polyhaven.com/a/television_02",
+      "authors": ["Benny Weimer"],
+      "license": "CC0-1.0",
+      "title": "Television 02"
+    },
+    "stackable": true
+  },
+  {
+    "id": "game-console",
+    "name": "Game console",
+    "category": "living",
+    "placement": "floor",
+    "size": [32.5, 31.9, 10.0],
+    "triangles": 19999,
+    "credit": {
+      "source": "https://polyhaven.com/a/gaming_console",
+      "authors": ["Sean Buckley"],
+      "license": "CC0-1.0",
+      "title": "Gaming Console"
+    },
+    "stackable": true
+  },
+  {
+    "id": "boombox",
+    "name": "Boombox",
+    "category": "living",
+    "placement": "floor",
+    "size": [72.4, 18.6, 47.0],
+    "triangles": 10168,
+    "credit": {
+      "source": "https://polyhaven.com/a/boombox",
+      "authors": ["Thomas Paul Mouilleron"],
+      "license": "CC0-1.0",
+      "title": "Boombox"
+    },
+    "stackable": true
+  },
+  {
+    "id": "screen-panels",
+    "name": "Folding screen",
+    "category": "living",
+    "placement": "floor",
+    "size": [129.4, 37.7, 160.3],
+    "triangles": 784,
+    "credit": {
+      "source": "https://polyhaven.com/a/chinese_screen_panels",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Chinese Screen Panels"
+    }
+  },
+  {
+    "id": "ceiling-fan",
+    "name": "Ceiling fan",
+    "category": "lighting",
+    "placement": "ceiling",
+    "size": [146.3, 146.3, 51.6],
+    "triangles": 16356,
+    "credit": {
+      "source": "https://polyhaven.com/a/ceiling_fan",
+      "authors": ["Ulan Cabanilla"],
+      "license": "CC0-1.0",
+      "title": "Ceiling Fan"
+    }
+  },
+  {
+    "id": "chandelier-crystal",
+    "name": "Crystal chandelier",
+    "category": "lighting",
+    "placement": "ceiling",
+    "size": [74.6, 81.6, 79.8],
+    "triangles": 19999,
+    "credit": {
+      "source": "https://polyhaven.com/a/Chandelier_01",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Chandelier 01"
+    },
+    "light": {
+      "at": [0, 0, 40],
+      "power": 17.6
+    }
+  },
+  {
+    "id": "chandelier-brass",
+    "name": "Brass chandelier",
+    "category": "lighting",
+    "placement": "ceiling",
+    "size": [78.0, 78.5, 104.1],
+    "triangles": 20000,
+    "credit": {
+      "source": "https://polyhaven.com/a/Chandelier_03",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Chandelier 03"
+    },
+    "light": {
+      "at": [0, 0, 45],
+      "power": 17.6
+    }
+  },
+  {
+    "id": "chandelier-lantern",
+    "name": "Lantern pendant",
+    "category": "lighting",
+    "placement": "ceiling",
+    "size": [87.8, 87.9, 74.8],
+    "triangles": 7828,
+    "credit": {
+      "source": "https://polyhaven.com/a/chinese_chandelier",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Chinese Chandelier"
+    },
+    "light": {
+      "at": [0, 0, 30],
+      "power": 11.0,
+      "color": "#ffb35c"
+    }
+  },
+  {
+    "id": "wall-lamp",
+    "name": "Wall lamp",
+    "category": "lighting",
+    "placement": "wall",
+    "size": [27.3, 14.0, 43.0],
+    "triangles": 4446,
+    "credit": {
+      "source": "https://polyhaven.com/a/industrial_wall_lamp",
+      "authors": ["Kuutti Siitonen"],
+      "license": "CC0-1.0",
+      "title": "Industrial Wall Lamp"
+    },
+    "elevation": 170,
+    "light": {
+      "at": [0, 7, 22],
+      "power": 5.5
+    }
+  },
+  {
+    "id": "oil-lamp",
+    "name": "Oil lamp",
+    "category": "lighting",
+    "placement": "floor",
+    "size": [22.0, 22.0, 80.2],
+    "triangles": 7208,
+    "credit": {
+      "source": "https://polyhaven.com/a/vintage_oil_lamp",
+      "authors": ["Monsta3D"],
+      "license": "CC0-1.0",
+      "title": "Vintage Oil Lamp"
+    },
+    "stackable": true,
+    "light": {
+      "at": [0, 0, 45],
+      "power": 1.3,
+      "color": "#ffb35c"
+    }
+  },
+  {
+    "id": "candlestick",
+    "name": "Candlestick",
+    "category": "decor",
+    "placement": "floor",
+    "size": [9.7, 9.9, 22.0],
+    "triangles": 20000,
+    "credit": {
+      "source": "https://polyhaven.com/a/wooden_candlestick",
+      "authors": ["Josh Dean"],
+      "license": "CC0-1.0",
+      "title": "Wooden Candlestick"
+    },
+    "stackable": true
+  },
+  {
+    "id": "vase-white",
+    "name": "White vase",
+    "category": "decor",
+    "placement": "floor",
+    "size": [11.2, 11.2, 41.4],
+    "triangles": 11136,
+    "credit": {
+      "source": "https://polyhaven.com/a/ceramic_vase_03",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Ceramic Vase 03"
+    },
+    "stackable": true
+  },
+  {
+    "id": "vase-blue",
+    "name": "Blue vase",
+    "category": "decor",
+    "placement": "floor",
+    "size": [18.1, 18.1, 34.2],
+    "triangles": 9000,
+    "credit": {
+      "source": "https://polyhaven.com/a/ceramic_vase_04",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Ceramic Vase 04"
+    },
+    "stackable": true
+  },
+  {
+    "id": "vase-brass-tall",
+    "name": "Tall brass vase",
+    "category": "decor",
+    "placement": "floor",
+    "size": [22.7, 22.7, 69.2],
+    "triangles": 20000,
+    "credit": {
+      "source": "https://polyhaven.com/a/brass_vase_01",
+      "authors": ["Rico Cilliers"],
+      "license": "CC0-1.0",
+      "title": "Brass Vase 01"
+    },
+    "stackable": true
+  },
+  {
+    "id": "basket",
+    "name": "Wicker basket",
+    "category": "decor",
+    "placement": "floor",
+    "size": [38.3, 29.5, 11.7],
+    "triangles": 19999,
+    "credit": {
+      "source": "https://polyhaven.com/a/wicker_basket_01",
+      "authors": ["Kuutti Siitonen"],
+      "license": "CC0-1.0",
+      "title": "Wicker Basket 01"
+    }
+  },
+  {
+    "id": "photo-frame",
+    "name": "Photo frame",
+    "category": "decor",
+    "placement": "floor",
+    "size": [20.1, 10.0, 25.0],
+    "triangles": 1634,
+    "credit": {
+      "source": "https://polyhaven.com/a/standing_picture_frame_01",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Standing Picture Frame 01"
+    },
+    "stackable": true
+  },
+  {
+    "id": "photo-frame-2",
+    "name": "Double photo frame",
+    "category": "decor",
+    "placement": "floor",
+    "size": [21.7, 10.2, 26.6],
+    "triangles": 2986,
+    "credit": {
+      "source": "https://polyhaven.com/a/standing_picture_frame_02",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Standing Picture Frame 02"
+    },
+    "stackable": true
+  },
+  {
+    "id": "throw-pillows",
+    "name": "Throw pillows",
+    "category": "decor",
+    "placement": "floor",
+    "size": [94.0, 45.2, 45.0],
+    "triangles": 6362,
+    "credit": {
+      "source": "https://polyhaven.com/a/throw_pillows_01",
+      "authors": ["Serhii Khromov"],
+      "license": "CC0-1.0",
+      "title": "Throw Pillows 01"
+    },
+    "stackable": true
+  },
+  {
+    "id": "chess-set",
+    "name": "Chess set",
+    "category": "decor",
+    "placement": "floor",
+    "size": [55.3, 55.3, 11.2],
+    "triangles": 19983,
+    "credit": {
+      "source": "https://polyhaven.com/a/chess_set",
+      "authors": ["Riley Queen"],
+      "license": "CC0-1.0",
+      "title": "Chess Set"
+    },
+    "stackable": true
+  },
+  {
+    "id": "alarm-clock",
+    "name": "Alarm clock",
+    "category": "decor",
+    "placement": "floor",
+    "size": [13.2, 6.7, 17.4],
+    "triangles": 8985,
+    "credit": {
+      "source": "https://polyhaven.com/a/alarm_clock_01",
+      "authors": ["Yann Kervran", "James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Alarm Clock 01"
+    },
+    "stackable": true
+  },
+  {
+    "id": "picture-gold",
+    "name": "Gilded frame",
+    "category": "decor",
+    "placement": "wall",
+    "size": [60.3, 2.0, 46.4],
+    "triangles": 938,
+    "credit": {
+      "source": "https://polyhaven.com/a/fancy_picture_frame_01",
+      "authors": ["Rob Tuytel", "Rico Cilliers"],
+      "license": "CC0-1.0",
+      "title": "Fancy Picture Frame 01"
+    },
+    "elevation": 140
+  },
+  {
+    "id": "picture-small",
+    "name": "Small picture",
+    "category": "decor",
+    "placement": "wall",
+    "size": [38.5, 3.2, 50.2],
+    "triangles": 19998,
+    "credit": {
+      "source": "https://polyhaven.com/a/hanging_picture_frame_03",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Hanging Picture Frame 03"
+    },
+    "elevation": 150
+  },
+  {
+    "id": "dartboard",
+    "name": "Dartboard",
+    "category": "decor",
+    "placement": "wall",
+    "size": [45.1, 4.0, 45.1],
+    "triangles": 6800,
+    "credit": {
+      "source": "https://polyhaven.com/a/dartboard",
+      "authors": ["Satyaki Mandal"],
+      "license": "CC0-1.0",
+      "title": "Dartboard"
+    },
+    "elevation": 150
+  },
+  {
+    "id": "suitcase",
+    "name": "Vintage suitcases",
+    "category": "decor",
+    "placement": "floor",
+    "size": [160.8, 23.9, 56.8],
+    "triangles": 16474,
+    "credit": {
+      "source": "https://polyhaven.com/a/vintage_suitcase",
+      "authors": ["Maximilian Schuster"],
+      "license": "CC0-1.0",
+      "title": "Vintage Suitcase"
+    }
+  },
+  {
+    "id": "bust",
+    "name": "Marble bust",
+    "category": "decor",
+    "placement": "floor",
+    "size": [27.2, 30.0, 51.5],
+    "triangles": 17456,
+    "credit": {
+      "source": "https://polyhaven.com/a/marble_bust_01",
+      "authors": ["Rico Cilliers"],
+      "license": "CC0-1.0",
+      "title": "Marble Bust 01"
+    },
+    "stackable": true
+  },
+  {
+    "id": "elephant",
+    "name": "Wooden elephant",
+    "category": "decor",
+    "placement": "floor",
+    "size": [10.9, 5.8, 9.6],
+    "triangles": 2752,
+    "credit": {
+      "source": "https://polyhaven.com/a/carved_wooden_elephant",
+      "authors": ["Greg Zaal"],
+      "license": "CC0-1.0",
+      "title": "Carved Wooden Elephant"
+    },
+    "stackable": true
+  },
+  {
+    "id": "horse-statue",
+    "name": "Horse statue",
+    "category": "decor",
+    "placement": "floor",
+    "size": [16.3, 10.8, 22.0],
+    "triangles": 19999,
+    "credit": {
+      "source": "https://polyhaven.com/a/horse_statue_01",
+      "authors": ["Rico Cilliers"],
+      "license": "CC0-1.0",
+      "title": "Horse Statue 01"
+    },
+    "stackable": true
+  },
+  {
+    "id": "cat-statue",
+    "name": "Cat statue",
+    "category": "decor",
+    "placement": "floor",
+    "size": [15.3, 25.0, 28.3],
+    "triangles": 11950,
+    "credit": {
+      "source": "https://polyhaven.com/a/concrete_cat_statue",
+      "authors": ["Rico Cilliers", "Riley Queen"],
+      "license": "CC0-1.0",
+      "title": "Concrete Cat Statue"
+    }
+  },
+  {
+    "id": "kettle",
+    "name": "Kettle",
+    "category": "kitchen",
+    "placement": "floor",
+    "size": [32.1, 24.9, 30.5],
+    "triangles": 14838,
+    "credit": {
+      "source": "https://polyhaven.com/a/vintage_electric_kettle",
+      "authors": ["SV Garip"],
+      "license": "CC0-1.0",
+      "title": "Vintage Electric Kettle"
+    },
+    "stackable": true
+  },
+  {
+    "id": "wine-bottles",
+    "name": "Wine bottles",
+    "category": "kitchen",
+    "placement": "floor",
+    "size": [67.6, 8.1, 33.1],
+    "triangles": 19996,
+    "credit": {
+      "source": "https://polyhaven.com/a/wine_bottles_01",
+      "authors": ["Rico Cilliers", "Jurita Burger"],
+      "license": "CC0-1.0",
+      "title": "Wine Bottles 01"
+    },
+    "stackable": true
+  },
+  {
+    "id": "pot-enamel",
+    "name": "Cooking pot",
+    "category": "kitchen",
+    "placement": "floor",
+    "size": [26.3, 18.0, 17.8],
+    "triangles": 11416,
+    "credit": {
+      "source": "https://polyhaven.com/a/pot_enamel_01",
+      "authors": ["Kuutti Siitonen"],
+      "license": "CC0-1.0",
+      "title": "Pot Enamel 01"
+    },
+    "stackable": true
+  },
+  {
+    "id": "pot-clay",
+    "name": "Clay pot",
+    "category": "garden",
+    "placement": "floor",
+    "size": [26.6, 26.3, 22.2],
+    "triangles": 3080,
+    "credit": {
+      "source": "https://polyhaven.com/a/planter_pot_clay",
+      "authors": ["Amal Kumar"],
+      "license": "CC0-1.0",
+      "title": "Planter Pot Clay"
+    }
+  },
+  {
+    "id": "picnic-table",
+    "name": "Picnic table",
+    "category": "garden",
+    "placement": "floor",
+    "size": [224.1, 302.2, 74.6],
+    "triangles": 10210,
+    "credit": {
+      "source": "https://polyhaven.com/a/wooden_picnic_table",
+      "authors": ["Ulan Cabanilla"],
+      "license": "CC0-1.0",
+      "title": "Wooden Picnic Table"
+    },
+    "surface": {
+      "height": 74.1,
+      "rect": [-61.0, -149.1, 61.0, 139.7],
+      "round": false
+    }
+  },
+  {
+    "id": "patio-set",
+    "name": "Patio table and chairs",
+    "category": "garden",
+    "placement": "floor",
+    "size": [74.2, 171.7, 85.9],
+    "triangles": 9828,
+    "credit": {
+      "source": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Outdoor Table Chair Set 01"
+    }
+  },
+  {
+    "id": "gnome",
+    "name": "Garden gnome",
+    "category": "garden",
+    "placement": "floor",
+    "size": [25.8, 21.0, 59.9],
+    "triangles": 20000,
+    "credit": {
+      "source": "https://polyhaven.com/a/garden_gnome",
+      "authors": ["Bhargav Kubal"],
+      "license": "CC0-1.0",
+      "title": "Garden Gnome"
+    }
+  },
+  {
+    "id": "fire-pit",
+    "name": "Fire pit",
+    "category": "garden",
+    "placement": "floor",
+    "size": [144.8, 143.3, 38.8],
+    "triangles": 3887,
+    "credit": {
+      "source": "https://polyhaven.com/a/stone_fire_pit",
+      "authors": ["Sebastian Platen"],
+      "license": "CC0-1.0",
+      "title": "Stone Fire Pit"
+    }
+  },
+  {
+    "id": "watering-can",
+    "name": "Watering can",
+    "category": "garden",
+    "placement": "floor",
+    "size": [19.1, 45.2, 19.7],
+    "triangles": 11837,
+    "credit": {
+      "source": "https://polyhaven.com/a/watering_can_metal_01",
+      "authors": ["Charles Nderitu"],
+      "license": "CC0-1.0",
+      "title": "Watering Can Metal 01"
     }
   }
 ]

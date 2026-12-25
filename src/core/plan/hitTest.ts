@@ -58,8 +58,9 @@ export function hitTest(
   // table on a rug).
   let bestItem: { id: Id; area: number; elevation: number } | null = null
   for (const item of Object.values(level.furniture)) {
-    if (!containsPoint(footprint(item.catalogId, item.position, item.rotation), point)) continue
-    const { width, depth } = footprintSize(item.catalogId)
+    const shape = footprint(item.catalogId, item.position, item.rotation, item.size)
+    if (!containsPoint(shape, point)) continue
+    const { width, depth } = footprintSize(item.catalogId, item.size)
     const area = width * depth
     const higher = bestItem && item.elevation > bestItem.elevation + 1
     const same = bestItem && Math.abs(item.elevation - bestItem.elevation) <= 1

@@ -75,7 +75,7 @@ export function createSelectTool(ctx: ToolContext): PlanTool {
         const item = level().furniture[id]
         if (!item) continue
         o.polygons.push({
-          points: footprint(item.catalogId, item.position, item.rotation),
+          points: footprint(item.catalogId, item.position, item.rotation, item.size),
           style: moving.blocked ? 'invalid' : 'preview',
         })
       }

@@ -1,0 +1,23 @@
+/** Quick color picks for furniture: fabrics, paints and wood tones. */
+export const FURNITURE_COLORS: readonly { name: string; color: string }[] = [
+  { name: 'White', color: '#f2efe9' },
+  { name: 'Cream', color: '#e9dcc3' },
+  { name: 'Sand', color: '#cbb593' },
+  { name: 'Light grey', color: '#b9b8b4' },
+  { name: 'Charcoal', color: '#4a4c50' },
+  { name: 'Black', color: '#222325' },
+  { name: 'Navy', color: '#2f4160' },
+  { name: 'Blue', color: '#4f7cac' },
+  { name: 'Teal', color: '#2f7a78' },
+  { name: 'Sage', color: '#8fa486' },
+  { name: 'Olive', color: '#6b6b3a' },
+  { name: 'Forest', color: '#355a3d' },
+  { name: 'Mustard', color: '#c99a2e' },
+  { name: 'Terracotta', color: '#b8613f' },
+  { name: 'Red', color: '#a8342e' },
+  { name: 'Burgundy', color: '#6e2532' },
+  { name: 'Blush', color: '#d9a3a0' },
+  { name: 'Lavender', color: '#9d8fb8' },
+  { name: 'Oak', color: '#b98b57' },
+  { name: 'Walnut', color: '#6b4a32' },
+]

@@ -29,6 +29,7 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
   {
     title: 'Furniture',
     rows: [
+      { keys: ['B'], action: 'Open the catalog; from a placed item, back to the catalog' },
       { keys: ['R'], action: 'Turn the item in hand a quarter (Shift: 15°)' },
       { keys: [',', '.'], action: 'Turn the selected furniture (Shift: 15°)' },
       { keys: ['Ctrl', 'D'], action: 'Duplicate the selected furniture' },

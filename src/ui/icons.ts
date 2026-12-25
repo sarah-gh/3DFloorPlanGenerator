@@ -30,6 +30,8 @@ export const ICONS = {
   down: 'M6 9l6 6 6-6',
   sofa: 'M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 13a2 2 0 0 1 4 0v1h10v-1a2 2 0 0 1 4 0v5H3zM5 18v2M19 18v2',
   rotate: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
+  rotateLeft: 'M4 11a8 8 0 1 1 2.3 5.7M4 4v7h7',
+  back: 'M15 5l-7 7 7 7',
   copy: 'M8 8h12v12H8zM16 8V4H4v12h4',
   search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20',
   house: 'M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-5h4v5',

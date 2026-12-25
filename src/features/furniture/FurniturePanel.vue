@@ -1,13 +1,15 @@
 <script setup lang="ts">
 /** The furniture catalog, shown while the Furniture tool is active: pick an item to place. */
 import { computed, ref } from 'vue'
-import { FURNITURE, FURNITURE_CATEGORIES, type FurnitureCategory } from '@/core/furniture/catalog'
+import { CATALOG, FURNITURE_CATEGORIES, type FurnitureCategory } from '@/core/furniture/catalog'
 import { formatLength } from '@/core/units/length'
 import { useEditorStore } from '@/stores/editor'
 import { useFurnitureStore } from '@/stores/furniture'
 import { useProjectStore } from '@/stores/project'
 import AppButton from '@/ui/AppButton.vue'
 import AppIcon from '@/ui/AppIcon.vue'
+import IconButton from '@/ui/IconButton.vue'
+import NumberInput from '@/ui/NumberInput.vue'
 import { hideTooltip, showTooltip } from '@/ui/tooltip'
 import { thumbUrl } from './assets'
 
@@ -22,16 +24,16 @@ const category = computed({
 const query = ref('')
 
 const categories = computed(() => [
-  { id: 'all' as const, label: 'All', count: FURNITURE.length },
+  { id: 'all' as const, label: 'All', count: CATALOG.length },
   ...FURNITURE_CATEGORIES.map((c) => ({
     ...c,
-    count: FURNITURE.filter((d) => d.category === c.id).length,
+    count: CATALOG.filter((d) => d.category === c.id).length,
   })).filter((c) => c.count > 0),
 ])
 
 const items = computed(() => {
   const q = query.value.trim().toLowerCase()
-  return FURNITURE.filter(
+  return CATALOG.filter(
     (d) =>
       (category.value === 'all' || d.category === category.value) &&
       (!q || d.name.toLowerCase().includes(q) || d.category.includes(q)),
@@ -52,6 +54,46 @@ const dims = (s: readonly number[]) => `${size(s[0]!)} × ${size(s[1]!)} × ${si
         }}</span>
       </div>
       <AppButton label="Done" @click="editor.tool = 'select'" />
+    </section>
+
+    <section v-if="hand.def" class="block hand" aria-label="Item in hand">
+      <img :src="thumbUrl(hand.def.id)" alt="" width="56" height="56" />
+      <div class="hand-facts">
+        <strong>{{ hand.def.name }}</strong>
+        <span class="muted">{{ dims(hand.def.size) }}</span>
+        <div class="turn">
+          <IconButton
+            icon="rotateLeft"
+            label="Turn left"
+            shortcut="Shift+R: 15°"
+            @click="hand.rotateHand(-90)"
+          />
+          <NumberInput
+            class="angle"
+            :value="hand.ghost?.rotation ?? hand.rotation"
+            suffix="°"
+            :min="-360"
+            :max="720"
+            :digits="0"
+            aria-label="Angle"
+            @commit="(v) => hand.setHandRotation(v)"
+          />
+          <IconButton icon="rotate" label="Turn right" shortcut="R" @click="hand.rotateHand(90)" />
+          <IconButton icon="close" label="Put it back" shortcut="Esc" @click="hand.drop()" />
+        </div>
+      </div>
+    </section>
+
+    <section class="block keep">
+      <label>
+        <input v-model="hand.keepPlacing" type="checkbox" />
+        <span>Keep placing</span>
+      </label>
+      <span class="muted">{{
+        hand.keepPlacing
+          ? 'The item stays in hand after each click'
+          : 'After placing, its details open · B comes back here'
+      }}</span>
     </section>
 
     <section class="block">
@@ -106,12 +148,15 @@ const dims = (s: readonly number[]) => `${size(s[0]!)} × ${size(s[1]!)} × ${si
     </section>
 
     <section class="block tips">
-      <p v-if="hand.def" class="muted">{{ hand.def.name }}: {{ dims(hand.def.size) }}</p>
       <ul>
         <li><kbd>Click</kbd> places the item; it backs onto a wall when near one</li>
         <li>Small things (vases, books, lamps) stand on the table or cabinet under them</li>
-        <li><kbd>Shift</kbd> + click places another of the same</li>
-        <li><kbd>R</kbd> turns it a quarter, <kbd>Shift</kbd>+<kbd>R</kbd> by 15°</li>
+        <li><kbd>Shift</kbd> + click places one and keeps another in hand</li>
+        <li>
+          <kbd>R</kbd> turns it a quarter, <kbd>Shift</kbd>+<kbd>R</kbd> by 15°, before or while
+          placing; near a wall it turns to face away from it
+        </li>
+        <li><kbd>B</kbd> opens this catalog from anywhere</li>
         <li><kbd>Alt</kbd> places it freely, without snapping</li>
         <li><kbd>Esc</kbd> puts the item back; again to close the catalog</li>
       </ul>
@@ -120,6 +165,45 @@ const dims = (s: readonly number[]) => `${size(s[0]!)} × ${size(s[1]!)} × ${si
 </template>
 
 <style scoped>
+.hand {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--accent-soft);
+}
+.hand img {
+  flex: none;
+  border-radius: var(--radius);
+  background: #f5f6f4;
+}
+.hand-facts {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.turn {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 4px;
+}
+.turn .angle {
+  width: 64px;
+}
+.keep {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.keep label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  cursor: pointer;
+}
 .head {
   display: flex;
   align-items: center;

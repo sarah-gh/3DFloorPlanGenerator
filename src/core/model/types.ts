@@ -94,6 +94,13 @@ export interface Room {
   }
 }
 
+export interface ItemSize {
+  width: number
+  depth: number
+}
+
+export type RugPattern = 'plain' | 'border' | 'stripes' | 'checks' | 'kilim' | 'medallion'
+
 export interface FurnitureItem {
   id: Id
   catalogId: string
@@ -101,8 +108,14 @@ export interface FurnitureItem {
   /** Height of the item's base above the level's floor. */
   elevation: number
   rotation: number
-  /** Optional color override for the catalog item's main material. */
+  /** Optional color override for the catalog item's main material (a rug's main color). */
   color?: string
+  /** Resizable items (rugs): width and depth in cm, in place of the catalog's size. */
+  size?: ItemSize
+  /** Rugs: the pattern, its second color and whether it is round. */
+  pattern?: RugPattern
+  accent?: string
+  round?: boolean
   /** For lamps: switched off when false (on by default). */
   lightOn?: boolean
 }

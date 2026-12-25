@@ -181,6 +181,22 @@ dropped over a top takes its height; the stackable items standing on an item ("r
 turn and get copied with it, and drop to the floor when it is deleted. In 3D, small things
 follow the point where the pointer meets the table top, not the floor under it.
 
+**Colors and rugs.** A placed item may have a `color`. In 3D,
+`viewer3d/furniture/recolor.ts` finds the model's main material (the one covering the most
+surface) and swaps in a shared tinted copy, its texture turned grey and brightened so the
+grain shows under the color; the plan tints the top view with an SVG filter. Rugs
+(`core/furniture/rugs.ts`) have no model files: their catalog entries are presets, and a
+placed rug may carry its own `size`, `pattern`, `color`, `accent` and `round`.
+`footprintSize(catalogId, size)` and the placement functions take that size, so snapping,
+collisions and hit tests follow a resized rug. `features/furniture/rugPicture.ts` draws the
+rug on a canvas, used as the 3D texture (`rugMesh.ts`), the plan picture and the catalog
+thumbnail. `CATALOG` is what the catalog lists; `FURNITURE` also holds retired items that
+old projects may still use.
+
+After a click places an item, the furniture store switches to the Select tool with the item
+selected, so its inspector opens; the inspector's back button (or `B`) reopens the catalog.
+`keepPlacing` (remembered in local storage) or `Shift` keeps the item in hand instead.
+
 Door and window **styles** are opening `catalogId`s listed in `core/openings/styles.ts`, each
 with a shape (`rect`, `arched`, `round`) and default sizes; the plan symbol
 (`OpeningsLayer.vue`), the hole in the wall and the 3D model (`build/openingModels.ts`) follow
