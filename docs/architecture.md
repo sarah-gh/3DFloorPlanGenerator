@@ -205,6 +205,25 @@ project.cancel() // reverts the whole drag
 UI state that is not part of the house (active tool, view layout, snapping, selection) lives
 in `stores/editor.ts` and `stores/selection.ts` and is never saved in the project file.
 
+## Export (`features/export`)
+
+Exports run in the browser; nothing is sent anywhere.
+
+- **Plan pictures.** `PlanDrawing.vue` draws one level with the same layer components as the
+  editor (without handles, hover or selection) into an SVG sized from `levelBounds`, with a
+  footer for the title, floor area and a scale bar. `ExportHost.vue` mounts it off screen
+  only while an export runs. `rasterize.ts` turns it into a standalone SVG — the editor's CSS
+  does not travel with an SVG drawn into an image, so it copies the computed styles it needs
+  onto each element and embeds pictures as data URLs — and draws that onto a canvas.
+- **PDF.** `pdf.ts` is a small PDF writer: one JPEG picture per page (DCTDecode), A4 or A3,
+  portrait or landscape by the picture's shape. It writes no vector paths, and text in it is
+  limited to Latin-1, so titles are drawn in the picture instead.
+- **3D picture.** `Viewer3D` registers a handle in `viewer3d/viewerRegistry.ts` while it is
+  mounted. `capture()` waits until the house is rebuilt and no texture or furniture model
+  is still loading (the material library and the furniture layer count their loads), then
+  renders once at twice the pixel ratio without selection highlights. If only the plan is on
+  screen, the export shows the 3D view for a moment and puts the layout back.
+
 ## Assets
 
 Models and textures are static files in `public/assets/` and are loaded by URL at runtime,

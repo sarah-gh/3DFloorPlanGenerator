@@ -18,12 +18,47 @@ import StatusBar from './StatusBar.vue'
 import ToolOptions from './ToolOptions.vue'
 import ToolRail from './ToolRail.vue'
 import LevelSwitcher from './LevelSwitcher.vue'
-import TopBar from './TopBar.vue'
+import TopBar, { type ExportKind, type HelpKind } from './TopBar.vue'
+import ExportHost from '@/features/export/ExportHost.vue'
+import ShortcutsDialog from '@/features/help/ShortcutsDialog.vue'
+import WelcomeDialog from '@/features/help/WelcomeDialog.vue'
 import { useShortcuts } from './useShortcuts'
 
 const { project, editor, selection, deleteSelection } = useInspector()
 const planEditor = ref<InstanceType<typeof PlanEditor> | null>(null)
 const levels = ref<InstanceType<typeof LevelSwitcher> | null>(null)
+const exporter = ref<InstanceType<typeof ExportHost> | null>(null)
+
+/** Shown once, on a first visit to an empty project; Help › Getting started brings it back. */
+const WELCOMED_KEY = 'house-designer:welcomed'
+const dialog = ref<HelpKind | null>(null)
+function closeDialog() {
+  if (dialog.value === 'welcome') localStorage.setItem(WELCOMED_KEY, '1')
+  dialog.value = null
+}
+
+function runExport(kind: ExportKind) {
+  const e = exporter.value
+  if (!e) return
+  if (kind === '3d') void e.export3dPng()
+  else if (kind === 'plan') void e.exportPlanPng()
+  else void e.exportPlansPdf()
+}
+
+function startDrawing() {
+  closeDialog()
+  editor.tool = 'room'
+  if (editor.layout === '3d') editor.layout = 'split'
+  showToast('Drag on the plan to draw your first room')
+}
+function showShortcutsFromWelcome() {
+  closeDialog()
+  dialog.value = 'shortcuts'
+}
+async function sampleFromWelcome() {
+  closeDialog()
+  await loadSample()
+}
 
 // The plan's hint, or in the 3D-only layout what the current tool does.
 const hint = computed(
@@ -71,7 +106,10 @@ async function open() {
   }
 }
 
+if (!localStorage.getItem(WELCOMED_KEY) && !hasContent()) dialog.value = 'welcome'
+
 useShortcuts({
+  showShortcuts: () => (dialog.value = dialog.value === 'shortcuts' ? null : 'shortcuts'),
   forwardToPlan: (e) => planEditor.value?.handleKey(e) ?? false,
   changeLevel: (step) => levels.value?.go(step),
   deleteSelection,
@@ -84,7 +122,15 @@ useShortcuts({
 
 <template>
   <div class="workspace">
-    <TopBar @new="newProject" @open="open" @save="save" @sample="loadSample" />
+    <TopBar
+      :exporting="exporter?.busy"
+      @new="newProject"
+      @open="open"
+      @save="save"
+      @sample="loadSample"
+      @export="runExport"
+      @help="(kind) => (dialog = kind)"
+    />
     <div class="body">
       <ToolRail />
       <main class="stage" :class="editor.layout">
@@ -107,6 +153,15 @@ useShortcuts({
       @zoom-out="planEditor?.zoomBy(0.8)"
       @fit="planEditor?.fitToPlan()"
     />
+    <ExportHost ref="exporter" />
+    <WelcomeDialog
+      v-if="dialog === 'welcome'"
+      @close="closeDialog"
+      @draw="startDrawing"
+      @sample="sampleFromWelcome"
+      @shortcuts="showShortcutsFromWelcome"
+    />
+    <ShortcutsDialog v-if="dialog === 'shortcuts'" @close="closeDialog" />
   </div>
 </template>
 

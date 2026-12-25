@@ -13,6 +13,7 @@ import { useSelectionStore } from '@/stores/selection'
 import IconButton from '@/ui/IconButton.vue'
 import { daylight } from '@/core/lighting/daylight'
 import TimeOfDayControl from './TimeOfDayControl.vue'
+import { activeViewer } from './viewerRegistry'
 import AppButton from '@/ui/AppButton.vue'
 import { Vector3 } from 'three'
 import { area, centroid, containsPoint } from '@/core/geometry/polygon'
@@ -418,6 +419,7 @@ onMounted(() => {
     engine.value = e
     rebuild()
     syncFurniture()
+    activeViewer.value = { capture }
     // The view may come back (after plan-only layout) while walking.
     requestAnimationFrame(setCameraMode)
   } catch (error) {
@@ -430,7 +432,29 @@ onMounted(() => {
   window.addEventListener('keydown', onWalkKey)
   window.addEventListener('keyup', onWalkKey)
 })
+/** Waits until the house is built and its textures and furniture have loaded. */
+async function settled(timeout = 15000) {
+  const e = engine.value
+  if (!e) throw new Error('The 3D view is not ready')
+  const frame = () => new Promise((r) => requestAnimationFrame(r))
+  const start = performance.now()
+  // A first frame lets a queued rebuild start its loads.
+  await frame()
+  while (rebuildQueued || materials.loading > 0 || e.furniture.loading > 0) {
+    if (performance.now() - start > timeout) break
+    await frame()
+  }
+  await frame()
+  await frame()
+}
+
+async function capture(): Promise<string> {
+  await settled()
+  return engine.value!.capture(2)
+}
+
 onBeforeUnmount(() => {
+  if (activeViewer.value?.capture === capture) activeViewer.value = null
   window.removeEventListener('keydown', onWalkKey)
   window.removeEventListener('keyup', onWalkKey)
   engine.value?.dispose()

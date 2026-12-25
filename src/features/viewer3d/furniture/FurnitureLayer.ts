@@ -98,6 +98,8 @@ export class FurnitureLayer {
   private ghostBlocked = false
   private ghostTinted = false
   private disposed = false
+  /** Models still loading (an export waits for them). */
+  loading = 0
 
   /** Called when something changed that needs a new frame. */
   constructor(private readonly onChange: () => void) {
@@ -223,7 +225,9 @@ export class FurnitureLayer {
     const { group, catalogId, lamp } = entry
     group.add(placeholder(catalogId))
     if (lamp) group.add(lamp)
+    this.loading++
     loadFurnitureModel(catalogId)
+      .finally(() => this.loading--)
       .then((model) => {
         if (this.disposed || group.parent !== this.root || group.userData.catalogId !== catalogId)
           return

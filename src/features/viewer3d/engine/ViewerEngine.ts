@@ -452,6 +452,25 @@ export class ViewerEngine {
     this.highlights.length = 0
   }
 
+  /**
+   * A picture of the view, `ratio` times the canvas size, without the selection highlight.
+   * Returns a PNG data URL.
+   */
+  capture(ratio = 2): string {
+    const shown = this.highlights.map((h) => h.visible)
+    for (const h of this.highlights) h.visible = false
+    const before = this.renderer.getPixelRatio()
+    this.renderer.setPixelRatio(ratio)
+    this.renderer.setSize(this.host.clientWidth || 1, this.host.clientHeight || 1, false)
+    this.renderer.render(this.scene, this.camera)
+    // Read the picture before anything else draws (the buffer is not kept).
+    const url = this.renderer.domElement.toDataURL('image/png')
+    this.renderer.setPixelRatio(before)
+    this.highlights.forEach((h, i) => (h.visible = shown[i]!))
+    this.resize()
+    return url
+  }
+
   /** Sets the light of a time of day: sun (or moon), sky, ambient light and reflections. */
   setDaylight(light: Daylight) {
     this.light = light

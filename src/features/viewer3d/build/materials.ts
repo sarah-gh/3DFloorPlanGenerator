@@ -12,6 +12,8 @@ export class MaterialLibrary {
   private readonly cache = new Map<string, THREE.MeshStandardMaterial>()
   private readonly textures = new Map<string, THREE.Texture>()
   private readonly loader = new THREE.TextureLoader()
+  /** Textures still loading (an export waits for them). */
+  loading = 0
   /** Called when a texture finishes loading, so the view can render again. */
   onTextureLoad: () => void = () => {}
   /** Set from the renderer for sharper textures at grazing angles. */
@@ -54,7 +56,17 @@ export class MaterialLibrary {
     const url = textureUrl(def, map)!
     let t = this.textures.get(url)
     if (!t) {
-      t = this.loader.load(url, () => this.onTextureLoad())
+      this.loading++
+      const done = () => this.loading--
+      t = this.loader.load(
+        url,
+        () => {
+          done()
+          this.onTextureLoad()
+        },
+        undefined,
+        done,
+      )
       t.wrapS = THREE.RepeatWrapping
       t.wrapT = THREE.RepeatWrapping
       // UVs are in meters: one repeat per tile of the texture's real size.

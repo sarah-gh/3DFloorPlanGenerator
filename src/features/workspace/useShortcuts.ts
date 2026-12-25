@@ -16,6 +16,8 @@ export interface ShortcutActions {
   zoomBy: (factor: number) => void
   /** Moves to the floor above (+1) or below (-1). */
   changeLevel: (step: number) => void
+  /** Opens (or closes) the list of shortcuts. */
+  showShortcuts: () => void
 }
 
 /** Keys that move the camera in walk mode (the 3D view handles them). */
@@ -86,6 +88,7 @@ export function useShortcuts(actions: ShortcutActions) {
       editor.cameraMode = editor.cameraMode === 'walk' ? 'orbit' : 'walk'
       if (editor.cameraMode === 'walk' && editor.layout === '2d') editor.layout = 'split'
     },
+    '?': () => actions.showShortcuts(),
     '1': () => (editor.layout = '2d'),
     '2': () => (editor.layout = 'split'),
     '3': () => (editor.layout = '3d'),

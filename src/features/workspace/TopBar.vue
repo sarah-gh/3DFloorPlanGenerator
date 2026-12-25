@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppIcon from '@/ui/AppIcon.vue'
 import IconButton from '@/ui/IconButton.vue'
+import MenuButton, { type MenuItem } from '@/ui/MenuButton.vue'
 import SegmentedControl from '@/ui/SegmentedControl.vue'
 import { useEditorStore, type ViewLayout } from '@/stores/editor'
 import { useProjectStore } from '@/stores/project'
@@ -12,7 +13,40 @@ const layouts: { value: ViewLayout; label: string }[] = [
   { value: 'split', label: 'Split' },
   { value: '3d', label: '3D' },
 ]
-defineEmits<{ new: []; open: []; save: []; sample: [] }>()
+export type ExportKind = '3d' | 'plan' | 'pdf'
+export type HelpKind = 'welcome' | 'shortcuts'
+
+defineProps<{ exporting?: boolean }>()
+const emit = defineEmits<{
+  new: []
+  open: []
+  save: []
+  sample: []
+  export: [kind: ExportKind]
+  help: [kind: HelpKind]
+}>()
+
+const exportItems: MenuItem[] = [
+  {
+    label: 'Picture of the 3D view',
+    detail: 'PNG of what the 3D view shows now',
+    run: () => emit('export', '3d'),
+  },
+  {
+    label: 'Floor plan picture',
+    detail: 'PNG of this floor, with sizes and a scale bar',
+    run: () => emit('export', 'plan'),
+  },
+  {
+    label: 'Floor plans for printing',
+    detail: 'PDF with a page for each floor',
+    run: () => emit('export', 'pdf'),
+  },
+]
+const helpItems: MenuItem[] = [
+  { label: 'Getting started', run: () => emit('help', 'welcome') },
+  { label: 'Keyboard shortcuts', shortcut: '?', run: () => emit('help', 'shortcuts') },
+]
 </script>
 
 <template>
@@ -60,6 +94,12 @@ defineEmits<{ new: []; open: []; save: []; sample: [] }>()
         show-label
         @click="$emit('sample')"
       />
+      <MenuButton
+        icon="image"
+        :label="exporting ? 'Exporting…' : 'Export'"
+        hint="Pictures of the house and plans to print"
+        :items="exportItems"
+      />
     </div>
     <div class="group">
       <IconButton
@@ -77,6 +117,7 @@ defineEmits<{ new: []; open: []; save: []; sample: [] }>()
         @click="project.redo()"
       />
     </div>
+    <MenuButton icon="info" label="Help" :items="helpItems" />
   </header>
 </template>
 

@@ -37,6 +37,7 @@ furniture. The goal is a build mode in the spirit of life-simulation games, with
 | `Page Up` / `Page Down` | Floor above / floor below                            |
 | `Alt` (held)            | Draw without snapping                                |
 | `Space` + drag          | Pan (or middle mouse button)                         |
+| `?`                     | List all keyboard shortcuts                          |
 
 In the 3D view, drag to orbit, right-drag to pan, scroll to zoom and click to select. The
 toolbar switches between **Walls up**, **Cutaway** (walls between the camera and the rooms
@@ -106,6 +107,18 @@ that length and press Enter.
 
 The project is also saved in the browser automatically.
 
+**Export** (top bar):
+
+- _Picture of the 3D view_: a PNG of the 3D view as the camera shows it now, at twice the
+  screen resolution.
+- _Floor plan picture_: a PNG of the current floor's plan with rooms, sizes, doors, windows,
+  furniture, a title, the floor area and a scale bar.
+- _Floor plans for printing_: a PDF with one A4 page for each floor that has walls. The pages are pictures, not
+  vector drawings.
+
+**Help** (top bar) opens the getting-started guide, which also appears on the first visit,
+and the list of keyboard shortcuts.
+
 ## Getting started
 
 Requires Node.js 20.19 or later.
@@ -141,7 +154,8 @@ src/
     history/    undo/redo
     units/      metric and imperial lengths
   stores/       Pinia stores: project, editor, selection
-  features/     workspace, editor2d, viewer3d, materials, inspector, project
+  features/     workspace, editor2d, viewer3d, materials, furniture, inspector, project,
+                export (pictures and PDF), help (welcome and shortcuts)
   ui/           shared UI components
   legacy/       the old editor, kept running until it is replaced
 public/assets/  3D models and textures, served as static files
