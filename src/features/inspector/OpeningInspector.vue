@@ -42,7 +42,7 @@ const styleOptions = computed(() =>
 function setStyle(id: string) {
   const next = getOpeningStyle(id, opening.value.kind)
   const room = wall.value ? getWallLength(plan.level, wall.value) : Infinity
-  const size = sizeForStyle(next, opening.value, room)
+  const size = sizeForStyle(next, opening.value, room, style.value)
   // Doors and arches stand on the floor.
   if (opening.value.kind !== 'window') size.sillHeight = 0
   patch(`Change ${title.value.toLowerCase()} style`, { catalogId: next.id, ...size })

@@ -279,8 +279,10 @@ function pitchedRoof(ring: Vec2[], base: number, roof: RoofInput['roof']): RoofS
   const ov = roof.overhang
   const eaveZ = base - ov * slope
   const shape = empty()
+  const pieces: { surfaces: Point3[][]; footprint: Vec2[] }[] = []
 
   for (const part of planParts(parts, roof.direction)) {
+    const own: Point3[][] = []
     const at = (a: number, b: number, z: number) => {
       const [uu, vv] = part.alongU ? [a, b] : [b, a]
       return p3(u.x * uu + v.x * vv, u.y * uu + v.y * vv, z)
@@ -315,10 +317,11 @@ function pitchedRoof(ring: Vec2[], base: number, roof: RoofInput['roof']): RoofS
     const c10 = at(ea1, eb0, eaveZ)
     const c11 = at(ea1, eb1, eaveZ)
     const c01 = at(ea0, eb1, eaveZ)
-    shape.surfaces.push(ra0 === ra1 ? [c00, c10, r1] : [c00, c10, r1, r0])
-    shape.surfaces.push(ra0 === ra1 ? [c11, c01, r0] : [c11, c01, r0, r1])
-    if (hipStart) shape.surfaces.push([c01, c00, r0])
-    if (hipEnd) shape.surfaces.push([c10, c11, r1])
+    own.push(ra0 === ra1 ? [c00, c10, r1] : [c00, c10, r1, r0])
+    own.push(ra0 === ra1 ? [c11, c01, r0] : [c11, c01, r0, r1])
+    if (hipStart) own.push([c01, c00, r0])
+    if (hipEnd) own.push([c10, c11, r1])
+    pieces.push({ surfaces: own, footprint: [c00, c10, c11, c01] })
     if (!hip) {
       const ridgeZ = base + ((part.b1 - part.b0) / 2) * slope
       if (part.ends[0] === 'open') {
@@ -339,5 +342,109 @@ function pitchedRoof(ring: Vec2[], base: number, roof: RoofInput['roof']): RoofS
       }
     }
   }
+  // Where wings meet, keep only the roof on top: each surface loses what lies under
+  // another part's roof, so the roofs end in a clean valley instead of running on inside
+  // the house or under the other roof's overhang.
+  pieces.forEach((piece, i) => {
+    for (const surface of piece.surfaces) {
+      let kept = [surface]
+      pieces.forEach((other, j) => {
+        if (j !== i) kept = kept.flatMap((poly) => subtractCovered(poly, other))
+      })
+      shape.surfaces.push(...kept)
+    }
+  })
   return shape
+}
+
+/** z = a x + b y + c through a planar polygon. */
+function planeOf(poly: Point3[]) {
+  const [p0, q0, r0] = poly as [Point3, Point3, Point3]
+  // Pick the three points spanning the largest triangle, for a stable plane.
+  let best = { area: 0, p: p0, q: q0, r: r0 }
+  for (let i = 0; i < poly.length; i++) {
+    for (let j = i + 1; j < poly.length; j++) {
+      for (let k = j + 1; k < poly.length; k++) {
+        const [a, b, c] = [poly[i]!, poly[j]!, poly[k]!]
+        const area = Math.abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y))
+        if (area > best.area) best = { area, p: a, q: b, r: c }
+      }
+    }
+  }
+  const { p, q, r } = best
+  const ux = q.x - p.x,
+    uy = q.y - p.y,
+    uz = q.z - p.z
+  const vx = r.x - p.x,
+    vy = r.y - p.y,
+    vz = r.z - p.z
+  const nx = uy * vz - uz * vy
+  const ny = uz * vx - ux * vz
+  const nz = ux * vy - uy * vx
+  const a = -nx / nz
+  const b = -ny / nz
+  return { a, b, c: p.z - a * p.x - b * p.y }
+}
+
+/** A half-plane h(x, y) = a x + b y + c; "inside" is h < 0. */
+interface Half {
+  a: number
+  b: number
+  c: number
+}
+
+/** Cuts a convex polygon to the side of `h` where `keepInside` says (h < 0 or h >= 0). */
+function clipHalf(poly: Point3[], h: Half, keepInside: boolean): Point3[] {
+  const val = (p: Point3) => (h.a * p.x + h.b * p.y + h.c) * (keepInside ? 1 : -1)
+  const out: Point3[] = []
+  poly.forEach((p, i) => {
+    const q = poly[(i + 1) % poly.length]!
+    const vp = val(p)
+    const vq = val(q)
+    if (vp <= 0) out.push(p)
+    if ((vp < 0 && vq > 0) || (vp > 0 && vq < 0)) {
+      const t = vp / (vp - vq)
+      out.push(p3(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t, p.z + (q.z - p.z) * t))
+    }
+  })
+  return out
+}
+
+const planArea = (poly: Point3[]) => Math.abs(signedArea(poly.map((p) => ({ x: p.x, y: p.y }))))
+
+/**
+ * The parts of a convex roof surface that are not under `other`'s roof. Under it means
+ * inside its footprint and below every one of its planes (its roof height is the lowest of
+ * its planes), which is a convex region, so the rest splits into convex pieces.
+ */
+function subtractCovered(
+  poly: Point3[],
+  other: { surfaces: Point3[][]; footprint: Vec2[] },
+): Point3[][] {
+  const own = planeOf(poly)
+  const halves: Half[] = []
+  const f = other.footprint
+  const turn = signedArea(f) > 0 ? 1 : -1
+  f.forEach((a, i) => {
+    const b = f[(i + 1) % f.length]!
+    // Outward normal of a ring with positive area is (dy, -dx); inside is h < 0.
+    const nx = (b.y - a.y) * turn
+    const ny = -(b.x - a.x) * turn
+    halves.push({ a: nx, b: ny, c: -(nx * a.x + ny * a.y) })
+  })
+  for (const s of other.surfaces) {
+    const pl = planeOf(s)
+    // Below that plane: own z - its z < -tolerance.
+    halves.push({ a: own.a - pl.a, b: own.b - pl.b, c: own.c - pl.c + 0.5 })
+  }
+  const pieces: Point3[][] = []
+  let rest = poly
+  for (const h of halves) {
+    if (rest.length < 3) break
+    const outside = clipHalf(rest, h, false)
+    if (outside.length >= 3 && planArea(outside) > 1) pieces.push(outside)
+    rest = clipHalf(rest, h, true)
+  }
+  // Whatever is left of `rest` lies under the other roof and is dropped.
+  return pieces
 }

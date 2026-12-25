@@ -7,7 +7,7 @@ import { getWallSegment } from '../model/queries'
 import type { Id, Level, Project } from '../model/types'
 import { deriveRooms } from '../plan/rooms'
 import { wallSideRooms } from '../plan/wallSides'
-import { addWall } from './walls'
+import { addWall, clampOpenings } from './walls'
 
 const ORDINALS = ['Ground', 'First', 'Second', 'Third', 'Fourth', 'Fifth']
 
@@ -115,6 +115,7 @@ export function setLevelWallHeight(project: Project, id: Id, height: number): vo
   const old = level.wallHeight
   for (const wall of Object.values(level.walls)) {
     if (wall.kind === 'full' && Math.abs(wall.height - old) < 0.5) wall.height = height
+    clampOpenings(level, wall.id)
   }
   level.wallHeight = height
   restackLevels(project)

@@ -2,6 +2,7 @@
  * Styles of doors, windows and arches. An opening's `catalogId` is one of these ids; it
  * picks the 3D model and the plan symbol. Unknown ids fall back to the kind's first style.
  */
+import { DEFAULTS } from '../model/defaults'
 import type { OpeningKind } from '../model/types'
 import type { OpeningShape } from './shape'
 
@@ -153,18 +154,28 @@ export const DEFAULT_STYLE: Record<OpeningKind, string> = {
 }
 
 /**
- * The size an opening takes when it switches to `style`: wider if the style needs it (up
- * to `room`, the wall's length), and the style's own height and sill if it has them.
+ * The size an opening takes when it switches from `previous` to `style`: wider if the style
+ * needs it (up to `room`, the wall's length), and the style's own height and sill if it has
+ * them. A height or sill that only came from the previous style (a floor-to-ceiling
+ * window's zero sill, a round window's small height) goes back to the kind's default, so
+ * it does not carry over into a style it does not suit.
  */
 export function sizeForStyle(
   style: OpeningStyle,
   current: { width: number; height: number; sillHeight: number },
   room = Infinity,
+  previous?: OpeningStyle,
 ): { width: number; height: number; sillHeight: number } {
+  const plain = DEFAULTS[style.kind]
+  const fromPrevious = (own: number | undefined, prev: number | undefined, fallback: number) =>
+    own ?? (prev !== undefined && previous !== style ? fallback : undefined)
+  const sillDefault = 'sillHeight' in plain ? plain.sillHeight : 0
   return {
     width: current.width < style.minWidth ? Math.min(style.defaultWidth, room) : current.width,
-    height: style.defaultHeight ?? current.height,
-    sillHeight: style.defaultSill ?? current.sillHeight,
+    height:
+      fromPrevious(style.defaultHeight, previous?.defaultHeight, plain.height) ?? current.height,
+    sillHeight:
+      fromPrevious(style.defaultSill, previous?.defaultSill, sillDefault) ?? current.sillHeight,
   }
 }
 

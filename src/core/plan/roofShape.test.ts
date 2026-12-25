@@ -111,6 +111,20 @@ describe.each([
     })
   }
 
+  for (const kind of ['gable', 'hip'] as const) {
+    it(`${kind}: no roof surface hides under another one`, () => {
+      // With an overhang too: the narrower wing must not run on under the wider roof.
+      const roof = { kind, pitch: 30, overhang: 40, thickness: 20, direction: 0 }
+      const shape = buildRoofShape({ outline, baseHeight: base, roof })
+      for (let x = -37; x < 1300; x += 23) {
+        for (let y = -37; y < 1200; y += 23) {
+          const hs = shape.surfaces.map((s) => planeHeight(s, x, y)).filter((h) => h !== null)
+          if (hs.length > 1) expect(Math.max(...hs) - Math.min(...hs), `${x},${y}`).toBeLessThan(1)
+        }
+      }
+    })
+  }
+
   it('gable: no gable end stands inside the house', () => {
     const roof = { kind: 'gable' as const, pitch: 35, overhang: 30, thickness: 20, direction: 0 }
     const shape = buildRoofShape({ outline, baseHeight: base, roof })

@@ -3,8 +3,16 @@ import { createLevel } from '../model/factory'
 import { getWallLength, getWallSegment } from '../model/queries'
 import type { Level } from '../model/types'
 import { vec } from '../geometry/vec2'
-import { addOpening, openingFits } from './openings'
-import { addWall, mergeNodes, moveNode, removeWall, setWallLength, splitWall } from './walls'
+import { addOpening, openingFits, updateOpening } from './openings'
+import {
+  addWall,
+  mergeNodes,
+  moveNode,
+  removeWall,
+  setWallLength,
+  splitWall,
+  updateWall,
+} from './walls'
 
 const wall = (level: Level, x1: number, y1: number, x2: number, y2: number) =>
   addWall(level, vec(x1, y1), vec(x2, y2))
@@ -139,5 +147,25 @@ describe('openings', () => {
     expect(openingFits(level, id!, 150, 90)).toBe(false)
     expect(openingFits(level, id!, 190, 90)).toBe(true)
     expect(openingFits(level, id!, 480, 90)).toBe(false)
+  })
+
+  it('keeps windows below the top of the wall', () => {
+    const level = createLevel('L')
+    const [id] = wall(level, 0, 0, 500, 0)
+    const win = addOpening(level, {
+      wallId: id!,
+      kind: 'window',
+      catalogId: 'window-round',
+      offset: 250,
+      width: 200,
+      height: 70,
+      sillHeight: 130,
+    })!
+    // A taller style on the same sill would poke out of the wall: the sill comes down.
+    updateOpening(level, win, { height: 160 })
+    expect(level.openings[win]).toMatchObject({ height: 160, sillHeight: 110 })
+    // Lower walls cut what no longer fits.
+    updateWall(level, id!, { height: 150 })
+    expect(level.openings[win]).toMatchObject({ height: 150, sillHeight: 0 })
   })
 })

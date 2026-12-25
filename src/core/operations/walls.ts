@@ -186,6 +186,7 @@ export type WallPatch = Partial<Pick<Wall, 'kind' | 'thickness' | 'height' | 'le
 
 export function updateWall(level: Level, wallId: Id, patch: WallPatch): void {
   Object.assign(requireWall(level, wallId), patch)
+  clampOpenings(level, wallId)
 }
 
 /**
@@ -205,6 +206,7 @@ export function setWallLength(level: Level, wallId: Id, newLength: number): void
 }
 
 /** Keeps every opening of a wall inside the wall after its length changed. */
+/** Keeps a wall's openings on it: along its length and below its top. */
 export function clampOpenings(level: Level, wallId: Id): void {
   const wall = level.walls[wallId]
   if (!wall) return
@@ -213,6 +215,10 @@ export function clampOpenings(level: Level, wallId: Id): void {
     if (opening.wallId !== wallId) continue
     const half = Math.min(opening.width, wallLength) / 2
     opening.offset = Math.min(Math.max(opening.offset, half), wallLength - half)
+    // Keep the top inside a full wall: lower the sill first, then cut the height.
+    if (wall.kind !== 'full') continue
+    opening.height = Math.min(opening.height, wall.height)
+    opening.sillHeight = Math.max(0, Math.min(opening.sillHeight, wall.height - opening.height))
   }
 }
 

@@ -54,9 +54,10 @@ function setStyle(id: string) {
   const kind = openingKind.value
   if (!kind) return
   const options = editor.openingOptions[kind]
+  const previous = getOpeningStyle(options.catalogId, kind)
   const style = getOpeningStyle(id, kind)
   options.catalogId = style.id
-  const size = sizeForStyle(style, options)
+  const size = sizeForStyle(style, options, Infinity, previous)
   options.width = size.width
   options.height = size.height
   if (kind === 'window') options.sillHeight = size.sillHeight
