@@ -45,7 +45,9 @@ export function createFurnitureTool(ctx: ToolContext): PlanTool {
     },
     onKeyDown(e) {
       if (e.key === 'Escape') {
-        ctx.editor.tool = 'select'
+        // Put the item back first; with empty hands, close the catalog.
+        if (hand.catalogId) hand.drop()
+        else ctx.editor.tool = 'select'
         return true
       }
       if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey && hand.catalogId) {

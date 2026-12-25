@@ -22,10 +22,11 @@ const position = computed(() => {
   <footer class="status-bar">
     <span class="hint">{{ hint }}</span>
     <span class="position">{{ position }}</span>
-    <div class="group">
+    <div v-if="editor.layout !== '3d'" class="group">
       <IconButton
         icon="grid"
         label="Snap to grid"
+        tooltip="top"
         shortcut="G"
         :active="editor.snap.grid"
         @click="editor.snap.grid = !editor.snap.grid"
@@ -33,21 +34,29 @@ const position = computed(() => {
       <IconButton
         icon="magnet"
         label="Snap to corners and walls"
+        tooltip="top"
         :active="editor.snap.objects"
         @click="editor.snap.objects = !editor.snap.objects"
       />
       <IconButton
         icon="ruler"
         label="Show dimensions"
+        tooltip="top"
         :active="editor.showDimensions"
         @click="editor.showDimensions = !editor.showDimensions"
       />
     </div>
-    <div class="group">
-      <IconButton icon="minus" label="Zoom out" shortcut="-" @click="$emit('zoomOut')" />
+    <div v-if="editor.layout !== '3d'" class="group">
+      <IconButton
+        icon="minus"
+        label="Zoom out"
+        shortcut="-"
+        tooltip="top"
+        @click="$emit('zoomOut')"
+      />
       <span class="zoom">{{ Math.round(zoom * 100) }}%</span>
-      <IconButton icon="plus" label="Zoom in" shortcut="+" @click="$emit('zoomIn')" />
-      <IconButton icon="fit" label="Fit to plan" shortcut="F" @click="$emit('fit')" />
+      <IconButton icon="plus" label="Zoom in" shortcut="+" tooltip="top" @click="$emit('zoomIn')" />
+      <IconButton icon="fit" label="Fit to plan" shortcut="F" tooltip="top" @click="$emit('fit')" />
     </div>
   </footer>
 </template>

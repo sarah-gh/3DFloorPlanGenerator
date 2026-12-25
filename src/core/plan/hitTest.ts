@@ -54,13 +54,18 @@ export function hitTest(
     }
   }
 
-  // Of overlapping items (a table on a rug), the smallest wins.
-  let bestItem: { id: Id; area: number } | null = null
+  // Of overlapping items, the one on top wins (a vase on a table), then the smallest (a
+  // table on a rug).
+  let bestItem: { id: Id; area: number; elevation: number } | null = null
   for (const item of Object.values(level.furniture)) {
     if (!containsPoint(footprint(item.catalogId, item.position, item.rotation), point)) continue
     const { width, depth } = footprintSize(item.catalogId)
     const area = width * depth
-    if (!bestItem || area < bestItem.area) bestItem = { id: item.id, area }
+    const higher = bestItem && item.elevation > bestItem.elevation + 1
+    const same = bestItem && Math.abs(item.elevation - bestItem.elevation) <= 1
+    if (!bestItem || higher || (same && area < bestItem.area)) {
+      bestItem = { id: item.id, area, elevation: item.elevation }
+    }
   }
   if (bestItem) return { kind: 'furniture', id: bestItem.id }
 

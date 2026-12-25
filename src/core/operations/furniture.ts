@@ -1,5 +1,6 @@
 import { getFurniture } from '../furniture/catalog'
 import { normalizeAngle } from '../furniture/placement'
+import { ridersOf } from '../furniture/stacking'
 import { createId } from '../model/factory'
 import type { FurnitureItem, Id, Level, Vec2 } from '../model/types'
 
@@ -13,13 +14,19 @@ export function defaultElevation(catalogId: string, wallHeight: number): number 
   return 0
 }
 
-export function addFurniture(level: Level, catalogId: string, position: Vec2, rotation = 0): Id {
+export function addFurniture(
+  level: Level,
+  catalogId: string,
+  position: Vec2,
+  rotation = 0,
+  elevation = defaultElevation(catalogId, level.wallHeight),
+): Id {
   const id = createId('furniture')
   level.furniture[id] = {
     id,
     catalogId,
     position: { ...position },
-    elevation: defaultElevation(catalogId, level.wallHeight),
+    elevation,
     rotation: normalizeAngle(rotation),
   }
   return id
@@ -35,10 +42,15 @@ export function updateFurniture(level: Level, id: Id, patch: FurniturePatch): vo
   item.elevation = Math.max(0, item.elevation)
 }
 
-/** Copies items, shifted by `offset`. Returns the new ids in the same order. */
+/**
+ * Copies items, shifted by `offset`, together with the things standing on them. Returns the
+ * new ids of `ids` in the same order, then those of the copied riders.
+ */
 export function duplicateFurniture(level: Level, ids: readonly Id[], offset: Vec2): Id[] {
   const created: Id[] = []
-  for (const id of ids) {
+  const all = [...ids]
+  for (const id of ids) for (const r of ridersOf(level, id)) if (!all.includes(r)) all.push(r)
+  for (const id of all) {
     const item = level.furniture[id]
     if (!item) continue
     const copy = structuredCloneItem(item)

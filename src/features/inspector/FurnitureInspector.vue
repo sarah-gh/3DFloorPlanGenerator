@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { getFurniture } from '@/core/furniture/catalog'
+import { ridersOf, surfaceUnder } from '@/core/furniture/stacking'
 import { updateFurniture, type FurniturePatch } from '@/core/operations/furniture'
 import type { Id } from '@/core/model/types'
 import { formatLength } from '@/core/units/length'
@@ -30,6 +31,15 @@ const author = computed(() => {
   if (!c) return ''
   return c.authors.length ? `${c.authors.join(', ')} · ${c.license}` : c.license
 })
+
+/** The furniture this item stands on, if it does. */
+const standsOn = computed(() => {
+  const top = surfaceUnder(plan.level, item.value.position, new Set([props.itemId]))
+  if (!top || Math.abs(top.height - item.value.elevation) > 2) return null
+  return getFurniture(plan.level.furniture[top.itemId]!.catalogId)?.name ?? null
+})
+/** How many things stand on this item. */
+const carrying = computed(() => ridersOf(plan.level, props.itemId).length)
 
 const patch = (label: string, p: FurniturePatch) =>
   changeLevel(label, (lv) => updateFurniture(lv, props.itemId, p))
@@ -85,9 +95,21 @@ const move = (axis: 'x' | 'y', v: number) =>
       />
       <IconButton icon="rotate" label="Turn a quarter" @click="hand.rotateSelected(90)" />
     </FormRow>
+    <FormRow v-if="standsOn" label="Stands on">
+      <span>{{ standsOn }}</span>
+    </FormRow>
+    <FormRow v-if="carrying" label="Carries">
+      <span>{{ carrying === 1 ? '1 thing' : `${carrying} things` }} that move with it</span>
+    </FormRow>
     <FormRow
       label="Height above floor"
-      :hint="def?.placement === 'floor' ? 'Raise it to put it on something' : undefined"
+      :hint="
+        def?.stackable
+          ? 'Set by what it stands on when you move it'
+          : def?.placement === 'floor'
+            ? 'Raise it to put it on something'
+            : undefined
+      "
     >
       <LengthInput
         :value="item.elevation"

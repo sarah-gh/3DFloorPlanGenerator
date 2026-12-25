@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BUILD_TOOLS } from './buildTools'
 /** The main screen: top bar, tool rail, plan editor, inspector and status bar. */
 import { computed, defineAsyncComponent, ref } from 'vue'
 import { createProject } from '@/core/model/factory'
@@ -24,7 +25,10 @@ const { project, editor, selection, deleteSelection } = useInspector()
 const planEditor = ref<InstanceType<typeof PlanEditor> | null>(null)
 const levels = ref<InstanceType<typeof LevelSwitcher> | null>(null)
 
-const hint = computed(() => planEditor.value?.hint ?? '')
+// The plan's hint, or in the 3D-only layout what the current tool does.
+const hint = computed(
+  () => planEditor.value?.hint || (BUILD_TOOLS.find((t) => t.id === editor.tool)?.hint ?? ''),
+)
 const pointer = computed(() => planEditor.value?.pointer ?? null)
 const zoom = computed(() => planEditor.value?.zoom ?? 1)
 
@@ -82,7 +86,7 @@ useShortcuts({
   <div class="workspace">
     <TopBar @new="newProject" @open="open" @save="save" @sample="loadSample" />
     <div class="body">
-      <ToolRail v-if="editor.layout !== '3d'" />
+      <ToolRail />
       <main class="stage" :class="editor.layout">
         <section v-if="editor.layout !== '3d'" class="pane plan" aria-label="Floor plan">
           <ToolOptions />

@@ -39,6 +39,21 @@ export interface FurnitureDef {
   credit: FurnitureCredit
   /** Default height of the item's base above the floor (wall items). */
   elevation?: number
+  /** The top other things can stand on, measured from the model by Blender. */
+  surface?: FurnitureSurface
+  /** A small item (a vase, books) that goes on top of tables and cabinets. */
+  stackable?: boolean
+}
+
+/**
+ * The top of a piece of furniture: its height above the item's base, and the area on it in
+ * the item's own frame (cm; x along the width, y from back to front). Round tops are the
+ * ellipse inside `rect`.
+ */
+export interface FurnitureSurface {
+  height: number
+  rect: [number, number, number, number]
+  round: boolean
 }
 
 export const FURNITURE: readonly FurnitureDef[] = data as FurnitureDef[]

@@ -1,22 +1,47 @@
 <script setup lang="ts">
+/**
+ * The build tools, in groups. Tools that need the plan switch a 3D-only layout to plan and
+ * 3D side by side.
+ */
+import { computed } from 'vue'
 import IconButton from '@/ui/IconButton.vue'
 import { useEditorStore } from '@/stores/editor'
-import { BUILD_TOOLS } from './buildTools'
+import { BUILD_TOOLS, type ToolEntry } from './buildTools'
 
 const editor = useEditorStore()
+
+const groups = computed(() => {
+  const out: ToolEntry[][] = []
+  for (const t of BUILD_TOOLS) {
+    const last = out[out.length - 1]
+    if (last && last[0]!.group === t.group) last.push(t)
+    else out.push([t])
+  }
+  return out
+})
+
+function pick(t: ToolEntry) {
+  if (!t.in3d && editor.layout === '3d') editor.layout = 'split'
+  editor.tool = t.id
+}
 </script>
 
 <template>
   <nav class="rail" aria-label="Build tools">
-    <IconButton
-      v-for="t in BUILD_TOOLS"
-      :key="t.id"
-      :icon="t.icon"
-      :label="t.label"
-      :shortcut="t.key"
-      :active="editor.tool === t.id"
-      @click="editor.tool = t.id"
-    />
+    <template v-for="(group, i) in groups" :key="group[0]!.group">
+      <span v-if="i > 0" class="divider" />
+      <IconButton
+        v-for="t in group"
+        :key="t.id"
+        :icon="t.icon"
+        :label="t.label"
+        :shortcut="t.key"
+        :hint="!t.in3d && editor.layout === '3d' ? `${t.hint}. Opens the plan.` : t.hint"
+        tooltip="right"
+        :active="editor.tool === t.id"
+        @click="pick(t)"
+      />
+    </template>
   </nav>
 </template>
 
@@ -24,13 +49,21 @@ const editor = useEditorStore()
 .rail {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   padding: 8px 6px;
   background: var(--surface);
   border-right: 1px solid var(--border);
+  overflow-y: auto;
 }
 .rail :deep(.icon-button) {
   width: 40px;
-  height: 40px;
+  height: 38px;
+  flex-shrink: 0;
+}
+.divider {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+  flex-shrink: 0;
 }
 </style>

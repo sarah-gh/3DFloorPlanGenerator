@@ -33,6 +33,7 @@ furniture. The goal is a build mode in the spirit of life-simulation games, with
 | `F`, `+`, `-`           | Fit, zoom in, zoom out                               |
 | `G`                     | Toggle grid snapping                                 |
 | `1` / `2` / `3`         | Plan only / plan and 3D side by side / 3D            |
+| `K`                     | Walk through the house at eye height (3D)            |
 | `Page Up` / `Page Down` | Floor above / floor below                            |
 | `Alt` (held)            | Draw without snapping                                |
 | `Space` + drag          | Pan (or middle mouse button)                         |
@@ -50,8 +51,19 @@ offers whole-house styles.
 **Furniture** (`B`, or the sofa in the 3D toolbar) opens the catalog on the right. Pick an
 item and move the pointer over the plan or the 3D view: it backs onto a wall when it comes
 near one, and turns red where it would run into a wall. Click to place it, `Shift`+click to
-place another, `Alt` to place it without snapping. With the Select tool, drag items to move
-them (in 2D or 3D); the inspector sets exact position, rotation and height.
+place another, `Alt` to place it without snapping; the catalog stays open for the next item,
+and `Esc` puts the item in hand back. Small things (vases, books, lamps, bowls) stand on the
+table, cabinet or counter under them, at its real height (measured from each model), and a
+table carries what stands on it when it is moved, turned or copied. With the Select tool,
+drag items to move them (in 2D or 3D); the inspector sets exact position, rotation and
+height.
+
+**Walk mode** (`K`, or the walking figure in the 3D toolbar) puts the camera inside the house
+at eye height: `W` `A` `S` `D` or the arrow keys walk (`Shift` runs), dragging looks around,
+double-clicking the floor walks there, and walls stop you. Selecting, moving, placing and
+painting work as usual. `Esc` leaves it.
+
+Every tool button shows its name, shortcut and what it does when the pointer rests on it.
 
 Doors and windows come in several styles (panel, glazed, French, sliding; casement, grid,
 sliding, single pane): pick one in the tool options before placing, or in the inspector.

@@ -8,7 +8,7 @@ Draco-compressed GLB, and render a thumbnail and a top view for the 2D plan.
 
 Writes:
   public/assets/furniture/<id>/model.glb, thumb.png, plan.png
-  src/core/furniture/catalog.json   (ids, names, sizes in cm, placement, credits)
+  src/core/furniture/catalog.json   (ids, names, sizes in cm, placement, tops, credits)
 
 Usage:
   blender -b --python-exit-code 1 -P tools/blender/build_furniture.py -- [ids...]
@@ -26,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 import procedural_furniture  # noqa: E402
+from furniture_surfaces import measure_surface  # noqa: E402
 
 SOURCES = os.path.join(ROOT, "tools", "assets", "furniture.json")
 CACHE = os.path.join(ROOT, "tools", "assets", "cache", "models")
@@ -250,6 +251,7 @@ def build(item):
     credit = import_item(item)
     bake_transforms()
     size = normalize(item.get("turn", 0))
+    surface = measure_surface(size) if item.get("surface") else None
     before, after = decimate()
     shrink_images(size)
     folder = os.path.join(OUT, item["id"])
@@ -268,6 +270,10 @@ def build(item):
     }
     if "elevation" in item:
         entry["elevation"] = item["elevation"]
+    if surface:
+        entry["surface"] = surface
+    if item.get("stackable"):
+        entry["stackable"] = True
     print(f"BUILT {item['id']}: {entry['size']} cm, {before} -> {after} triangles")
     return entry
 

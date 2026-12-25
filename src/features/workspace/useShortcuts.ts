@@ -18,6 +18,19 @@ export interface ShortcutActions {
   changeLevel: (step: number) => void
 }
 
+/** Keys that move the camera in walk mode (the 3D view handles them). */
+export const WALK_KEYS = new Set([
+  'w',
+  'a',
+  's',
+  'd',
+  'arrowup',
+  'arrowdown',
+  'arrowleft',
+  'arrowright',
+  'shift',
+])
+
 const isTyping = (e: KeyboardEvent) => {
   const el = e.target as HTMLElement | null
   return (
@@ -55,7 +68,13 @@ export function useShortcuts(actions: ShortcutActions) {
     '>': () => furniture.rotateSelected(15),
     delete: () => actions.deleteSelection(),
     backspace: () => actions.deleteSelection(),
-    escape: () => (editor.tool === 'select' ? selection.clear() : (editor.tool = 'select')),
+    escape: () => {
+      // With furniture in hand, put it back first and keep the catalog open.
+      if (editor.tool === 'furniture' && furniture.catalogId) furniture.drop()
+      else if (editor.tool !== 'select') editor.tool = 'select'
+      else if (selection.items.length > 0) selection.clear()
+      else if (editor.cameraMode === 'walk') editor.cameraMode = 'orbit'
+    },
     f: () => actions.fit(),
     g: () => (editor.snap.grid = !editor.snap.grid),
     '+': () => actions.zoomBy(1.25),
@@ -63,6 +82,10 @@ export function useShortcuts(actions: ShortcutActions) {
     '-': () => actions.zoomBy(0.8),
     pageup: () => actions.changeLevel(1),
     pagedown: () => actions.changeLevel(-1),
+    k: () => {
+      editor.cameraMode = editor.cameraMode === 'walk' ? 'orbit' : 'walk'
+      if (editor.cameraMode === 'walk' && editor.layout === '2d') editor.layout = 'split'
+    },
     '1': () => (editor.layout = '2d'),
     '2': () => (editor.layout = 'split'),
     '3': () => (editor.layout = '3d'),
@@ -71,6 +94,8 @@ export function useShortcuts(actions: ShortcutActions) {
 
   function onKey(e: KeyboardEvent) {
     if (isTyping(e)) return
+    const walking = editor.cameraMode === 'walk' && editor.layout !== '2d'
+    if (walking && !e.ctrlKey && !e.metaKey && WALK_KEYS.has(e.key.toLowerCase())) return
     if (actions.forwardToPlan(e)) {
       e.preventDefault()
       return

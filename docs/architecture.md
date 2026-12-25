@@ -122,7 +122,10 @@ walls. The calibrate tool rescales it with `calibrateBackground` in `core/operat
   face, right face, top and ends), so each face gets its own finish. Every mesh carries a
   `PickTag` (`userData.pick`) naming the wall, opening or room it stands for.
 - `engine/ViewerEngine.ts` owns the renderer, lights, camera controls, picking and the
-  selection highlight. It renders only when something changed.
+  selection highlight. It renders only when something changed. Walk mode (`startWalk`) keeps
+  the orbit controls but puts their target a centimeter in front of the eye, so dragging
+  turns the head; keys move the eye, and rays against the active level's walls keep it from
+  walking through them.
 - `engine/wallDisplay.ts` decides per wall, from the camera, which version to show in
   cutaway mode, and when the roof and ceilings are visible.
 - `furniture/FurnitureLayer.ts` keeps the furniture apart from the house model, matched by
@@ -151,6 +154,13 @@ against the nearest wall, the wall-collision test, and `planFurnitureMove` for d
 `stores/furniture.ts` holds the item in hand and its **ghost** (UI state, not in the
 document until placed) and runs drags of placed items as one transaction, so the 2D select
 tool and the 3D view share one implementation. Dropping an item into a wall cancels the drag.
+
+`core/furniture/stacking.ts` puts small things on furniture. Catalog items may have a
+`surface` (the height and area of their top, which `tools/blender/furniture_surfaces.py`
+measures by casting rays down over the model) or be `stackable`. A stackable item placed or
+dropped over a top takes its height; the stackable items standing on an item ("riders") move,
+turn and get copied with it, and drop to the floor when it is deleted. In 3D, small things
+follow the point where the pointer meets the table top, not the floor under it.
 
 Door and window **styles** are opening `catalogId`s listed in `core/openings/styles.ts`; the
 plan symbol (`OpeningsLayer.vue`) and the 3D model (`build/openingModels.ts`) follow them.
@@ -204,6 +214,8 @@ Furniture is built by one Blender script from the list in `tools/assets/furnitur
    reduces it to at most 20 000 triangles, shrinks its textures, exports a Draco-compressed
    GLB with WEBP textures, renders `thumb.png` (catalog) and `plan.png` (orthographic top
    view, back at the top), and rewrites `src/core/furniture/catalog.json`. Without ids it
-   rebuilds everything (about 90 s).
+   rebuilds everything (about 90 s). Items marked `surface` in `furniture.json` get their top
+   measured, and `stackable` ones are flagged. To measure the tops again without rebuilding
+   the models, run `tools/blender/measure_surfaces.py` the same way.
 
 An item's `turn` in `furniture.json` fixes models whose front faces another way.

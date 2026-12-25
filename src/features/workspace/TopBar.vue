@@ -30,16 +30,36 @@ defineEmits<{ new: []; open: []; save: []; sample: [] }>()
       @change="(v) => (editor.layout = v)"
     />
     <div class="group">
-      <IconButton icon="file" label="New" show-label @click="$emit('new')" />
-      <IconButton icon="folder" label="Open" shortcut="Ctrl+O" show-label @click="$emit('open')" />
+      <IconButton
+        icon="file"
+        label="New"
+        hint="Start an empty project"
+        show-label
+        @click="$emit('new')"
+      />
+      <IconButton
+        icon="folder"
+        label="Open"
+        shortcut="Ctrl+O"
+        hint="Open a .house.json file"
+        show-label
+        @click="$emit('open')"
+      />
       <IconButton
         icon="download"
         label="Save"
         shortcut="Ctrl+S"
+        hint="Download the project as a .house.json file"
         show-label
         @click="$emit('save')"
       />
-      <IconButton icon="sample" label="Sample house" show-label @click="$emit('sample')" />
+      <IconButton
+        icon="sample"
+        label="Sample house"
+        hint="Open a ready-made house to explore"
+        show-label
+        @click="$emit('sample')"
+      />
     </div>
     <div class="group">
       <IconButton

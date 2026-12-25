@@ -53,6 +53,8 @@ export interface OpeningToolOptions {
   sillHeight: number
 }
 
+export type CameraMode = 'orbit' | 'walk'
+
 /** UI state of the editor. Nothing here is saved in the project file. */
 export const useEditorStore = defineStore('editor', () => {
   const projectStore = useProjectStore()
@@ -63,6 +65,8 @@ export const useEditorStore = defineStore('editor', () => {
   const layout = ref<ViewLayout>('split')
   const wallDisplay = ref<WallDisplay>('cutaway')
   const showRoof = ref(true)
+  /** 3D camera: orbiting the house, or walking through it at eye height. */
+  const cameraMode = ref<CameraMode>('orbit')
   /** Bumped to ask the plan view to fit everything in view. */
   const fitRequest = ref(0)
   const snap = ref<SnapSettings>({
@@ -101,6 +105,7 @@ export const useEditorStore = defineStore('editor', () => {
     layout,
     wallDisplay,
     showRoof,
+    cameraMode,
     fitRequest,
     snap,
     wallOptions,

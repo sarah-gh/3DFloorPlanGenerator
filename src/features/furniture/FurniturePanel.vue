@@ -8,6 +8,7 @@ import { useFurnitureStore } from '@/stores/furniture'
 import { useProjectStore } from '@/stores/project'
 import AppButton from '@/ui/AppButton.vue'
 import AppIcon from '@/ui/AppIcon.vue'
+import { hideTooltip, showTooltip } from '@/ui/tooltip'
 import { thumbUrl } from './assets'
 
 const hand = useFurnitureStore()
@@ -84,8 +85,16 @@ const dims = (s: readonly number[]) => `${size(s[0]!)} × ${size(s[1]!)} × ${si
           type="button"
           class="item"
           :class="{ active: hand.catalogId === d.id && editor.tool === 'furniture' }"
-          :title="`${d.name} · ${dims(d.size)}`"
+          :aria-label="d.name"
           @click="hand.choose(d.id)"
+          @mouseenter="
+            showTooltip($event.currentTarget as Element, {
+              label: d.name,
+              detail: d.stackable ? `${dims(d.size)} · goes on tables and cabinets` : dims(d.size),
+              side: 'left',
+            })
+          "
+          @mouseleave="hideTooltip"
         >
           <img :src="thumbUrl(d.id)" :alt="''" loading="lazy" width="128" height="128" />
           <span class="name">{{ d.name }}</span>
@@ -97,10 +106,11 @@ const dims = (s: readonly number[]) => `${size(s[0]!)} × ${size(s[1]!)} × ${si
       <p v-if="hand.def" class="muted">{{ hand.def.name }}: {{ dims(hand.def.size) }}</p>
       <ul>
         <li><kbd>Click</kbd> places the item; it backs onto a wall when near one</li>
+        <li>Small things (vases, books, lamps) stand on the table or cabinet under them</li>
         <li><kbd>Shift</kbd> + click places another of the same</li>
         <li><kbd>R</kbd> turns it a quarter, <kbd>Shift</kbd>+<kbd>R</kbd> by 15°</li>
         <li><kbd>Alt</kbd> places it freely, without snapping</li>
-        <li><kbd>Esc</kbd> stops placing</li>
+        <li><kbd>Esc</kbd> puts the item back; again to close the catalog</li>
       </ul>
     </section>
   </div>

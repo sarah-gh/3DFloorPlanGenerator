@@ -11,13 +11,18 @@ import { usePlanStore } from '@/stores/plan'
 import { useProjectStore } from '@/stores/project'
 import { useSelectionStore } from '@/stores/selection'
 import IconButton from '@/ui/IconButton.vue'
+import AppButton from '@/ui/AppButton.vue'
+import { Vector3 } from 'three'
+import { area, centroid, containsPoint } from '@/core/geometry/polygon'
+import { interiorPoint } from '@/core/plan/rooms'
+import { WALK_KEYS } from '@/features/workspace/useShortcuts'
 import SegmentedControl from '@/ui/SegmentedControl.vue'
 import { roomKeyOf, type PaintTarget } from '@/core/operations/paint'
 import { usePaintStore } from '@/stores/paint'
 import { useFurnitureStore } from '@/stores/furniture'
 import { getFurniture } from '@/core/furniture/catalog'
 import { snapFurniture } from '@/core/furniture/placement'
-import { defaultElevation } from '@/core/operations/furniture'
+import { isStackable, ridersOf } from '@/core/furniture/stacking'
 import { sub } from '@/core/geometry/vec2'
 import type { Id, Vec2 } from '@/core/model/types'
 import { buildHouse, type PickTag } from './build/buildHouse'
@@ -35,6 +40,12 @@ const selection = useSelectionStore()
 const brush = usePaintStore()
 const hand = useFurnitureStore()
 const painting = computed(() => editor.tool === 'paint')
+const walking = computed(() => editor.cameraMode === 'walk')
+const isEmpty = computed(() =>
+  visibleLevels().every(
+    (lv) => Object.keys(lv.walls).length === 0 && Object.keys(lv.areas).length === 0,
+  ),
+)
 const placing = computed(() => editor.tool === 'furniture')
 
 const host = ref<HTMLDivElement | null>(null)
@@ -53,9 +64,10 @@ function applyDisplay() {
   const e = engine.value
   const model = e?.currentModel
   if (!e || !model) return
+  // Walking inside, every wall stands and the ceilings close the rooms.
   applyWallDisplay(model, {
-    mode: editor.wallDisplay,
-    showRoof: editor.showRoof,
+    mode: walking.value ? 'up' : editor.wallDisplay,
+    showRoof: walking.value || editor.showRoof,
     camera: e.cameraPlan,
   })
   applyFurnitureDisplay()
@@ -105,12 +117,7 @@ function syncFurniture() {
 function showGhost() {
   const g = hand.ghost
   engine.value?.furniture.setGhost(
-    g
-      ? {
-          ...g,
-          elevation: plan.level.elevation + defaultElevation(g.catalogId, plan.level.wallHeight),
-        }
-      : null,
+    g ? { ...g, elevation: plan.level.elevation + g.elevation } : null,
   )
 }
 
@@ -183,6 +190,74 @@ watch(
 )
 watch(() => hand.ghost, showGhost)
 watch(() => [editor.wallDisplay, editor.showRoof], applyDisplay)
+
+/**
+ * Where walking starts: in the selected room, the room in view, or the biggest room; a step
+ * back from its middle, facing its farthest corner, so most of the room is in view.
+ */
+function walkStart(): { at: Vec2; facing?: Vec2 } {
+  const rooms = plan.rooms
+  const selected = selection.items.find((i) => i.kind === 'room')
+  const target = engine.value?.controls.getTarget(new Vector3())
+  const inView = target
+    ? rooms.find((r) => containsPoint(r.face.polygon, { x: target.x * 100, y: target.z * 100 }))
+    : undefined
+  const biggest = [...rooms].sort((a, b) => area(b.face.polygon) - area(a.face.polygon))[0]
+  const room = rooms.find((r) => r.id === selected?.id) ?? inView ?? biggest
+  if (!room) return { at: engine.value?.currentModel?.center ?? { x: 0, y: 0 } }
+  const polygon = room.face.polygon
+  const middle = centroid(polygon)
+  const center = containsPoint(polygon, middle) ? middle : interiorPoint(polygon)
+  const corner = polygon.reduce((far, p) =>
+    Math.hypot(p.x - center.x, p.y - center.y) > Math.hypot(far.x - center.x, far.y - center.y)
+      ? p
+      : far,
+  )
+  const reach = Math.hypot(corner.x - center.x, corner.y - center.y)
+  if (reach < 1) return { at: center }
+  const facing = { x: (corner.x - center.x) / reach, y: (corner.y - center.y) / reach }
+  const back = Math.min(100, reach * 0.35)
+  const at = { x: center.x - facing.x * back, y: center.y - facing.y * back }
+  return { at: containsPoint(polygon, at) ? at : center, facing }
+}
+
+function setCameraMode() {
+  const e = engine.value
+  if (!e) return
+  if (walking.value && !e.walking) {
+    const start = walkStart()
+    e.startWalk(start.at, plan.level.elevation, start.facing)
+  } else if (!walking.value && e.walking) e.stopWalk()
+  applyDisplay()
+}
+watch(walking, setCameraMode)
+watch(
+  () => plan.level.elevation,
+  (h) => engine.value?.setWalkFloor(h),
+)
+
+/** Leaves walk mode for one of the orbit views. */
+function view(which: 'corner' | 'top') {
+  if (walking.value) editor.cameraMode = 'orbit'
+  engine.value?.viewFrom(which)
+}
+
+const isTyping = (e: KeyboardEvent) => {
+  const el = e.target as HTMLElement | null
+  return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')
+}
+function onWalkKey(e: KeyboardEvent) {
+  if (!walking.value || isTyping(e) || e.ctrlKey || e.metaKey) return
+  const key = e.key.toLowerCase()
+  if (!WALK_KEYS.has(key)) return
+  e.preventDefault()
+  engine.value?.walkKey(key, e.type === 'keydown')
+}
+function onDoubleClick(e: MouseEvent) {
+  if (!walking.value) return
+  const p = floorAt(e)
+  if (p) engine.value?.walkTo(p)
+}
 watch(() => selection.items, applySelection, { deep: true })
 
 /** The paintable surface under a screen point. Shift widens a wall face to its room. */
@@ -218,22 +293,51 @@ let downAt: { x: number; y: number } | null = null
 /** The point on the active level's floor under the pointer. */
 const floorAt = (e: { clientX: number; clientY: number }) =>
   engine.value?.floorPoint(e.clientX, e.clientY, plan.level.elevation) ?? null
+/**
+ * Where an item would go under the pointer: small things (a vase) go where the pointer meets
+ * a table top; everything else on the floor. `ignore` are the items being moved.
+ */
+function spotFor(e: { clientX: number; clientY: number }, catalogId: string, ignore: Set<Id>) {
+  const en = engine.value
+  if (en && isStackable(catalogId)) {
+    const level = plan.level
+    const hit = en.furnitureAt(
+      e.clientX,
+      e.clientY,
+      (id) => !ignore.has(id) && id in level.furniture,
+    )
+    if (hit && getFurniture(level.furniture[hit.id]!.catalogId)?.surface) return hit.point
+  }
+  return floorAt(e)
+}
 /** Furniture of other levels is in the scene too, but only the active level's can be picked. */
 const onActiveLevel = (tag: PickTag) => tag.kind !== 'furniture' || tag.id in plan.level.furniture
 /** A furniture drag: started on pointer down over an item, live once the pointer moves. */
-let furnitureDrag: { id: Id; from: Vec2; live: boolean } | null = null
+let furnitureDrag: {
+  id: Id
+  catalogId: string
+  ignore: Set<Id>
+  from: Vec2
+  live: boolean
+} | null = null
+
+const handSpot = (e: PointerEvent) =>
+  hand.catalogId ? spotFor(e, hand.catalogId, new Set()) : floorAt(e)
 
 function onPointerDownCapture(e: PointerEvent) {
   downAt = { x: e.clientX, y: e.clientY }
   const en = engine.value
   if (!en || e.button !== 0 || painting.value || placing.value) return
   const hit = en.pick(e.clientX, e.clientY, onActiveLevel)
-  const from = floorAt(e)
-  if (hit?.kind !== 'furniture' || !from) return
+  const item = hit?.kind === 'furniture' ? plan.level.furniture[hit.id] : undefined
+  if (!hit || !item) return
+  const ignore = new Set([hit.id, ...ridersOf(plan.level, hit.id)])
+  const from = spotFor(e, item.catalogId, ignore)
+  if (!from) return
   // Keep the camera still while dragging furniture.
   en.controls.enabled = false
   if (!selection.isSelected('furniture', hit.id)) selection.select(hit, e.shiftKey)
-  furnitureDrag = { id: hit.id, from, live: false }
+  furnitureDrag = { id: hit.id, catalogId: item.catalogId, ignore, from, live: false }
   ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
 }
 
@@ -245,13 +349,13 @@ function onPointerMove(e: PointerEvent) {
       furnitureDrag.live = true
       hand.startMove(furnitureDrag.id)
     }
-    const p = floorAt(e)
+    const p = spotFor(e, furnitureDrag.catalogId, furnitureDrag.ignore)
     if (p) hand.moveBy(sub(p, furnitureDrag.from), e.altKey)
     return
   }
   if (e.buttons !== 0) return
   if (painting.value) brush.hover(e.altKey ? null : paintTargetAt(e))
-  else if (placing.value) hand.hover(floorAt(e), e.altKey)
+  else if (placing.value) hand.hover(handSpot(e), e.altKey)
 }
 
 function endFurnitureDrag(commit: boolean) {
@@ -275,7 +379,7 @@ function onPointerUp(e: PointerEvent) {
     return
   }
   if (placing.value) {
-    hand.hover(floorAt(e), e.altKey)
+    hand.hover(handSpot(e), e.altKey)
     hand.place(e.shiftKey)
     return
   }
@@ -306,18 +410,26 @@ onMounted(() => {
     engine.value = e
     rebuild()
     syncFurniture()
+    // The view may come back (after plan-only layout) while walking.
+    requestAnimationFrame(setCameraMode)
   } catch (error) {
     console.error(error)
     failed.value = true
   }
 })
 
+onMounted(() => {
+  window.addEventListener('keydown', onWalkKey)
+  window.addEventListener('keyup', onWalkKey)
+})
 onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onWalkKey)
+  window.removeEventListener('keyup', onWalkKey)
   engine.value?.dispose()
   materials.dispose()
 })
 
-defineExpose({ fit: () => engine.value?.viewFrom('corner') })
+defineExpose({ fit: () => view('corner') })
 </script>
 
 <template>
@@ -330,42 +442,84 @@ defineExpose({ fit: () => engine.value?.viewFrom('corner') })
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
       @pointerleave="onPointerLeave"
+      @dblclick="onDoubleClick"
     />
+    <div v-if="!failed && isEmpty" class="empty">
+      <strong>Nothing to show yet</strong>
+      <span>Draw a room in the plan (R) or open the sample house, and it appears here in 3D.</span>
+    </div>
     <div v-if="failed" class="failed">
       3D view is not available: this browser could not start WebGL.
     </div>
     <div class="toolbar">
-      <SegmentedControl
-        :value="editor.wallDisplay"
-        :options="displayOptions"
-        @change="(v) => (editor.wallDisplay = v)"
-      />
-      <label class="toggle" :class="{ disabled: editor.wallDisplay !== 'up' }">
-        <input
-          type="checkbox"
-          :checked="editor.showRoof"
-          :disabled="editor.wallDisplay !== 'up'"
-          @change="editor.showRoof = ($event.target as HTMLInputElement).checked"
+      <template v-if="!walking">
+        <SegmentedControl
+          :value="editor.wallDisplay"
+          :options="displayOptions"
+          @change="(v) => (editor.wallDisplay = v)"
         />
-        Roof
-      </label>
+        <label class="toggle" :class="{ disabled: editor.wallDisplay !== 'up' }">
+          <input
+            type="checkbox"
+            :checked="editor.showRoof"
+            :disabled="editor.wallDisplay !== 'up'"
+            @change="editor.showRoof = ($event.target as HTMLInputElement).checked"
+          />
+          Roof
+        </label>
+      </template>
+      <AppButton
+        v-else
+        icon="exit"
+        label="Leave walk mode (Esc)"
+        @click="editor.cameraMode = 'orbit'"
+      />
       <span class="divider" />
       <IconButton
         icon="brush"
-        label="Paint (P)"
+        label="Paint"
+        shortcut="P"
+        hint="Click a surface to paint it"
         :active="painting"
         @click="editor.tool = painting ? 'select' : 'paint'"
       />
       <IconButton
         icon="sofa"
-        label="Furniture (B)"
+        label="Furniture"
+        shortcut="B"
+        hint="Pick from the catalog and place it"
         :active="placing"
         @click="editor.tool = placing ? 'select' : 'furniture'"
       />
-      <IconButton icon="house" label="3/4 view" @click="engine?.viewFrom('corner')" />
-      <IconButton icon="grid" label="Top view" @click="engine?.viewFrom('top')" />
+      <span class="divider" />
+      <IconButton
+        icon="walk"
+        label="Walk inside"
+        hint="See the house at eye height, as if you were in it"
+        shortcut="K"
+        :active="walking"
+        @click="editor.cameraMode = walking ? 'orbit' : 'walk'"
+      />
+      <IconButton
+        icon="house"
+        label="3/4 view"
+        hint="Frame the whole house from a corner"
+        @click="view('corner')"
+      />
+      <IconButton icon="grid" label="Top view" hint="Look straight down" @click="view('top')" />
     </div>
-    <p class="help">
+    <p v-if="walking" class="help">
+      W A S D or arrow keys to walk · Shift to run · drag to look around · double-click the floor to
+      go there · scroll to zoom ·
+      {{
+        painting
+          ? 'click to paint'
+          : placing
+            ? 'click to place · R: rotate'
+            : 'click to select · drag furniture to move it'
+      }}
+    </p>
+    <p v-else class="help">
       Drag to orbit · right-drag to pan · scroll to zoom ·
       {{
         painting
@@ -379,6 +533,25 @@ defineExpose({ fit: () => engine.value?.viewFrom('corner') })
 </template>
 
 <style scoped>
+.empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 300px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.1);
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.empty span {
+  color: var(--text-muted);
+}
 .viewer {
   position: relative;
   width: 100%;

@@ -109,6 +109,11 @@
       "authors": ["Caspian Fortune"],
       "license": "CC0-1.0",
       "title": "Ottoman 01"
+    },
+    "surface": {
+      "height": 61.2,
+      "rect": [-36.7, -25.2, 36.7, 23.2],
+      "round": false
     }
   },
   {
@@ -179,6 +184,11 @@
       "authors": ["Aron \u0141yczek"],
       "license": "CC0-1.0",
       "title": "Dining Table"
+    },
+    "surface": {
+      "height": 81.4,
+      "rect": [-103.7, -58.8, 103.7, 54.5],
+      "round": true
     }
   },
   {
@@ -193,6 +203,11 @@
       "authors": ["Serhii Khromov"],
       "license": "CC0-1.0",
       "title": "Wooden Table 02"
+    },
+    "surface": {
+      "height": 80.0,
+      "rect": [-54.7, -33.3, 54.7, 33.3],
+      "round": false
     }
   },
   {
@@ -207,6 +222,11 @@
       "authors": ["Ulan Cabanilla"],
       "license": "CC0-1.0",
       "title": "Round Wooden Table 01"
+    },
+    "surface": {
+      "height": 100.5,
+      "rect": [-68.0, -68.0, 68.0, 68.0],
+      "round": true
     }
   },
   {
@@ -221,6 +241,11 @@
       "authors": ["Ulan Cabanilla"],
       "license": "CC0-1.0",
       "title": "Coffee Table Round 01"
+    },
+    "surface": {
+      "height": 49.1,
+      "rect": [-54.9, -54.9, 54.9, 54.9],
+      "round": true
     }
   },
   {
@@ -235,6 +260,11 @@
       "authors": ["Amin"],
       "license": "CC0-1.0",
       "title": "Modern Coffee Table 01"
+    },
+    "surface": {
+      "height": 39.0,
+      "rect": [-58.1, -28.0, 58.1, 28.0],
+      "round": false
     }
   },
   {
@@ -249,6 +279,11 @@
       "authors": ["James Ray Cock"],
       "license": "CC0-1.0",
       "title": "Side Table 01"
+    },
+    "surface": {
+      "height": 55.1,
+      "rect": [-25.5, -20.5, 25.5, 20.5],
+      "round": false
     }
   },
   {
@@ -263,6 +298,11 @@
       "authors": ["James Ray Cock"],
       "license": "CC0-1.0",
       "title": "Side Table Tall 01"
+    },
+    "surface": {
+      "height": 76.1,
+      "rect": [-13.6, -13.6, 13.6, 13.6],
+      "round": true
     }
   },
   {
@@ -277,6 +317,11 @@
       "authors": ["Kirill Sannikov"],
       "license": "CC0-1.0",
       "title": "Classic Nightstand 01"
+    },
+    "surface": {
+      "height": 70.0,
+      "rect": [-24.6, -19.2, 24.6, 19.2],
+      "round": false
     }
   },
   {
@@ -291,6 +336,11 @@
       "authors": ["Kirill Sannikov"],
       "license": "CC0-1.0",
       "title": "Painted Wooden Nightstand"
+    },
+    "surface": {
+      "height": 61.6,
+      "rect": [-21.7, -21.8, 21.7, 21.8],
+      "round": false
     }
   },
   {
@@ -305,6 +355,11 @@
       "authors": ["Ulan Cabanilla"],
       "license": "CC0-1.0",
       "title": "Metal Office Desk"
+    },
+    "surface": {
+      "height": 78.7,
+      "rect": [-98.0, -45.4, 98.0, 42.4],
+      "round": false
     }
   },
   {
@@ -319,6 +374,11 @@
       "authors": ["Kirill Sannikov"],
       "license": "CC0-1.0",
       "title": "Classic Console 01"
+    },
+    "surface": {
+      "height": 94.9,
+      "rect": [-75.2, -25.6, 75.2, 25.6],
+      "round": true
     }
   },
   {
@@ -389,6 +449,11 @@
       "authors": ["Patrik Pangerl"],
       "license": "CC0-1.0",
       "title": "Modern Wooden Cabinet"
+    },
+    "surface": {
+      "height": 68.0,
+      "rect": [-120.0, -24.0, 120.0, 24.0],
+      "round": false
     }
   },
   {
@@ -403,6 +468,11 @@
       "authors": ["Kirill Sannikov"],
       "license": "CC0-1.0",
       "title": "Painted Wooden Cabinet"
+    },
+    "surface": {
+      "height": 118.2,
+      "rect": [-57.7, -28.8, 57.7, 21.1],
+      "round": false
     }
   },
   {
@@ -445,7 +515,8 @@
       "authors": ["Yann Kervran", "Kuutti Siitonen"],
       "license": "CC0-1.0",
       "title": "Desk Lamp Arm 01"
-    }
+    },
+    "stackable": true
   },
   {
     "id": "plant-large",
@@ -473,7 +544,143 @@
       "authors": ["James Ray Cock"],
       "license": "CC0-1.0",
       "title": "Potted Plant 04"
-    }
+    },
+    "stackable": true
+  },
+  {
+    "id": "vase-ceramic",
+    "name": "Ceramic vase",
+    "category": "decor",
+    "placement": "floor",
+    "size": [20.4, 20.4, 40.0],
+    "triangles": 10296,
+    "credit": {
+      "source": "https://polyhaven.com/a/ceramic_vase_01",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Ceramic Vase 01"
+    },
+    "stackable": true
+  },
+  {
+    "id": "vase-small",
+    "name": "Small vase",
+    "category": "decor",
+    "placement": "floor",
+    "size": [21.8, 21.8, 30.9],
+    "triangles": 11128,
+    "credit": {
+      "source": "https://polyhaven.com/a/ceramic_vase_02",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Ceramic Vase 02"
+    },
+    "stackable": true
+  },
+  {
+    "id": "vase-brass",
+    "name": "Brass vase",
+    "category": "decor",
+    "placement": "floor",
+    "size": [21.0, 21.0, 52.9],
+    "triangles": 6890,
+    "credit": {
+      "source": "https://polyhaven.com/a/brass_vase_02",
+      "authors": ["Rico Cilliers"],
+      "license": "CC0-1.0",
+      "title": "Brass Vase 02"
+    },
+    "stackable": true
+  },
+  {
+    "id": "vase-antique",
+    "name": "Antique vase",
+    "category": "decor",
+    "placement": "floor",
+    "size": [25.5, 25.5, 44.0],
+    "triangles": 9408,
+    "credit": {
+      "source": "https://polyhaven.com/a/antique_ceramic_vase_01",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Antique Ceramic Vase 01"
+    },
+    "stackable": true
+  },
+  {
+    "id": "books",
+    "name": "Books",
+    "category": "decor",
+    "placement": "floor",
+    "size": [55.1, 16.3, 23.7],
+    "triangles": 19988,
+    "credit": {
+      "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+      "authors": ["John Malcolm"],
+      "license": "CC0-1.0",
+      "title": "Book Encyclopedia Set 01"
+    },
+    "stackable": true
+  },
+  {
+    "id": "bowl-wooden",
+    "name": "Wooden bowl",
+    "category": "decor",
+    "placement": "floor",
+    "size": [31.3, 30.9, 9.4],
+    "triangles": 14122,
+    "credit": {
+      "source": "https://polyhaven.com/a/wooden_bowl_01",
+      "authors": ["Oliver Harries"],
+      "license": "CC0-1.0",
+      "title": "Wooden Bowl 01"
+    },
+    "stackable": true
+  },
+  {
+    "id": "mantel-clock",
+    "name": "Mantel clock",
+    "category": "decor",
+    "placement": "floor",
+    "size": [34.2, 12.6, 16.0],
+    "triangles": 19997,
+    "credit": {
+      "source": "https://polyhaven.com/a/mantel_clock_01",
+      "authors": ["Yann Kervran", "Rico Cilliers"],
+      "license": "CC0-1.0",
+      "title": "Mantel Clock 01"
+    },
+    "stackable": true
+  },
+  {
+    "id": "jug",
+    "name": "Jug",
+    "category": "decor",
+    "placement": "floor",
+    "size": [27.5, 16.8, 21.1],
+    "triangles": 5770,
+    "credit": {
+      "source": "https://polyhaven.com/a/jug_01",
+      "authors": ["Kuutti Siitonen"],
+      "license": "CC0-1.0",
+      "title": "Jug 01"
+    },
+    "stackable": true
+  },
+  {
+    "id": "lantern",
+    "name": "Lantern",
+    "category": "decor",
+    "placement": "floor",
+    "size": [12.2, 9.7, 29.4],
+    "triangles": 19997,
+    "credit": {
+      "source": "https://polyhaven.com/a/Lantern_01",
+      "authors": ["Rajil Jose Macatangay"],
+      "license": "CC0-1.0",
+      "title": "Lantern 01"
+    },
+    "stackable": true
   },
   {
     "id": "mirror",
@@ -599,6 +806,11 @@
       "source": "procedural",
       "authors": ["House Designer"],
       "license": "project"
+    },
+    "surface": {
+      "height": 90.0,
+      "rect": [-28.0, -30.0, 28.0, 28.0],
+      "round": false
     }
   },
   {
@@ -612,6 +824,11 @@
       "source": "procedural",
       "authors": ["House Designer"],
       "license": "project"
+    },
+    "surface": {
+      "height": 90.0,
+      "rect": [-38.0, -30.1, 38.0, 28.0],
+      "round": true
     }
   },
   {
@@ -625,6 +842,11 @@
       "source": "procedural",
       "authors": ["House Designer"],
       "license": "project"
+    },
+    "surface": {
+      "height": 90.8,
+      "rect": [-28.0, -30.1, 28.0, 28.0],
+      "round": false
     }
   },
   {
@@ -665,6 +887,11 @@
       "source": "procedural",
       "authors": ["House Designer"],
       "license": "project"
+    },
+    "surface": {
+      "height": 85.0,
+      "rect": [-28.0, -29.5, 28.0, 25.6],
+      "round": false
     }
   },
   {
@@ -717,6 +944,11 @@
       "source": "procedural",
       "authors": ["House Designer"],
       "license": "project"
+    },
+    "surface": {
+      "height": 84.0,
+      "rect": [-38.0, -24.5, 38.0, 21.2],
+      "round": false
     }
   },
   {
@@ -730,6 +962,11 @@
       "source": "procedural",
       "authors": ["House Designer"],
       "license": "project"
+    },
+    "surface": {
+      "height": 50.0,
+      "rect": [-78.0, -18.0, 78.0, 18.0],
+      "round": false
     }
   },
   {

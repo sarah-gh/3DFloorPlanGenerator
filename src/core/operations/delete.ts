@@ -1,3 +1,4 @@
+import { ridersOf } from '../furniture/stacking'
 import { getWallsAtNode } from '../model/queries'
 import type { Id, Level } from '../model/types'
 import { deriveRooms, type DerivedRoom } from '../plan/rooms'
@@ -18,6 +19,12 @@ export interface DeleteTarget {
 export function deleteItems(level: Level, targets: readonly DeleteTarget[]): void {
   const rooms: DerivedRoom[] = deriveRooms(level)
   const walls = new Set<Id>()
+
+  // Things on deleted furniture drop to the floor.
+  const deleted = new Set(targets.filter((t) => t.kind === 'furniture').map((t) => t.id))
+  for (const id of deleted) {
+    for (const r of ridersOf(level, id)) if (!deleted.has(r)) level.furniture[r]!.elevation = 0
+  }
 
   for (const t of targets) {
     if (t.kind === 'wall') walls.add(t.id)

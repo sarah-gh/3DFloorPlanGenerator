@@ -13,7 +13,13 @@ withDefaults(
   }>(),
   { icon: undefined, variant: 'default', pressed: undefined, disabled: false },
 )
-defineEmits<{ click: [] }>()
+const emit = defineEmits<{ click: [] }>()
+
+function click(e: MouseEvent) {
+  // Clicked with the mouse: let go of focus, so Space (pan) and Enter do not press it again.
+  if (e.detail > 0) (e.currentTarget as HTMLElement).blur()
+  emit('click')
+}
 </script>
 
 <template>
@@ -23,7 +29,7 @@ defineEmits<{ click: [] }>()
     :class="variant"
     :aria-pressed="pressed"
     :disabled="disabled"
-    @click="$emit('click')"
+    @click="click"
   >
     <AppIcon v-if="icon" :name="icon" :size="16" />
     {{ label }}

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
  * Furniture on the plan: each item's top-view picture, turned to its rotation.
- * Bigger items are drawn first so a table shows on top of its rug; ceiling lights come last,
- * faint, since they hang above everything. The item in hand is drawn as a ghost.
+ * Lower items are drawn first so a vase shows on its table, and of items at one height the
+ * bigger first, so a table shows on top of its rug; ceiling lights come last, faint, since
+ * they hang above everything. The item in hand is drawn as a ghost.
  */
 import { computed } from 'vue'
 import { footprintSize, getFurniture } from '@/core/furniture/catalog'
@@ -24,10 +25,13 @@ interface Shape {
   transform: string
   width: number
   depth: number
+  elevation: number
   ceiling: boolean
 }
 
-const shape = (item: Pick<FurnitureItem, 'id' | 'catalogId' | 'position' | 'rotation'>): Shape => {
+const shape = (
+  item: Pick<FurnitureItem, 'id' | 'catalogId' | 'position' | 'rotation' | 'elevation'>,
+): Shape => {
   const { width, depth } = footprintSize(item.catalogId)
   return {
     id: item.id,
@@ -35,6 +39,7 @@ const shape = (item: Pick<FurnitureItem, 'id' | 'catalogId' | 'position' | 'rota
     transform: `translate(${item.position.x} ${item.position.y}) rotate(${item.rotation})`,
     width,
     depth,
+    elevation: item.elevation,
     ceiling: getFurniture(item.catalogId)?.placement === 'ceiling',
   }
 }
@@ -42,7 +47,12 @@ const shape = (item: Pick<FurnitureItem, 'id' | 'catalogId' | 'position' | 'rota
 const shapes = computed(() =>
   Object.values(plan.level.furniture)
     .map(shape)
-    .sort((a, b) => Number(a.ceiling) - Number(b.ceiling) || b.width * b.depth - a.width * a.depth),
+    .sort(
+      (a, b) =>
+        Number(a.ceiling) - Number(b.ceiling) ||
+        a.elevation - b.elevation ||
+        b.width * b.depth - a.width * a.depth,
+    ),
 )
 
 const ghost = computed(() => {

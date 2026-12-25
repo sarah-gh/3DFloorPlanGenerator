@@ -5,10 +5,18 @@ import {
   blockedByWall,
   normalizeAngle,
   planFurnitureMove,
+  rotate as rotateVec,
   snapFurniture,
   type FurniturePose,
 } from '@/core/furniture/placement'
-import { addFurniture, duplicateFurniture, updateFurniture } from '@/core/operations/furniture'
+import {
+  addFurniture,
+  defaultElevation,
+  duplicateFurniture,
+  updateFurniture,
+} from '@/core/operations/furniture'
+import { carryRiders, isStackable, ridersOf, surfaceUnder } from '@/core/furniture/stacking'
+import { add, sub } from '@/core/geometry/vec2'
 import { updateStair } from '@/core/operations/stairs'
 import type { Id, Vec2 } from '@/core/model/types'
 import { showToast } from '@/ui/toast'
@@ -25,6 +33,10 @@ export interface FurnitureGhost {
   catalogId: string
   position: Vec2
   rotation: number
+  /** Height of its base above the floor: on a table top for small things. */
+  elevation: number
+  /** The item whose top it stands on. */
+  onItemId: Id | null
   blocked: boolean
 }
 
@@ -69,6 +81,19 @@ export const useFurnitureStore = defineStore('furniture', () => {
     }
     lastPoint = { point, free, tolerance }
     const level = plan.level
+    // Small things go on whatever top is under the pointer.
+    const top = isStackable(id) ? surfaceUnder(level, point) : null
+    if (top) {
+      ghost.value = {
+        catalogId: id,
+        position: point,
+        rotation: rotation.value,
+        elevation: top.height,
+        onItemId: top.itemId,
+        blocked: false,
+      }
+      return
+    }
     const spot = free
       ? { position: point, rotation: rotation.value }
       : snapFurniture(level, id, point, rotation.value, {
@@ -79,6 +104,8 @@ export const useFurnitureStore = defineStore('furniture', () => {
       catalogId: id,
       position: spot.position,
       rotation: spot.rotation,
+      elevation: defaultElevation(id, level.wallHeight),
+      onItemId: null,
       blocked: blockedByWall(level, id, spot.position, spot.rotation),
     }
   }
@@ -99,19 +126,26 @@ export const useFurnitureStore = defineStore('furniture', () => {
     }
     let id: Id | null = null
     changeLevel(`Add ${def.value?.name.toLowerCase() ?? 'furniture'}`, (lv) => {
-      id = addFurniture(lv, g.catalogId, g.position, g.rotation)
+      id = addFurniture(lv, g.catalogId, g.position, g.rotation, g.elevation)
     })
-    if (id) selection.select({ kind: 'furniture', id })
     if (!keep) {
+      // Back to the catalog for the next item; the placed one is selected.
       ghost.value = null
-      editor.tool = 'select'
+      catalogId.value = null
     }
+    if (id) selection.select({ kind: 'furniture', id })
     return id
   }
 
   function leave() {
     ghost.value = null
     lastPoint = null
+  }
+
+  /** Puts the item in hand back, keeping the catalog open. */
+  function drop() {
+    catalogId.value = null
+    leave()
   }
 
   /** Ends placement (the tool was switched away). The item stays in hand. */
@@ -123,6 +157,9 @@ export const useFurnitureStore = defineStore('furniture', () => {
   const moving = ref<{ ids: Id[]; blocked: boolean } | null>(null)
   let move: {
     starts: Map<Id, FurniturePose>
+    /** Things standing on the dragged items, and the item each stands on. */
+    riders: Map<Id, Id>
+    riderStarts: Map<Id, FurniturePose>
     turn: number
     open: boolean
     last: { delta: Vec2; free: boolean; tolerance: number } | null
@@ -132,13 +169,20 @@ export const useFurnitureStore = defineStore('furniture', () => {
   function startMove(anchorId: Id) {
     const ids = new Set([anchorId])
     if (selection.isSelected('furniture', anchorId)) for (const id of selectedIds()) ids.add(id)
-    const starts = new Map<Id, FurniturePose>()
+    const level = plan.level
+    const pose = (id: Id): FurniturePose => ({
+      position: { ...level.furniture[id]!.position },
+      rotation: level.furniture[id]!.rotation,
+    })
+    const riders = new Map<Id, Id>()
     for (const id of ids) {
-      const item = plan.level.furniture[id]
-      if (item) starts.set(id, { position: { ...item.position }, rotation: item.rotation })
+      for (const r of ridersOf(level, id)) if (!ids.has(r)) riders.set(r, id)
     }
-    move = { starts, turn: 0, open: false, last: null }
-    moving.value = { ids: [...starts.keys()], blocked: false }
+    const starts = new Map<Id, FurniturePose>()
+    for (const id of ids) if (level.furniture[id] && !riders.has(id)) starts.set(id, pose(id))
+    const riderStarts = new Map([...riders.keys()].map((id) => [id, pose(id)] as const))
+    move = { starts, riders, riderStarts, turn: 0, open: false, last: null }
+    moving.value = { ids: [...starts.keys(), ...riders.keys()], blocked: false }
   }
 
   /** Moves the dragged items by `delta` from where they started. */
@@ -148,15 +192,37 @@ export const useFurnitureStore = defineStore('furniture', () => {
     const options = free
       ? null
       : { tolerance, grid: editor.snap.grid ? editor.snap.gridSize : null }
-    const { moves, blocked } = planFurnitureMove(plan.level, move.starts, delta, move.turn, options)
+    const level = plan.level
+    const { moves, blocked } = planFurnitureMove(level, move.starts, delta, move.turn, options)
+    // Small things land on the top under them, or on the floor.
+    const dragged = new Set([...move.starts.keys(), ...move.riders.keys()])
+    const elevations = new Map<Id, number>()
+    for (const [id, m] of moves) {
+      const item = level.furniture[id]
+      if (!item || !isStackable(item.catalogId)) continue
+      elevations.set(id, surfaceUnder(level, m.position, dragged)?.height ?? 0)
+    }
+    const carried = carryRiders(move.riders, move.riderStarts, move.starts, moves)
+    // Riders keep their height relative to what carries them.
+    const lift = new Map<Id, number>()
+    for (const [riderId, carrierId] of move.riders) {
+      const carrier = elevations.get(carrierId)
+      const before = level.furniture[carrierId]?.elevation
+      if (carrier !== undefined && before !== undefined) lift.set(riderId, carrier - before)
+    }
     if (!move.open) {
       project.begin(move.starts.size === 1 ? 'Move item' : 'Move furniture')
       move.open = true
     }
     project.changeLevel('Move furniture', editor.activeLevelId, (lv) => {
-      for (const [id, m] of moves) if (lv.furniture[id]) updateFurniture(lv, id, m)
+      for (const [id, m] of [...moves, ...carried]) {
+        const item = lv.furniture[id]
+        if (!item) continue
+        const elevation = elevations.get(id) ?? item.elevation + (lift.get(id) ?? 0)
+        updateFurniture(lv, id, { ...m, elevation })
+      }
     })
-    moving.value = { ids: [...move.starts.keys()], blocked }
+    moving.value = { ids: [...dragged], blocked }
   }
 
   /** Turns the dragged items while dragging. */
@@ -198,7 +264,19 @@ export const useFurnitureStore = defineStore('furniture', () => {
       .map((i) => i.id)
     if (ids.length + stairs.length === 0) return false
     changeLevel(ids.length + stairs.length === 1 ? 'Rotate item' : 'Rotate items', (lv) => {
-      for (const id of ids) updateFurniture(lv, id, { rotation: lv.furniture[id]!.rotation + step })
+      for (const id of ids) {
+        const item = lv.furniture[id]!
+        // Things on it turn with it, around its center.
+        for (const r of ridersOf(lv, id)) {
+          if (ids.includes(r)) continue
+          const rider = lv.furniture[r]!
+          updateFurniture(lv, r, {
+            position: add(item.position, rotateVec(sub(rider.position, item.position), step)),
+            rotation: rider.rotation + step,
+          })
+        }
+        updateFurniture(lv, id, { rotation: item.rotation + step })
+      }
       for (const id of stairs) updateStair(lv, id, { rotation: lv.stairs[id]!.rotation + step })
     })
     return true
@@ -212,7 +290,7 @@ export const useFurnitureStore = defineStore('furniture', () => {
     changeLevel(ids.length === 1 ? 'Duplicate item' : 'Duplicate items', (lv) => {
       created = duplicateFurniture(lv, ids, { x: 30, y: 30 })
     })
-    selection.set(created.map((id) => ({ kind: 'furniture' as const, id })))
+    selection.set(created.slice(0, ids.length).map((id) => ({ kind: 'furniture' as const, id })))
     return true
   }
 
@@ -226,6 +304,7 @@ export const useFurnitureStore = defineStore('furniture', () => {
     rotateHand,
     place,
     leave,
+    drop,
     cancel,
     rotateSelected,
     duplicateSelected,

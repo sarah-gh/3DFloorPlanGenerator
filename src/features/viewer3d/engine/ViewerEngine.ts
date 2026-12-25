@@ -21,12 +21,27 @@ const SKY = '#dde6ee'
 const GROUND = '#c5d1b5'
 const HIGHLIGHT = '#2f6fde'
 
+/** Walk mode: eye height above the floor (m), walking and running speeds (m/s). */
+const EYE = 1.6
+const WALK_SPEED = 1.4
+const RUN_SPEED = 3.2
+const TURN_SPEED = 1.6
+/** How close (m) walking gets to a wall. */
+const WALL_GAP = 0.3
+/** In walk mode the orbit target sits this close in front of the eye, so orbiting turns the head. */
+const LOOK_AHEAD = 0.01
+/** A wider lens indoors, and the orbit one. */
+const WALK_FOV = 65
+const ORBIT_FOV = 40
+
 export class ViewerEngine {
   readonly renderer: THREE.WebGLRenderer
   readonly scene = new THREE.Scene()
-  readonly camera = new THREE.PerspectiveCamera(40, 1, 0.1, 2000)
+  readonly camera = new THREE.PerspectiveCamera(ORBIT_FOV, 1, 0.1, 2000)
   readonly controls: CameraControls
   private readonly sun = new THREE.DirectionalLight('#fff6e8', 2.2)
+  /** Fill light for walk mode, where the ceilings keep the sun out. */
+  private readonly indoor = new THREE.AmbientLight('#fff7ee', 0)
   private readonly clock = new THREE.Clock()
   private readonly highlightMaterial = new THREE.LineBasicMaterial({ color: HIGHLIGHT })
   private readonly highlightFill = new THREE.MeshBasicMaterial({
@@ -46,6 +61,8 @@ export class ViewerEngine {
   private model: HouseModel | null = null
   private frame = 0
   private needsRender = true
+  /** Walk mode state: the keys held down and the floor height (m). Null when orbiting. */
+  private walk: { keys: Set<string>; floor: number } | null = null
 
   /** Called when the camera moves (for cutaway). */
   onCameraChange: (() => void) | null = null
@@ -69,7 +86,7 @@ export class ViewerEngine {
     this.sun.shadow.mapSize.set(2048, 2048)
     this.sun.shadow.bias = -0.0004
     this.sun.shadow.normalBias = 0.02
-    this.scene.add(this.sun, this.sun.target)
+    this.scene.add(this.sun, this.sun.target, this.indoor)
 
     const ground = new THREE.Mesh(
       new THREE.CircleGeometry(400, 64),
@@ -123,6 +140,141 @@ export class ViewerEngine {
     this.needsRender = true
   }
 
+  get walking(): boolean {
+    return this.walk !== null
+  }
+
+  /**
+   * Walks into the house: the camera stands at `at` (plan cm) at eye height on a floor
+   * `floor` cm above the ground, facing `facing` (a plan direction) or the way it looked
+   * before. Dragging turns the head, keys move (see `walkKey`), the wheel zooms.
+   */
+  startWalk(at: Vec2, floor: number, facing?: Vec2) {
+    const dir = facing
+      ? new THREE.Vector3(facing.x, 0, facing.y)
+      : this.camera.getWorldDirection(new THREE.Vector3()).setY(0)
+    if (dir.lengthSq() < 1e-6) dir.set(0, 0, -1)
+    dir.normalize()
+    this.walk = { keys: new Set(), floor: floor / 100 }
+    const c = this.controls
+    c.minDistance = c.maxDistance = LOOK_AHEAD
+    c.minPolarAngle = 0.15
+    c.maxPolarAngle = Math.PI - 0.15
+    c.azimuthRotateSpeed = -0.35
+    c.polarRotateSpeed = -0.35
+    c.dollyToCursor = false
+    c.mouseButtons.right = CameraControls.ACTION.NONE
+    c.mouseButtons.middle = CameraControls.ACTION.NONE
+    c.mouseButtons.wheel = CameraControls.ACTION.ZOOM
+    c.minZoom = 0.7
+    c.maxZoom = 3
+    this.camera.near = 0.05
+    this.camera.fov = WALK_FOV
+    this.camera.updateProjectionMatrix()
+    this.indoor.intensity = 1.1
+    const eye = new THREE.Vector3(at.x / 100, floor / 100 + EYE, at.y / 100)
+    const look = eye.clone().addScaledVector(dir, LOOK_AHEAD)
+    void c.setLookAt(eye.x, eye.y, eye.z, look.x, look.y, look.z, false)
+    this.invalidate()
+  }
+
+  /** Leaves walk mode and frames the house again. */
+  stopWalk() {
+    if (!this.walk) return
+    this.walk = null
+    const c = this.controls
+    c.minDistance = 1
+    c.maxDistance = 300
+    c.minPolarAngle = 0
+    c.maxPolarAngle = Math.PI / 2 - 0.04
+    c.azimuthRotateSpeed = 1
+    c.polarRotateSpeed = 1
+    c.dollyToCursor = true
+    c.mouseButtons.right = CameraControls.ACTION.TRUCK
+    c.mouseButtons.middle = CameraControls.ACTION.DOLLY
+    c.mouseButtons.wheel = CameraControls.ACTION.DOLLY
+    void c.zoomTo(1, false)
+    this.camera.near = 0.1
+    this.camera.fov = ORBIT_FOV
+    this.camera.updateProjectionMatrix()
+    this.indoor.intensity = 0
+    this.viewFrom('corner')
+  }
+
+  /** Puts the walking eye on another floor (`floor` cm above the ground). */
+  setWalkFloor(floor: number) {
+    if (!this.walk) return
+    const dy = floor / 100 - this.walk.floor
+    this.walk.floor = floor / 100
+    this.shiftCamera(new THREE.Vector3(0, dy, 0), false)
+  }
+
+  /** Walks to a plan point (cm), keeping the view direction. */
+  walkTo(at: Vec2) {
+    if (!this.walk) return
+    const p = this.camera.position
+    this.shiftCamera(new THREE.Vector3(at.x / 100 - p.x, 0, at.y / 100 - p.z), true)
+  }
+
+  /** A key went down or up in walk mode: W/S or ↑/↓ walk, A/D step aside, ←/→ turn, Shift runs. */
+  walkKey(key: string, down: boolean) {
+    if (!this.walk) return
+    if (down) this.walk.keys.add(key)
+    else this.walk.keys.delete(key)
+  }
+
+  private shiftCamera(by: THREE.Vector3, animate: boolean) {
+    const pos = this.camera.position.clone().add(by)
+    const target = this.controls.getTarget(new THREE.Vector3()).add(by)
+    void this.controls.setLookAt(pos.x, pos.y, pos.z, target.x, target.y, target.z, animate)
+  }
+
+  /** Moves the walking eye for `dt` seconds of the keys held, sliding along walls. */
+  private stepWalk(dt: number) {
+    const walk = this.walk
+    if (!walk || walk.keys.size === 0) return
+    const k = walk.keys
+    const has = (...names: string[]) => names.some((n) => k.has(n))
+    const turn = Number(has('arrowleft')) - Number(has('arrowright'))
+    if (turn) void this.controls.rotate(turn * TURN_SPEED * dt, 0, false)
+    const ahead = Number(has('w', 'arrowup')) - Number(has('s', 'arrowdown'))
+    const aside = Number(has('d')) - Number(has('a'))
+    if (!ahead && !aside) return
+    const forward = this.camera.getWorldDirection(new THREE.Vector3()).setY(0).normalize()
+    const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0))
+    const move = forward.multiplyScalar(ahead).addScaledVector(right, aside).normalize()
+    move.multiplyScalar((k.has('shift') ? RUN_SPEED : WALK_SPEED) * dt)
+    // Slide along a wall in the way; stop at a corner.
+    for (let i = 0; i < 2 && move.lengthSq() > 0; i++) {
+      const hit = this.wallAhead(move)
+      if (!hit) break
+      move.addScaledVector(hit, -move.dot(hit))
+      if (i === 1 && this.wallAhead(move)) move.set(0, 0, 0)
+    }
+    if (move.lengthSq() > 0) this.shiftCamera(move, false)
+  }
+
+  /** The normal of the active level's wall within reach of a step `move`, if any. */
+  private wallAhead(move: THREE.Vector3): THREE.Vector3 | null {
+    const walls = this.model?.walls.map((w) => w.full).filter((m) => m.visible) ?? []
+    if (walls.length === 0 || move.lengthSq() === 0) return null
+    const dir = move.clone().normalize()
+    const ray = new THREE.Raycaster()
+    ray.far = move.length() + WALL_GAP
+    // At knee and chest height, so low walls and window sills stop you too.
+    for (const h of [0.5, 1.3]) {
+      const from = this.camera.position.clone().setY((this.walk?.floor ?? 0) + h)
+      ray.set(from, dir)
+      const hit = ray.intersectObjects(walls, false)[0]
+      if (hit?.face) {
+        const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).setY(0)
+        if (n.dot(dir) > 0) n.negate()
+        return n.normalize()
+      }
+    }
+    return null
+  }
+
   /** Frames the house: from a corner (3/4 view) or from straight above. */
   viewFrom(view: 'corner' | 'top', animate = true) {
     const box = this.model?.bounds
@@ -170,6 +322,28 @@ export class ViewerEngine {
           if (accept(pick)) return pick
           break
         }
+      }
+    }
+    return null
+  }
+
+  /**
+   * The first piece of furniture under a screen point that `accept`s, and the plan point (cm)
+   * where the ray meets it: where a vase would go on a table.
+   */
+  furnitureAt(
+    clientX: number,
+    clientY: number,
+    accept: (id: string) => boolean,
+  ): { id: string; point: Vec2 } | null {
+    for (const hit of this.rayAt(clientX, clientY).intersectObject(this.furniture.root, true)) {
+      if (!isVisible(hit.object) || hit.object.userData.highlight) continue
+      for (let o: THREE.Object3D | null = hit.object; o; o = o.parent) {
+        const pick = o.userData.pick as PickTag | undefined
+        if (!pick) continue
+        if (accept(pick.id))
+          return { id: pick.id, point: { x: hit.point.x * 100, y: hit.point.z * 100 } }
+        break
       }
     }
     return null
@@ -301,7 +475,9 @@ export class ViewerEngine {
 
   private loop = () => {
     this.frame = requestAnimationFrame(this.loop)
-    const moved = this.controls.update(this.clock.getDelta())
+    const dt = Math.min(this.clock.getDelta(), 0.1)
+    this.stepWalk(dt)
+    const moved = this.controls.update(dt)
     if (moved) this.onCameraChange?.()
     if (moved || this.needsRender) {
       this.needsRender = false
