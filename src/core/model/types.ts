@@ -127,7 +127,6 @@ export interface Level {
   roofs: Record<Id, Roof>
 }
 
-/** A reference image (a scanned plan) shown under the 2D editor. */
 /** A reference picture (scan or photo of a plan) shown under the 2D plan for tracing. */
 export interface BackgroundImage {
   dataUrl: string

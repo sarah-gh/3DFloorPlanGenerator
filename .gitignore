@@ -33,3 +33,7 @@ coverage
 
 # Tool caches
 .vite
+
+# Downloaded asset sources (rebuilt by tools/assets scripts)
+tools/assets/cache/
+__pycache__/

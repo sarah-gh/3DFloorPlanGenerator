@@ -18,6 +18,7 @@ import GridLayer from './layers/GridLayer.vue'
 import RoomsLayer from './layers/RoomsLayer.vue'
 import WallsLayer from './layers/WallsLayer.vue'
 import OpeningsLayer from './layers/OpeningsLayer.vue'
+import FurnitureLayer from './layers/FurnitureLayer.vue'
 import DimensionsLayer from './layers/DimensionsLayer.vue'
 import OverlayLayer from './layers/OverlayLayer.vue'
 
@@ -193,6 +194,7 @@ defineExpose({
           :paint-view="editor.tool === 'paint'"
         />
         <OpeningsLayer />
+        <FurnitureLayer :px="px" />
         <DimensionsLayer v-if="editor.showDimensions" :px="px" />
         <OverlayLayer :overlay="tool.overlay.value" :px="px" />
       </g>

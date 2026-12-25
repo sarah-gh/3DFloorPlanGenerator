@@ -6,7 +6,8 @@ import * as THREE from 'three'
 import CameraControls from 'camera-controls'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import type { Vec2 } from '@/core/model/types'
-import type { HouseModel, PickTag, SurfaceTag } from '../build/buildHouse'
+import { FLOOR_LIFT, type HouseModel, type PickTag, type SurfaceTag } from '../build/buildHouse'
+import { FurnitureLayer } from '../furniture/FurnitureLayer'
 
 CameraControls.install({ THREE })
 
@@ -32,6 +33,9 @@ export class ViewerEngine {
     polygonOffsetUnits: -2,
   })
   private readonly highlights: THREE.Object3D[] = []
+  private highlighted: PickTag[] = []
+  /** Furniture, kept apart from the house model so it can change without a rebuild. */
+  readonly furniture = new FurnitureLayer(() => this.invalidate())
   private readonly resizeObserver: ResizeObserver
   private model: HouseModel | null = null
   private frame = 0
@@ -69,6 +73,7 @@ export class ViewerEngine {
     ground.position.y = -0.002
     ground.receiveShadow = true
     this.scene.add(ground)
+    this.scene.add(this.furniture.root)
 
     this.controls = new CameraControls(this.camera, this.renderer.domElement)
     this.controls.dollyToCursor = true
@@ -130,9 +135,8 @@ export class ViewerEngine {
     }
   }
 
-  /** The plan object under a screen point, if any. */
-  pick(clientX: number, clientY: number): PickTag | null {
-    if (!this.model) return null
+  /** A ray from the camera through a screen point. */
+  private rayAt(clientX: number, clientY: number): THREE.Raycaster {
     const rect = this.renderer.domElement.getBoundingClientRect()
     const ndc = new THREE.Vector2(
       ((clientX - rect.left) / rect.width) * 2 - 1,
@@ -140,12 +144,28 @@ export class ViewerEngine {
     )
     const ray = new THREE.Raycaster()
     ray.setFromCamera(ndc, this.camera)
-    for (const hit of ray.intersectObject(this.model.root, true)) {
-      if (!isVisible(hit.object)) continue
-      const pick = hit.object.userData.pick as PickTag | undefined
-      if (pick) return pick
+    return ray
+  }
+
+  /** The plan object under a screen point, if any: a piece of furniture, wall, opening or room. */
+  pick(clientX: number, clientY: number): PickTag | null {
+    const roots = this.model ? [this.model.root, this.furniture.root] : [this.furniture.root]
+    for (const hit of this.rayAt(clientX, clientY).intersectObjects(roots, true)) {
+      if (!isVisible(hit.object) || hit.object.userData.highlight) continue
+      for (let o: THREE.Object3D | null = hit.object; o; o = o.parent) {
+        const pick = o.userData.pick as PickTag | undefined
+        if (pick) return pick
+      }
     }
     return null
+  }
+
+  /** The floor point (plan cm) under a screen point, or null when looking above the horizon. */
+  floorPoint(clientX: number, clientY: number): Vec2 | null {
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -FLOOR_LIFT / 100)
+    const p = this.rayAt(clientX, clientY).ray.intersectPlane(plane, new THREE.Vector3())
+    if (!p || p.distanceTo(this.camera.position) > 500) return null
+    return { x: p.x * 100, y: p.z * 100 }
   }
 
   /**
@@ -157,14 +177,7 @@ export class ViewerEngine {
     clientY: number,
   ): { pick: PickTag | null; surface: SurfaceTag | null; slot: number } | null {
     if (!this.model) return null
-    const rect = this.renderer.domElement.getBoundingClientRect()
-    const ndc = new THREE.Vector2(
-      ((clientX - rect.left) / rect.width) * 2 - 1,
-      -((clientY - rect.top) / rect.height) * 2 + 1,
-    )
-    const ray = new THREE.Raycaster()
-    ray.setFromCamera(ndc, this.camera)
-    for (const hit of ray.intersectObject(this.model.root, true)) {
+    for (const hit of this.rayAt(clientX, clientY).intersectObject(this.model.root, true)) {
       if (!isVisible(hit.object) || hit.object instanceof THREE.LineSegments) continue
       if (hit.object.userData.highlight) continue
       return {
@@ -179,7 +192,22 @@ export class ViewerEngine {
   /** Outlines the given objects in the highlight color. */
   highlight(tags: PickTag[]) {
     this.clearHighlights()
-    if (!this.model || tags.length === 0) return
+    this.highlighted = tags
+    // Furniture: a box around the item.
+    for (const t of tags) {
+      const group = t.kind === 'furniture' ? this.furniture.groupOf(t.id) : undefined
+      if (!group?.visible) continue
+      const box = new THREE.Box3().setFromObject(group)
+      const helper = new THREE.Box3Helper(box, HIGHLIGHT)
+      helper.raycast = () => {}
+      helper.userData.highlight = true
+      this.scene.add(helper)
+      this.highlights.push(helper)
+    }
+    if (!this.model || tags.length === 0) {
+      this.invalidate()
+      return
+    }
     const wanted = new Set(tags.map((t) => `${t.kind}:${t.id}`))
     this.model.root.traverse((o) => {
       const pick = o.userData.pick as PickTag | undefined
@@ -200,8 +228,14 @@ export class ViewerEngine {
     this.invalidate()
   }
 
+  /** Draws the current highlight again, after highlighted things moved. */
+  refreshHighlight() {
+    this.highlight(this.highlighted)
+  }
+
   dispose() {
     cancelAnimationFrame(this.frame)
+    this.furniture.dispose()
     this.resizeObserver.disconnect()
     this.clearHighlights()
     this.model?.dispose()

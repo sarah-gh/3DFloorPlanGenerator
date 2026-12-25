@@ -5,13 +5,17 @@
  * - a corner moves alone (and joins another corner or wall it is dropped on),
  * - a wall moves sideways, keeping its direction,
  * - a door or window slides along its wall, or onto another wall,
- * - a room moves with all its corners.
+ * - a room moves with all its corners,
+ * - furniture moves (all selected items together), a single item backing onto walls it
+ *   comes near; R turns it while dragging. An item dropped into a wall goes back.
  * The whole drag is one undo step; Escape during a drag reverts it.
  */
 import { computed, ref } from 'vue'
 import { getWallSegment, getWallsAtNode, findNodeNear } from '@/core/model/queries'
 import { mergeNodes, moveNode, splitWall } from '@/core/operations/walls'
 import { updateOpening } from '@/core/operations/openings'
+import { footprint } from '@/core/furniture/placement'
+import { useFurnitureStore, WALL_SNAP } from '@/stores/furniture'
 import { hitTest, itemsInRect, type Hit } from '@/core/plan/hitTest'
 import { dot, distance, normalize, perpendicular, sub } from '@/core/geometry/vec2'
 import type { Id, Vec2 } from '@/core/model/types'
@@ -25,9 +29,11 @@ type Drag =
   | { kind: 'wall'; nodes: Map<Id, Vec2>; normal: Vec2 }
   | { kind: 'opening'; openingId: Id }
   | { kind: 'room'; nodes: Map<Id, Vec2> }
+  /** Furniture drags are run by the furniture store, shared with the 3D view. */
+  | { kind: 'furniture' }
   | { kind: 'marquee'; additive: boolean }
 
-const DRAG_LABELS: Record<Exclude<Drag['kind'], 'marquee'>, string> = {
+const DRAG_LABELS: Record<Exclude<Drag['kind'], 'marquee' | 'furniture'>, string> = {
   node: 'Move corner',
   wall: 'Move wall',
   opening: 'Move opening',
@@ -40,6 +46,7 @@ export function createSelectTool(ctx: ToolContext): PlanTool {
   const drag = ref<Drag | null>(null)
   const pending = ref<{ hit: Hit | null; additive: boolean } | null>(null)
   let transactionOpen = false
+  const furniture = useFurnitureStore()
 
   const level = () => ctx.plan.level
   const roundGrid = (v: number) =>
@@ -56,6 +63,17 @@ export function createSelectTool(ctx: ToolContext): PlanTool {
         style: 'marquee',
       })
     }
+    const moving = furniture.moving
+    if (d?.kind === 'furniture' && moving) {
+      for (const id of moving.ids) {
+        const item = level().furniture[id]
+        if (!item) continue
+        o.polygons.push({
+          points: footprint(item.catalogId, item.position, item.rotation),
+          style: moving.blocked ? 'invalid' : 'preview',
+        })
+      }
+    }
     if (d?.kind === 'node' && d.snap) {
       o.snap = { point: d.snap.point, kind: d.snap.kind }
       o.lines.push(...guideLines(d.snap.guides))
@@ -64,11 +82,15 @@ export function createSelectTool(ctx: ToolContext): PlanTool {
   })
 
   const hint = computed(() => {
+    if (drag.value?.kind === 'furniture')
+      return 'Release to drop · R: rotate · Alt: no snapping · Esc to cancel'
     if (drag.value && drag.value.kind !== 'marquee') return 'Release to drop · Esc to cancel'
+    if (ctx.selection.items.some((i) => i.kind === 'furniture'))
+      return 'Drag to move · , and . rotate · Ctrl+D duplicates · Delete removes'
     return 'Click to select · drag to move · Shift-click to add · drag on empty space to box-select'
   })
 
-  function ensureTransaction(kind: Exclude<Drag['kind'], 'marquee'>) {
+  function ensureTransaction(kind: keyof typeof DRAG_LABELS) {
     if (transactionOpen) return
     ctx.project.begin(DRAG_LABELS[kind])
     transactionOpen = true
@@ -79,6 +101,10 @@ export function createSelectTool(ctx: ToolContext): PlanTool {
     if (!hit) return { kind: 'marquee', additive }
     if (hit.kind === 'node') return { kind: 'node', nodeId: hit.id, snap: null }
     if (hit.kind === 'opening') return { kind: 'opening', openingId: hit.id }
+    if (hit.kind === 'furniture') {
+      furniture.startMove(hit.id)
+      return { kind: 'furniture' }
+    }
     if (hit.kind === 'wall') {
       const wall = lv.walls[hit.id]!
       const { start, end } = getWallSegment(lv, wall)
@@ -134,6 +160,11 @@ export function createSelectTool(ctx: ToolContext): PlanTool {
       return
     }
 
+    if (d.kind === 'furniture') {
+      furniture.moveBy(sub(raw, origin), alt, Math.max(WALL_SNAP, ctx.viewport.px(10)))
+      return
+    }
+
     const opening = level().openings[d.openingId]
     if (!opening) return
     const spot = findOpeningSpot(
@@ -171,6 +202,7 @@ export function createSelectTool(ctx: ToolContext): PlanTool {
   }
 
   function endGesture(commit: boolean) {
+    if (drag.value?.kind === 'furniture') furniture.endMove(commit)
     if (transactionOpen) {
       if (commit) ctx.project.commit()
       else ctx.project.cancel()
@@ -225,6 +257,11 @@ export function createSelectTool(ctx: ToolContext): PlanTool {
       endGesture(true)
     },
     onKeyDown(e) {
+      const d = drag.value
+      if (d?.kind === 'furniture' && e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey) {
+        furniture.turnMove(e.shiftKey ? 15 : 90)
+        return true
+      }
       if (e.key !== 'Escape') return false
       if (drag.value || pressAt.value) {
         endGesture(false)

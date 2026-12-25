@@ -1,6 +1,7 @@
 import type { BuildTool } from '@/stores/editor'
 import type { ToolContext } from './context'
 import { createCalibrateTool } from './calibrateTool'
+import { createFurnitureTool } from './furnitureTool'
 import { createMeasureTool } from './measureTool'
 import { createOpeningTool } from './openingTool'
 import { createPaintTool } from './paintTool'
@@ -20,5 +21,6 @@ export function createTools(ctx: ToolContext): Record<BuildTool, PlanTool> {
     measure: createMeasureTool(ctx),
     calibrate: createCalibrateTool(ctx),
     paint: createPaintTool(ctx),
+    furniture: createFurnitureTool(ctx),
   }
 }

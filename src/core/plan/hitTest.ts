@@ -6,9 +6,11 @@ import type { Id, Level, Opening, Vec2 } from '../model/types'
 import { containsPoint } from '../geometry/polygon'
 import { projectOnSegment } from '../geometry/segment'
 import { distance, lerp, normalize, sub } from '../geometry/vec2'
+import { footprint } from '../furniture/placement'
+import { footprintSize } from '../furniture/catalog'
 import type { DerivedRoom } from './rooms'
 
-export type HitKind = 'node' | 'opening' | 'wall' | 'room'
+export type HitKind = 'node' | 'opening' | 'furniture' | 'wall' | 'room'
 
 export interface Hit {
   kind: HitKind
@@ -25,7 +27,8 @@ export function openingFrame(level: Level, opening: Opening): { center: Vec2; di
 }
 
 /**
- * The topmost thing at `point`: a corner, then an opening, then a wall, then a room.
+ * The topmost thing at `point`: a corner, then an opening, then furniture, then a wall,
+ * then a room.
  * `tolerance` is the pick distance in plan units (cm).
  */
 export function hitTest(
@@ -50,6 +53,16 @@ export function hitTest(
     }
   }
 
+  // Of overlapping items (a table on a rug), the smallest wins.
+  let bestItem: { id: Id; area: number } | null = null
+  for (const item of Object.values(level.furniture)) {
+    if (!containsPoint(footprint(item.catalogId, item.position, item.rotation), point)) continue
+    const { width, depth } = footprintSize(item.catalogId)
+    const area = width * depth
+    if (!bestItem || area < bestItem.area) bestItem = { id: item.id, area }
+  }
+  if (bestItem) return { kind: 'furniture', id: bestItem.id }
+
   let bestWall: { id: Id; d: number } | null = null
   for (const wall of Object.values(level.walls)) {
     const { start, end } = getWallSegment(level, wall)
@@ -67,7 +80,7 @@ export function hitTest(
   return null
 }
 
-/** Walls, corners and openings inside a rectangle (marquee selection). */
+/** Walls, openings and furniture inside a rectangle (marquee selection). */
 export function itemsInRect(level: Level, a: Vec2, b: Vec2): Hit[] {
   const minX = Math.min(a.x, b.x)
   const maxX = Math.max(a.x, b.x)
@@ -83,6 +96,9 @@ export function itemsInRect(level: Level, a: Vec2, b: Vec2): Hit[] {
     if (level.walls[opening.wallId] && inside(openingFrame(level, opening).center)) {
       hits.push({ kind: 'opening', id: opening.id })
     }
+  }
+  for (const item of Object.values(level.furniture)) {
+    if (inside(item.position)) hits.push({ kind: 'furniture', id: item.id })
   }
   return hits
 }

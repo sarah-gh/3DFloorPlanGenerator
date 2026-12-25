@@ -26,13 +26,13 @@ import { buildWallGeometry } from './wallGeometry'
 /** Height of walls in cutaway and walls-down views, in cm. */
 export const CUT_HEIGHT = 40
 /** Floors sit slightly above the ground to avoid flicker. */
-const FLOOR_LIFT = 2
+export const FLOOR_LIFT = 2
 const HALF_WALL_HEIGHT = 105
 const RAILING_HEIGHT = 100
 
 /** What a picked 3D object stands for in the plan. */
 export interface PickTag {
-  kind: 'wall' | 'opening' | 'room'
+  kind: 'wall' | 'opening' | 'room' | 'furniture'
   id: Id
 }
 

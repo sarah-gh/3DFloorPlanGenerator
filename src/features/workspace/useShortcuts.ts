@@ -3,6 +3,7 @@ import { useEditorStore } from '@/stores/editor'
 import { usePlanStore } from '@/stores/plan'
 import { useProjectStore } from '@/stores/project'
 import { useSelectionStore } from '@/stores/selection'
+import { useFurnitureStore } from '@/stores/furniture'
 import { BUILD_TOOLS } from './buildTools'
 
 export interface ShortcutActions {
@@ -31,6 +32,7 @@ export function useShortcuts(actions: ShortcutActions) {
   const editor = useEditorStore()
   const plan = usePlanStore()
   const selection = useSelectionStore()
+  const furniture = useFurnitureStore()
 
   /** Shortcuts with Ctrl (or Cmd on macOS). */
   const withModifier: Record<string, (e: KeyboardEvent) => void> = {
@@ -38,11 +40,17 @@ export function useShortcuts(actions: ShortcutActions) {
     y: () => project.redo(),
     s: () => actions.save(),
     o: () => actions.open(),
+    d: () => furniture.duplicateSelected(),
     a: () => selection.set(Object.keys(plan.level.walls).map((id) => ({ kind: 'wall', id }))),
   }
 
   /** Single-key shortcuts. Tool keys come from BUILD_TOOLS. */
-  const plain: Record<string, () => void> = {
+  const plain: Record<string, (e: KeyboardEvent) => void> = {
+    // Rotate the selected furniture: a quarter turn, or 15° with Shift.
+    ',': (e) => furniture.rotateSelected(e.shiftKey ? -15 : -90),
+    '.': (e) => furniture.rotateSelected(e.shiftKey ? 15 : 90),
+    '<': () => furniture.rotateSelected(-15),
+    '>': () => furniture.rotateSelected(15),
     delete: () => actions.deleteSelection(),
     backspace: () => actions.deleteSelection(),
     escape: () => (editor.tool === 'select' ? selection.clear() : (editor.tool = 'select')),
@@ -66,12 +74,26 @@ export function useShortcuts(actions: ShortcutActions) {
     if (e.type !== 'keydown') return
 
     const key = e.key.toLowerCase()
-    const action =
-      e.ctrlKey || e.metaKey
-        ? withModifier[key]
-        : e.altKey
-          ? undefined
-          : (plain[key] as ((e: KeyboardEvent) => void) | undefined)
+    // Furniture in hand or being dragged in the 3D view (the plan may not be shown).
+    if (key === 'escape' && furniture.moving) {
+      e.preventDefault()
+      furniture.endMove(false)
+      return
+    }
+    if (key === 'r' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const step = e.shiftKey ? 15 : 90
+      if (furniture.moving) {
+        e.preventDefault()
+        furniture.turnMove(step)
+        return
+      }
+      if (editor.tool === 'furniture' && furniture.catalogId) {
+        e.preventDefault()
+        furniture.rotateHand(step)
+        return
+      }
+    }
+    const action = e.ctrlKey || e.metaKey ? withModifier[key] : e.altKey ? undefined : plain[key]
     if (!action) return
     e.preventDefault()
     action(e)

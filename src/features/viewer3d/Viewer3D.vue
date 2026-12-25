@@ -13,6 +13,12 @@ import IconButton from '@/ui/IconButton.vue'
 import SegmentedControl from '@/ui/SegmentedControl.vue'
 import { roomKeyOf, type PaintTarget } from '@/core/operations/paint'
 import { usePaintStore } from '@/stores/paint'
+import { useFurnitureStore } from '@/stores/furniture'
+import { getFurniture } from '@/core/furniture/catalog'
+import { snapFurniture } from '@/core/furniture/placement'
+import { defaultElevation } from '@/core/operations/furniture'
+import { sub } from '@/core/geometry/vec2'
+import type { Id, Vec2 } from '@/core/model/types'
 import { buildHouse, type PickTag } from './build/buildHouse'
 import { WALL_SLOTS } from './build/wallGeometry'
 import { ROOF_SLOTS } from './build/roofMesh'
@@ -25,7 +31,9 @@ const editor = useEditorStore()
 const plan = usePlanStore()
 const selection = useSelectionStore()
 const brush = usePaintStore()
+const hand = useFurnitureStore()
 const painting = computed(() => editor.tool === 'paint')
+const placing = computed(() => editor.tool === 'furniture')
 
 const host = ref<HTMLDivElement | null>(null)
 const engine = shallowRef<ViewerEngine | null>(null)
@@ -48,12 +56,48 @@ function applyDisplay() {
     showRoof: editor.showRoof,
     camera: e.cameraPlan,
   })
+  applyFurnitureDisplay()
   e.invalidate()
+}
+
+/** The wall a wall item (a picture, a mirror) hangs on, or null for other items. */
+function wallOf(id: Id): Id | null {
+  const item = plan.level.furniture[id]
+  if (!item || getFurniture(item.catalogId)?.placement !== 'wall') return null
+  return snapFurniture(plan.level, item.catalogId, item.position, item.rotation, {
+    tolerance: 5,
+    grid: null,
+  }).wallId
+}
+
+/** Wall items disappear with their wall when it is cut down. */
+function applyFurnitureDisplay() {
+  const e = engine.value
+  const model = e?.currentModel
+  if (!e || !model) return
+  const shown = new Map(model.walls.map((w) => [w.wallId, w.full.visible]))
+  e.furniture.applyDisplay((wallId) => shown.get(wallId) ?? true, wallOf)
+}
+
+function syncFurniture() {
+  const e = engine.value
+  if (!e) return
+  e.furniture.sync(Object.values(plan.level.furniture))
+  applyFurnitureDisplay()
+  e.refreshHighlight()
+}
+
+function showGhost() {
+  const g = hand.ghost
+  engine.value?.furniture.setGhost(
+    g ? { ...g, elevation: defaultElevation(g.catalogId, plan.level.wallHeight) } : null,
+  )
 }
 
 function applySelection() {
   const tags = selection.items.filter(
-    (i): i is PickTag => i.kind === 'wall' || i.kind === 'opening' || i.kind === 'room',
+    (i): i is PickTag =>
+      i.kind === 'wall' || i.kind === 'opening' || i.kind === 'room' || i.kind === 'furniture',
   )
   engine.value?.highlight(tags)
 }
@@ -88,7 +132,22 @@ function rebuild() {
   })
 }
 
-watch(() => [project.project, plan.level], rebuild)
+// Furniture is left out: it has its own layer and does not need the house rebuilt.
+watch(() => {
+  const lv = plan.level
+  return [
+    project.project.id,
+    project.project.settings,
+    lv.nodes,
+    lv.walls,
+    lv.openings,
+    lv.rooms,
+    lv.roofs,
+    lv.wallHeight,
+  ]
+}, rebuild)
+watch(() => plan.level.furniture, syncFurniture)
+watch(() => hand.ghost, showGhost)
 watch(() => [editor.wallDisplay, editor.showRoof], applyDisplay)
 watch(() => selection.items, applySelection, { deep: true })
 
@@ -114,24 +173,66 @@ function paintTargetAt(e: PointerEvent): PaintTarget | null {
   }
 }
 
-// Clicks select (or paint); drags only move the camera.
+// Clicks select (or paint, or place furniture); drags move the camera, or the furniture
+// under the pointer.
 let downAt: { x: number; y: number } | null = null
-function onPointerDown(e: PointerEvent) {
+/** A furniture drag: started on pointer down over an item, live once the pointer moves. */
+let furnitureDrag: { id: Id; from: Vec2; live: boolean } | null = null
+
+function onPointerDownCapture(e: PointerEvent) {
   downAt = { x: e.clientX, y: e.clientY }
+  const en = engine.value
+  if (!en || e.button !== 0 || painting.value || placing.value) return
+  const hit = en.pick(e.clientX, e.clientY)
+  const from = en.floorPoint(e.clientX, e.clientY)
+  if (hit?.kind !== 'furniture' || !from) return
+  // Keep the camera still while dragging furniture.
+  en.controls.enabled = false
+  if (!selection.isSelected('furniture', hit.id)) selection.select(hit, e.shiftKey)
+  furnitureDrag = { id: hit.id, from, live: false }
+  ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
 }
+
 function onPointerMove(e: PointerEvent) {
-  if (!painting.value || e.buttons !== 0) return
-  brush.hover(e.altKey ? null : paintTargetAt(e))
+  const en = engine.value
+  if (furnitureDrag && downAt && en) {
+    if (!furnitureDrag.live) {
+      if (Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 4) return
+      furnitureDrag.live = true
+      hand.startMove(furnitureDrag.id)
+    }
+    const p = en.floorPoint(e.clientX, e.clientY)
+    if (p) hand.moveBy(sub(p, furnitureDrag.from), e.altKey)
+    return
+  }
+  if (e.buttons !== 0) return
+  if (painting.value) brush.hover(e.altKey ? null : paintTargetAt(e))
+  else if (placing.value) hand.hover(en?.floorPoint(e.clientX, e.clientY) ?? null, e.altKey)
 }
+
+function endFurnitureDrag(commit: boolean) {
+  if (!furnitureDrag) return
+  if (furnitureDrag.live) hand.endMove(commit)
+  furnitureDrag = null
+  if (engine.value) engine.value.controls.enabled = true
+}
+
 function onPointerUp(e: PointerEvent) {
+  const wasDragging = furnitureDrag?.live ?? false
+  endFurnitureDrag(true)
   if (!downAt || e.button !== 0) return
   const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y)
   downAt = null
-  if (moved > 4) return
+  if (moved > 4 || wasDragging) return
   if (painting.value) {
     const t = paintTargetAt(e)
     if (t && e.altKey) brush.pick(t)
     else if (t) brush.apply(t)
+    return
+  }
+  if (placing.value) {
+    hand.hover(engine.value?.floorPoint(e.clientX, e.clientY) ?? null, e.altKey)
+    hand.place(e.shiftKey)
     return
   }
   const hit = engine.value?.pick(e.clientX, e.clientY) ?? null
@@ -140,7 +241,16 @@ function onPointerUp(e: PointerEvent) {
 }
 function onPointerLeave() {
   if (painting.value) brush.leave()
+  if (placing.value) hand.leave()
 }
+
+// A drag cancelled elsewhere (Escape) leaves no state behind here.
+watch(
+  () => hand.moving,
+  (m) => {
+    if (!m && furnitureDrag?.live) endFurnitureDrag(false)
+  },
+)
 
 onMounted(() => {
   try {
@@ -151,6 +261,7 @@ onMounted(() => {
     }
     engine.value = e
     rebuild()
+    syncFurniture()
   } catch (error) {
     console.error(error)
     failed.value = true
@@ -170,8 +281,8 @@ defineExpose({ fit: () => engine.value?.viewFrom('corner') })
     <div
       ref="host"
       class="canvas"
-      :class="{ painting }"
-      @pointerdown="onPointerDown"
+      :class="{ painting, placing }"
+      @pointerdown.capture="onPointerDownCapture"
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
       @pointerleave="onPointerLeave"
@@ -201,12 +312,24 @@ defineExpose({ fit: () => engine.value?.viewFrom('corner') })
         :active="painting"
         @click="editor.tool = painting ? 'select' : 'paint'"
       />
+      <IconButton
+        icon="sofa"
+        label="Furniture (B)"
+        :active="placing"
+        @click="editor.tool = placing ? 'select' : 'furniture'"
+      />
       <IconButton icon="house" label="3/4 view" @click="engine?.viewFrom('corner')" />
       <IconButton icon="grid" label="Top view" @click="engine?.viewFrom('top')" />
     </div>
     <p class="help">
       Drag to orbit · right-drag to pan · scroll to zoom ·
-      {{ painting ? 'click to paint · Shift: whole room · Alt: pick up' : 'click to select' }}
+      {{
+        painting
+          ? 'click to paint · Shift: whole room · Alt: pick up'
+          : placing
+            ? 'click to place · R: rotate · Shift-click: place another'
+            : 'click to select · drag furniture to move it'
+      }}
     </p>
   </div>
 </template>
@@ -222,7 +345,8 @@ defineExpose({ fit: () => engine.value?.viewFrom('corner') })
   position: absolute;
   inset: 0;
 }
-.canvas.painting {
+.canvas.painting,
+.canvas.placing {
   cursor: crosshair;
 }
 .canvas :deep(canvas) {

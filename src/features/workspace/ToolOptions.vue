@@ -6,6 +6,8 @@ import type { WallKind } from '@/core/model/types'
 import FormRow from '@/ui/FormRow.vue'
 import LengthInput from '@/ui/LengthInput.vue'
 import SegmentedControl from '@/ui/SegmentedControl.vue'
+import SelectInput from '@/ui/SelectInput.vue'
+import { getOpeningStyle, stylesFor } from '@/core/openings/styles'
 import { useEditorStore } from '@/stores/editor'
 import { useProjectStore } from '@/stores/project'
 
@@ -25,6 +27,21 @@ const kinds: { value: WallKind; label: string }[] = [
 const openingKind = computed(() =>
   editor.tool === 'door' || editor.tool === 'window' || editor.tool === 'arch' ? editor.tool : null,
 )
+const styleOptions = computed(() =>
+  openingKind.value
+    ? stylesFor(openingKind.value).map((s) => ({ value: s.id, label: s.name }))
+    : [],
+)
+
+/** Picks the style for new openings, widening them when the style needs it. */
+function setStyle(id: string) {
+  const kind = openingKind.value
+  if (!kind) return
+  const options = editor.openingOptions[kind]
+  const style = getOpeningStyle(id, kind)
+  options.catalogId = style.id
+  if (options.width < style.minWidth) options.width = style.defaultWidth
+}
 </script>
 
 <template>
@@ -50,6 +67,14 @@ const openingKind = computed(() =>
     />
   </div>
   <div v-else-if="openingKind" class="options">
+    <FormRow v-if="styleOptions.length > 1" label="Style">
+      <SelectInput
+        label="Style"
+        :value="editor.openingOptions[openingKind].catalogId"
+        :options="styleOptions"
+        @change="setStyle"
+      />
+    </FormRow>
     <FormRow label="Width">
       <LengthInput
         :value="editor.openingOptions[openingKind].width"

@@ -5,8 +5,8 @@ furniture. The goal is a build mode in the spirit of life-simulation games, with
 2D plan editor next to the 3D view.
 
 > **Status:** being rebuilt. The 2D plan editor, the 3D view (walls, doors and windows,
-> floors, ceilings, roofs, cutaway) and painting with real materials work. Furniture,
-> multiple levels and the exterior come next. The old editor is still at `/legacy`.
+> floors, ceilings, roofs, cutaway), painting with real materials and furniture work.
+> Multiple levels and the exterior come next. The old editor is still at `/legacy`.
 > See [docs/architecture.md](docs/architecture.md).
 
 ## Using the editor
@@ -19,6 +19,10 @@ furniture. The goal is a build mode in the spirit of life-simulation games, with
 | `D` / `N` / `A`     | Door / window / arch: click on a wall       |
 | `M`                 | Measure                                     |
 | `P`                 | Paint walls, floors and the roof            |
+| `B`                 | Furniture: pick from the catalog, click     |
+| `R` (item in hand)  | Turn it a quarter (`Shift+R`: 15°)          |
+| `,` / `.`           | Turn selected furniture (`Shift`: 15°)      |
+| `Ctrl+D`            | Duplicate selected furniture                |
 | `Delete`            | Delete the selection                        |
 | `Ctrl+Z` / `Ctrl+Y` | Undo / redo                                 |
 | `Ctrl+S` / `Ctrl+O` | Save / open a `.house.json` file            |
@@ -37,6 +41,15 @@ floor or roof to preview the finish, click to paint it, `Shift`+click to paint e
 the room (or the whole outside), `Alt`+click to pick up a finish. The panel on the right
 holds the materials, colors and recent finishes. With nothing selected, the inspector also
 offers whole-house styles.
+
+**Furniture** (`B`, or the sofa in the 3D toolbar) opens the catalog on the right. Pick an
+item and move the pointer over the plan or the 3D view: it backs onto a wall when it comes
+near one, and turns red where it would run into a wall. Click to place it, `Shift`+click to
+place another, `Alt` to place it without snapping. With the Select tool, drag items to move
+them (in 2D or 3D); the inspector sets exact position, rotation and height.
+
+Doors and windows come in several styles (panel, glazed, French, sliding; casement, grid,
+sliding, single pane): pick one in the tool options before placing, or in the inspector.
 
 To trace an existing plan, open the inspector with nothing selected, add a **Background
 picture**, press **Calibrate**, click both ends of a line whose real length you know, type
@@ -70,6 +83,8 @@ src/
   core/         pure TypeScript: no Vue, no Three.js
     model/      project document types, defaults, factories, file format
     materials/  material catalog, color palette, house styles
+    furniture/  furniture catalog (generated) and placement: footprints, wall snapping
+    openings/   door, window and arch styles
     geometry/   vectors, segments, polygons
     plan/       derived geometry: rooms, wall outlines, snapping, hit testing
     operations/ edits to the document (walls, openings, ...)
@@ -80,8 +95,8 @@ src/
   ui/           shared UI components
   legacy/       the old editor, kept running until it is replaced
 public/assets/  3D models and textures, served as static files
-tools/assets/   scripts that download assets (Poly Haven textures)
-tools/blender/  Blender scripts that prepare assets
+tools/assets/   asset lists and download scripts (Poly Haven textures and models)
+tools/blender/  Blender scripts that build furniture and shrink textures
 docs/           architecture notes
 ```
 
@@ -90,3 +105,14 @@ docs/           architecture notes
 Material textures are from [Poly Haven](https://polyhaven.com) and are
 [CC0](https://polyhaven.com/license). Each texture's name, authors and source page are in
 [public/assets/textures/polyhaven/credits.json](public/assets/textures/polyhaven/credits.json).
+
+Most furniture models are also from Poly Haven (CC0); the rest (beds, kitchen, bathroom,
+wardrobe, TV stand, rug) are modeled by `tools/blender/procedural_furniture.py`. Each item's
+source and authors are in [src/core/furniture/catalog.json](src/core/furniture/catalog.json)
+and shown in the inspector.
+
+The older models in `public/assets/models/` are used only by the legacy editor. They came
+from Sketchfab under different licenses: most are CC BY 4.0 (credit required), and
+`chairs/chair1.glb`, `tables/table1.glb` and `tables/table2.glb` are under the Sketchfab
+Standard license, which does not allow sharing them as stand-alone files. Remove that folder
+together with the legacy editor, and before publishing the app.

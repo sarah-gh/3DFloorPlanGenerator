@@ -5,6 +5,9 @@ import type { Id } from '@/core/model/types'
 import FormRow from '@/ui/FormRow.vue'
 import IconButton from '@/ui/IconButton.vue'
 import LengthInput from '@/ui/LengthInput.vue'
+import SelectInput from '@/ui/SelectInput.vue'
+import { getOpeningStyle, stylesFor } from '@/core/openings/styles'
+import { getWallLength } from '@/core/model/queries'
 import DeleteButton from './DeleteButton.vue'
 import InspectorSection from './InspectorSection.vue'
 import { useInspector } from './useInspector'
@@ -21,10 +24,26 @@ const fromStart = computed(() => opening.value.offset - opening.value.width / 2)
 
 const patch = (label: string, p: Parameters<typeof updateOpening>[2]) =>
   changeLevel(label, (lv) => updateOpening(lv, props.openingId, p))
+
+const style = computed(() => getOpeningStyle(opening.value.catalogId, opening.value.kind))
+const styleOptions = computed(() =>
+  stylesFor(opening.value.kind).map((s) => ({ value: s.id, label: s.name })),
+)
+/** Changes the style, widening the opening when the style needs it and the wall allows. */
+function setStyle(id: string) {
+  const next = getOpeningStyle(id, opening.value.kind)
+  const room = wall.value ? getWallLength(plan.level, wall.value) : Infinity
+  const width =
+    opening.value.width < next.minWidth ? Math.min(next.defaultWidth, room) : opening.value.width
+  patch(`Change ${title.value.toLowerCase()} style`, { catalogId: next.id, width })
+}
 </script>
 
 <template>
   <InspectorSection :title="title">
+    <FormRow v-if="styleOptions.length > 1" label="Style">
+      <SelectInput label="Style" :value="style.id" :options="styleOptions" @change="setStyle" />
+    </FormRow>
     <FormRow label="Width">
       <LengthInput
         :value="opening.width"

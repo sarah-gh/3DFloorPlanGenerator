@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import { DEFAULTS } from '@/core/model/defaults'
+import { DEFAULT_STYLE } from '@/core/openings/styles'
 import type { WallKind } from '@/core/model/types'
 import { useProjectStore } from './project'
 
@@ -13,6 +14,7 @@ export type BuildTool =
   | 'arch'
   | 'measure'
   | 'paint'
+  | 'furniture'
   /** Not on the tool rail: started from the Background section of the inspector. */
   | 'calibrate'
 
@@ -35,6 +37,8 @@ export interface WallToolOptions {
 }
 
 export interface OpeningToolOptions {
+  /** Style id from core/openings/styles.ts. */
+  catalogId: string
   width: number
   height: number
   sillHeight: number
@@ -64,9 +68,9 @@ export const useEditorStore = defineStore('editor', () => {
     kind: 'full',
   })
   const openingOptions = ref<Record<'door' | 'window' | 'arch', OpeningToolOptions>>({
-    door: { ...DEFAULTS.door, sillHeight: 0 },
-    window: { ...DEFAULTS.window },
-    arch: { ...DEFAULTS.arch, sillHeight: 0 },
+    door: { ...DEFAULTS.door, sillHeight: 0, catalogId: DEFAULT_STYLE.door },
+    window: { ...DEFAULTS.window, catalogId: DEFAULT_STYLE.window },
+    arch: { ...DEFAULTS.arch, sillHeight: 0, catalogId: DEFAULT_STYLE.arch },
   })
 
   // Keep the active level valid when levels are removed or a project is opened.

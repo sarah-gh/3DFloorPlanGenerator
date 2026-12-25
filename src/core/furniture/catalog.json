@@ -1,0 +1,748 @@
+[
+  {
+    "id": "sofa-3-leather",
+    "name": "Leather sofa",
+    "category": "seating",
+    "placement": "floor",
+    "size": [180.7, 81.8, 70.9],
+    "triangles": 2728,
+    "credit": {
+      "source": "https://polyhaven.com/a/sofa_02",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Sofa 02"
+    }
+  },
+  {
+    "id": "sofa-3-fabric",
+    "name": "Large fabric sofa",
+    "category": "seating",
+    "placement": "floor",
+    "size": [273.1, 92.5, 111.8],
+    "triangles": 8003,
+    "credit": {
+      "source": "https://polyhaven.com/a/sofa_03",
+      "authors": ["Fran Calvente"],
+      "license": "CC0-1.0",
+      "title": "Sofa 03"
+    }
+  },
+  {
+    "id": "sofa-2",
+    "name": "Loveseat",
+    "category": "seating",
+    "placement": "floor",
+    "size": [157.1, 65.8, 79.7],
+    "triangles": 4101,
+    "credit": {
+      "source": "https://polyhaven.com/a/Sofa_01",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Sofa 01"
+    }
+  },
+  {
+    "id": "armchair-modern",
+    "name": "Modern armchair",
+    "category": "seating",
+    "placement": "floor",
+    "size": [82.0, 98.7, 102.3],
+    "triangles": 8916,
+    "credit": {
+      "source": "https://polyhaven.com/a/modern_arm_chair_01",
+      "authors": ["Vibrant Nordic"],
+      "license": "CC0-1.0",
+      "title": "Modern Arm Chair 01"
+    }
+  },
+  {
+    "id": "armchair-classic",
+    "name": "Classic armchair",
+    "category": "seating",
+    "placement": "floor",
+    "size": [84.8, 76.6, 106.5],
+    "triangles": 5626,
+    "credit": {
+      "source": "https://polyhaven.com/a/ArmChair_01",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Arm Chair 01"
+    }
+  },
+  {
+    "id": "lounge-chair",
+    "name": "Lounge chair",
+    "category": "seating",
+    "placement": "floor",
+    "size": [100.9, 119.0, 116.9],
+    "triangles": 6148,
+    "credit": {
+      "source": "https://polyhaven.com/a/mid_century_lounge_chair",
+      "authors": ["Kuutti Siitonen"],
+      "license": "CC0-1.0",
+      "title": "Mid Century Lounge Chair"
+    }
+  },
+  {
+    "id": "armchair-green",
+    "name": "Green armchair",
+    "category": "seating",
+    "placement": "floor",
+    "size": [67.3, 66.4, 105.9],
+    "triangles": 4213,
+    "credit": {
+      "source": "https://polyhaven.com/a/GreenChair_01",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Green Chair 01"
+    }
+  },
+  {
+    "id": "ottoman",
+    "name": "Ottoman",
+    "category": "seating",
+    "placement": "floor",
+    "size": [88.5, 62.1, 62.4],
+    "triangles": 4240,
+    "credit": {
+      "source": "https://polyhaven.com/a/Ottoman_01",
+      "authors": ["Caspian Fortune"],
+      "license": "CC0-1.0",
+      "title": "Ottoman 01"
+    }
+  },
+  {
+    "id": "dining-chair",
+    "name": "Dining chair",
+    "category": "seating",
+    "placement": "floor",
+    "size": [43.4, 57.6, 97.3],
+    "triangles": 20000,
+    "credit": {
+      "source": "https://polyhaven.com/a/dining_chair_02",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Dining Chair 02"
+    }
+  },
+  {
+    "id": "chair-painted",
+    "name": "Painted chair",
+    "category": "seating",
+    "placement": "floor",
+    "size": [43.2, 54.0, 95.6],
+    "triangles": 724,
+    "credit": {
+      "source": "https://polyhaven.com/a/painted_wooden_chair_01",
+      "authors": ["Kuutti Siitonen"],
+      "license": "CC0-1.0",
+      "title": "Painted Wooden Chair 01"
+    }
+  },
+  {
+    "id": "bar-stool",
+    "name": "Bar stool",
+    "category": "seating",
+    "placement": "floor",
+    "size": [48.3, 48.6, 75.1],
+    "triangles": 14373,
+    "credit": {
+      "source": "https://polyhaven.com/a/bar_chair_round_01",
+      "authors": ["Dairon Sanchez"],
+      "license": "CC0-1.0",
+      "title": "Bar Chair Round 01"
+    }
+  },
+  {
+    "id": "chair-plastic",
+    "name": "Plastic chair",
+    "category": "seating",
+    "placement": "floor",
+    "size": [64.2, 62.8, 88.0],
+    "triangles": 3356,
+    "credit": {
+      "source": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+      "authors": ["Kuutti Siitonen"],
+      "license": "CC0-1.0",
+      "title": "Plastic Monobloc Chair 01"
+    }
+  },
+  {
+    "id": "table-dining",
+    "name": "Dining table",
+    "category": "tables",
+    "placement": "floor",
+    "size": [225.6, 139.0, 87.7],
+    "triangles": 1048,
+    "credit": {
+      "source": "https://polyhaven.com/a/dining_table",
+      "authors": ["Aron \u0141yczek"],
+      "license": "CC0-1.0",
+      "title": "Dining Table"
+    }
+  },
+  {
+    "id": "table-wooden",
+    "name": "Wooden table",
+    "category": "tables",
+    "placement": "floor",
+    "size": [113.4, 70.6, 80.0],
+    "triangles": 196,
+    "credit": {
+      "source": "https://polyhaven.com/a/wooden_table_02",
+      "authors": ["Serhii Khromov"],
+      "license": "CC0-1.0",
+      "title": "Wooden Table 02"
+    }
+  },
+  {
+    "id": "table-round",
+    "name": "Round table",
+    "category": "tables",
+    "placement": "floor",
+    "size": [139.9, 139.9, 100.5],
+    "triangles": 8640,
+    "credit": {
+      "source": "https://polyhaven.com/a/round_wooden_table_01",
+      "authors": ["Ulan Cabanilla"],
+      "license": "CC0-1.0",
+      "title": "Round Wooden Table 01"
+    }
+  },
+  {
+    "id": "coffee-table-round",
+    "name": "Round coffee table",
+    "category": "tables",
+    "placement": "floor",
+    "size": [130.1, 130.1, 49.1],
+    "triangles": 4044,
+    "credit": {
+      "source": "https://polyhaven.com/a/coffee_table_round_01",
+      "authors": ["Ulan Cabanilla"],
+      "license": "CC0-1.0",
+      "title": "Coffee Table Round 01"
+    }
+  },
+  {
+    "id": "coffee-table-modern",
+    "name": "Modern coffee table",
+    "category": "tables",
+    "placement": "floor",
+    "size": [120.2, 60.0, 39.0],
+    "triangles": 4504,
+    "credit": {
+      "source": "https://polyhaven.com/a/modern_coffee_table_01",
+      "authors": ["Amin"],
+      "license": "CC0-1.0",
+      "title": "Modern Coffee Table 01"
+    }
+  },
+  {
+    "id": "side-table",
+    "name": "Side table",
+    "category": "tables",
+    "placement": "floor",
+    "size": [55.0, 45.0, 55.1],
+    "triangles": 2756,
+    "credit": {
+      "source": "https://polyhaven.com/a/side_table_01",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Side Table 01"
+    }
+  },
+  {
+    "id": "side-table-tall",
+    "name": "Tall side table",
+    "category": "tables",
+    "placement": "floor",
+    "size": [38.4, 38.4, 76.1],
+    "triangles": 6408,
+    "credit": {
+      "source": "https://polyhaven.com/a/side_table_tall_01",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Side Table Tall 01"
+    }
+  },
+  {
+    "id": "nightstand-classic",
+    "name": "Classic nightstand",
+    "category": "bedroom",
+    "placement": "floor",
+    "size": [56.8, 42.4, 70.0],
+    "triangles": 2002,
+    "credit": {
+      "source": "https://polyhaven.com/a/ClassicNightstand_01",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Classic Nightstand 01"
+    }
+  },
+  {
+    "id": "nightstand-painted",
+    "name": "Painted nightstand",
+    "category": "bedroom",
+    "placement": "floor",
+    "size": [50.5, 50.9, 61.6],
+    "triangles": 470,
+    "credit": {
+      "source": "https://polyhaven.com/a/painted_wooden_nightstand",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Painted Wooden Nightstand"
+    }
+  },
+  {
+    "id": "desk-office",
+    "name": "Office desk",
+    "category": "tables",
+    "placement": "floor",
+    "size": [200.0, 94.7, 78.8],
+    "triangles": 6898,
+    "credit": {
+      "source": "https://polyhaven.com/a/metal_office_desk",
+      "authors": ["Ulan Cabanilla"],
+      "license": "CC0-1.0",
+      "title": "Metal Office Desk"
+    }
+  },
+  {
+    "id": "console",
+    "name": "Console table",
+    "category": "tables",
+    "placement": "floor",
+    "size": [154.3, 58.9, 94.9],
+    "triangles": 7566,
+    "credit": {
+      "source": "https://polyhaven.com/a/ClassicConsole_01",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Classic Console 01"
+    }
+  },
+  {
+    "id": "bookshelf",
+    "name": "Bookshelf",
+    "category": "storage",
+    "placement": "floor",
+    "size": [137.4, 58.1, 206.3],
+    "triangles": 10106,
+    "credit": {
+      "source": "https://polyhaven.com/a/wooden_bookshelf_worn",
+      "authors": ["Ulan Cabanilla"],
+      "license": "CC0-1.0",
+      "title": "Wooden Bookshelf Worn"
+    }
+  },
+  {
+    "id": "shelf-simple",
+    "name": "Simple shelf",
+    "category": "storage",
+    "placement": "floor",
+    "size": [100.3, 25.7, 208.0],
+    "triangles": 182,
+    "credit": {
+      "source": "https://polyhaven.com/a/Shelf_01",
+      "authors": ["Gabriel Radi\u0107"],
+      "license": "CC0-1.0",
+      "title": "Shelf 01"
+    }
+  },
+  {
+    "id": "display-shelves",
+    "name": "Display shelves",
+    "category": "storage",
+    "placement": "floor",
+    "size": [107.8, 37.2, 155.6],
+    "triangles": 3174,
+    "credit": {
+      "source": "https://polyhaven.com/a/wooden_display_shelves_01",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Wooden Display Shelves 01"
+    }
+  },
+  {
+    "id": "drawer-cabinet",
+    "name": "Drawer cabinet",
+    "category": "storage",
+    "placement": "floor",
+    "size": [114.1, 48.8, 188.1],
+    "triangles": 19998,
+    "credit": {
+      "source": "https://polyhaven.com/a/drawer_cabinet",
+      "authors": ["Ulan Cabanilla"],
+      "license": "CC0-1.0",
+      "title": "Drawer Cabinet"
+    }
+  },
+  {
+    "id": "sideboard",
+    "name": "Sideboard",
+    "category": "storage",
+    "placement": "floor",
+    "size": [244.0, 52.0, 68.0],
+    "triangles": 19997,
+    "credit": {
+      "source": "https://polyhaven.com/a/modern_wooden_cabinet",
+      "authors": ["Patrik Pangerl"],
+      "license": "CC0-1.0",
+      "title": "Modern Wooden Cabinet"
+    }
+  },
+  {
+    "id": "cabinet-painted",
+    "name": "Painted cabinet",
+    "category": "storage",
+    "placement": "floor",
+    "size": [119.5, 61.7, 118.2],
+    "triangles": 2227,
+    "credit": {
+      "source": "https://polyhaven.com/a/painted_wooden_cabinet",
+      "authors": ["Kirill Sannikov"],
+      "license": "CC0-1.0",
+      "title": "Painted Wooden Cabinet"
+    }
+  },
+  {
+    "id": "ceiling-lamp",
+    "name": "Ceiling lamp",
+    "category": "lighting",
+    "placement": "ceiling",
+    "size": [43.2, 43.2, 95.2],
+    "triangles": 5602,
+    "credit": {
+      "source": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Modern Ceiling Lamp 01"
+    }
+  },
+  {
+    "id": "pendant-industrial",
+    "name": "Industrial pendant",
+    "category": "lighting",
+    "placement": "ceiling",
+    "size": [55.0, 55.0, 135.5],
+    "triangles": 9530,
+    "credit": {
+      "source": "https://polyhaven.com/a/hanging_industrial_lamp",
+      "authors": ["Kuutti Siitonen"],
+      "license": "CC0-1.0",
+      "title": "Hanging Industrial Lamp"
+    }
+  },
+  {
+    "id": "desk-lamp",
+    "name": "Desk lamp",
+    "category": "lighting",
+    "placement": "floor",
+    "size": [20.2, 61.4, 89.3],
+    "triangles": 20000,
+    "credit": {
+      "source": "https://polyhaven.com/a/desk_lamp_arm_01",
+      "authors": ["Yann Kervran", "Kuutti Siitonen"],
+      "license": "CC0-1.0",
+      "title": "Desk Lamp Arm 01"
+    }
+  },
+  {
+    "id": "plant-large",
+    "name": "Large plant",
+    "category": "decor",
+    "placement": "floor",
+    "size": [70.1, 65.7, 84.1],
+    "triangles": 19999,
+    "credit": {
+      "source": "https://polyhaven.com/a/potted_plant_02",
+      "authors": ["Rico Cilliers"],
+      "license": "CC0-1.0",
+      "title": "Potted Plant 02"
+    }
+  },
+  {
+    "id": "plant-small",
+    "name": "Small plant",
+    "category": "decor",
+    "placement": "floor",
+    "size": [16.8, 18.5, 26.7],
+    "triangles": 8929,
+    "credit": {
+      "source": "https://polyhaven.com/a/potted_plant_04",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Potted Plant 04"
+    }
+  },
+  {
+    "id": "mirror",
+    "name": "Ornate mirror",
+    "category": "decor",
+    "placement": "wall",
+    "size": [48.6, 2.6, 74.4],
+    "triangles": 14246,
+    "credit": {
+      "source": "https://polyhaven.com/a/ornate_mirror_01",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Ornate Mirror 01"
+    },
+    "elevation": 120
+  },
+  {
+    "id": "picture-portrait",
+    "name": "Picture (tall)",
+    "category": "decor",
+    "placement": "wall",
+    "size": [59.4, 1.6, 84.1],
+    "triangles": 2586,
+    "credit": {
+      "source": "https://polyhaven.com/a/hanging_picture_frame_01",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Hanging Picture Frame 01"
+    },
+    "elevation": 120
+  },
+  {
+    "id": "picture-landscape",
+    "name": "Picture (wide)",
+    "category": "decor",
+    "placement": "wall",
+    "size": [75.2, 3.3, 50.0],
+    "triangles": 3678,
+    "credit": {
+      "source": "https://polyhaven.com/a/hanging_picture_frame_02",
+      "authors": ["James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Hanging Picture Frame 02"
+    },
+    "elevation": 130
+  },
+  {
+    "id": "wall-clock",
+    "name": "Wall clock",
+    "category": "decor",
+    "placement": "wall",
+    "size": [32.0, 4.7, 32.0],
+    "triangles": 3658,
+    "credit": {
+      "source": "https://polyhaven.com/a/wall_clock",
+      "authors": ["PierreB3D"],
+      "license": "CC0-1.0",
+      "title": "Wall Clock"
+    },
+    "elevation": 170
+  },
+  {
+    "id": "grandfather-clock",
+    "name": "Grandfather clock",
+    "category": "decor",
+    "placement": "floor",
+    "size": [62.6, 42.7, 219.1],
+    "triangles": 8582,
+    "credit": {
+      "source": "https://polyhaven.com/a/vintage_grandfather_clock_01",
+      "authors": ["Yann Kervran", "James Ray Cock"],
+      "license": "CC0-1.0",
+      "title": "Vintage Grandfather Clock 01"
+    }
+  },
+  {
+    "id": "bed-single",
+    "name": "Single bed",
+    "category": "bedroom",
+    "placement": "floor",
+    "size": [96.0, 204.0, 100.0],
+    "triangles": 540,
+    "credit": {
+      "source": "procedural",
+      "authors": ["House Designer"],
+      "license": "project"
+    }
+  },
+  {
+    "id": "bed-double",
+    "name": "Double bed",
+    "category": "bedroom",
+    "placement": "floor",
+    "size": [166.0, 204.0, 100.0],
+    "triangles": 648,
+    "credit": {
+      "source": "procedural",
+      "authors": ["House Designer"],
+      "license": "project"
+    }
+  },
+  {
+    "id": "wardrobe",
+    "name": "Wardrobe",
+    "category": "bedroom",
+    "placement": "floor",
+    "size": [100.0, 64.1, 210.0],
+    "triangles": 412,
+    "credit": {
+      "source": "procedural",
+      "authors": ["House Designer"],
+      "license": "project"
+    }
+  },
+  {
+    "id": "kitchen-base",
+    "name": "Base cabinet",
+    "category": "kitchen",
+    "placement": "floor",
+    "size": [60.0, 64.1, 90.0],
+    "triangles": 380,
+    "credit": {
+      "source": "procedural",
+      "authors": ["House Designer"],
+      "license": "project"
+    }
+  },
+  {
+    "id": "kitchen-sink",
+    "name": "Sink unit",
+    "category": "kitchen",
+    "placement": "floor",
+    "size": [80.0, 64.1, 115.2],
+    "triangles": 948,
+    "credit": {
+      "source": "procedural",
+      "authors": ["House Designer"],
+      "license": "project"
+    }
+  },
+  {
+    "id": "kitchen-stove",
+    "name": "Stove and oven",
+    "category": "kitchen",
+    "placement": "floor",
+    "size": [60.0, 64.1, 91.1],
+    "triangles": 1092,
+    "credit": {
+      "source": "procedural",
+      "authors": ["House Designer"],
+      "license": "project"
+    }
+  },
+  {
+    "id": "kitchen-wall",
+    "name": "Wall cabinet",
+    "category": "kitchen",
+    "placement": "wall",
+    "size": [60.0, 38.1, 70.0],
+    "triangles": 260,
+    "credit": {
+      "source": "procedural",
+      "authors": ["House Designer"],
+      "license": "project"
+    },
+    "elevation": 145
+  },
+  {
+    "id": "fridge",
+    "name": "Fridge",
+    "category": "kitchen",
+    "placement": "floor",
+    "size": [60.0, 67.6, 185.0],
+    "triangles": 412,
+    "credit": {
+      "source": "procedural",
+      "authors": ["House Designer"],
+      "license": "project"
+    }
+  },
+  {
+    "id": "washing-machine",
+    "name": "Washing machine",
+    "category": "bathroom",
+    "placement": "floor",
+    "size": [60.0, 63.0, 85.0],
+    "triangles": 592,
+    "credit": {
+      "source": "procedural",
+      "authors": ["House Designer"],
+      "license": "project"
+    }
+  },
+  {
+    "id": "toilet",
+    "name": "Toilet",
+    "category": "bathroom",
+    "placement": "floor",
+    "size": [38.0, 58.2, 81.0],
+    "triangles": 1500,
+    "credit": {
+      "source": "procedural",
+      "authors": ["House Designer"],
+      "license": "project"
+    }
+  },
+  {
+    "id": "bathtub",
+    "name": "Bathtub",
+    "category": "bathroom",
+    "placement": "floor",
+    "size": [170.0, 75.0, 68.0],
+    "triangles": 436,
+    "credit": {
+      "source": "procedural",
+      "authors": ["House Designer"],
+      "license": "project"
+    }
+  },
+  {
+    "id": "shower",
+    "name": "Shower",
+    "category": "bathroom",
+    "placement": "floor",
+    "size": [90.0, 90.0, 210.0],
+    "triangles": 676,
+    "credit": {
+      "source": "procedural",
+      "authors": ["House Designer"],
+      "license": "project"
+    }
+  },
+  {
+    "id": "vanity",
+    "name": "Vanity with basin",
+    "category": "bathroom",
+    "placement": "floor",
+    "size": [80.0, 53.1, 100.1],
+    "triangles": 816,
+    "credit": {
+      "source": "procedural",
+      "authors": ["House Designer"],
+      "license": "project"
+    }
+  },
+  {
+    "id": "tv-stand",
+    "name": "TV and stand",
+    "category": "living",
+    "placement": "floor",
+    "size": [160.0, 40.0, 130.0],
+    "triangles": 372,
+    "credit": {
+      "source": "procedural",
+      "authors": ["House Designer"],
+      "license": "project"
+    }
+  },
+  {
+    "id": "rug",
+    "name": "Rug",
+    "category": "decor",
+    "placement": "floor",
+    "size": [200.0, 140.0, 1.0],
+    "triangles": 216,
+    "credit": {
+      "source": "procedural",
+      "authors": ["House Designer"],
+      "license": "project"
+    }
+  }
+]

@@ -109,11 +109,33 @@ walls. The calibrate tool rescales it with `calibrateBackground` in `core/operat
   selection highlight. It renders only when something changed.
 - `engine/wallDisplay.ts` decides per wall, from the camera, which version to show in
   cutaway mode, and when the roof and ceilings are visible.
-- `Viewer3D.vue` rebuilds the model on the next frame after any document change and keeps
-  the selection in step with the 2D editor.
+- `furniture/FurnitureLayer.ts` keeps the furniture apart from the house model, matched by
+  item id, so moving a chair changes one transform instead of rebuilding the walls.
+  `furniture/modelCache.ts` loads each GLB once (Draco decoder in `public/assets/draco/`)
+  and hands out clones that share geometry and materials.
+- `Viewer3D.vue` rebuilds the house on the next frame after a change to walls, openings,
+  rooms, roofs or settings, syncs the furniture layer on furniture changes, and keeps the
+  selection in step with the 2D editor.
 
 Units: the document is in centimeters; the 3D root group is scaled by 0.01 so the scene is in
 meters.
+
+## Furniture
+
+`core/furniture/catalog.ts` reads `catalog.json`, which `tools/blender/build_furniture.py`
+writes together with the models; do not edit it by hand. Each item has a size (width, depth,
+height in cm) and a placement: on the floor, on a wall (with a default height) or hanging
+from the ceiling.
+
+`core/furniture/placement.ts` holds the rules, shared by 2D and 3D: an item's footprint (its
+back faces plan −y at rotation 0; rotation turns clockwise on screen), snapping its back
+against the nearest wall, the wall-collision test, and `planFurnitureMove` for drags.
+`stores/furniture.ts` holds the item in hand and its **ghost** (UI state, not in the
+document until placed) and runs drags of placed items as one transaction, so the 2D select
+tool and the 3D view share one implementation. Dropping an item into a wall cancels the drag.
+
+Door and window **styles** are opening `catalogId`s listed in `core/openings/styles.ts`; the
+plan symbol (`OpeningsLayer.vue`) and the 3D model (`build/openingModels.ts`) follow them.
 
 ## Changes and undo
 
@@ -154,5 +176,16 @@ To add one:
 3. Add a `MaterialDef` to `core/materials/catalog.ts` with the tile size from `credits.json`
    and its average color as `swatch`.
 
-The remaining Blender scripts will normalize furniture models (meters, origin at floor
-center, facing +z, Draco compression) and render catalog thumbnails.
+Furniture is built by one Blender script from the list in `tools/assets/furniture.json`:
+
+1. `node tools/assets/fetch-polyhaven-models.mjs` downloads the Poly Haven models (1k glTF)
+   into `tools/assets/cache/` (not committed) with their authors and license.
+2. `blender -b --python-exit-code 1 -P tools/blender/build_furniture.py -- [ids]` imports
+   each model (or builds it with `procedural_furniture.py`), scales it to meters, stands it
+   on the floor centered, turns its front to face −y in Blender (+z in glTF, plan +y),
+   reduces it to at most 20 000 triangles, shrinks its textures, exports a Draco-compressed
+   GLB with WEBP textures, renders `thumb.png` (catalog) and `plan.png` (orthographic top
+   view, back at the top), and rewrites `src/core/furniture/catalog.json`. Without ids it
+   rebuilds everything (about 90 s).
+
+An item's `turn` in `furniture.json` fixes models whose front faces another way.

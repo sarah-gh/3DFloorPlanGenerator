@@ -8,12 +8,6 @@ import type { ToolContext } from './context'
 import { findOpeningSpot, type OpeningSpot } from './openingPlacement'
 import { emptyOverlay, type Overlay, type PlanTool } from './types'
 
-const CATALOG_DEFAULTS: Record<OpeningKind, string> = {
-  door: 'door-single',
-  window: 'window-standard',
-  arch: 'arch-standard',
-}
-
 const LABELS: Record<OpeningKind, string> = { door: 'door', window: 'window', arch: 'arch' }
 
 export function createOpeningTool(ctx: ToolContext, kind: OpeningKind): PlanTool {
@@ -64,7 +58,7 @@ export function createOpeningTool(ctx: ToolContext, kind: OpeningKind): PlanTool
         id = addOpening(level, {
           wallId: s.wallId,
           kind,
-          catalogId: CATALOG_DEFAULTS[kind],
+          catalogId: options().catalogId,
           offset: s.offset,
           width,
           height,
