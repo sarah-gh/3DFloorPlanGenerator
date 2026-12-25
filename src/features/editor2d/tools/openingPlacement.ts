@@ -26,6 +26,7 @@ export function findOpeningSpot(
 ): OpeningSpot | null {
   let best: { wallId: Id; d: number; t: number } | null = null
   for (const wall of Object.values(level.walls)) {
+    if (wall.kind === 'fence') continue
     const { start, end } = getWallSegment(level, wall)
     const hit = projectOnSegment(point, start, end)
     if (hit.distance <= wall.thickness / 2 + reach && (!best || hit.distance < best.d)) {

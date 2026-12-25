@@ -8,9 +8,10 @@ import { projectOnSegment } from '../geometry/segment'
 import { distance, lerp, normalize, sub } from '../geometry/vec2'
 import { footprint } from '../furniture/placement'
 import { footprintSize } from '../furniture/catalog'
+import { stairFootprint } from '../operations/stairs'
 import type { DerivedRoom } from './rooms'
 
-export type HitKind = 'node' | 'opening' | 'furniture' | 'wall' | 'room'
+export type HitKind = 'node' | 'opening' | 'furniture' | 'stair' | 'wall' | 'room' | 'area'
 
 export interface Hit {
   kind: HitKind
@@ -27,8 +28,8 @@ export function openingFrame(level: Level, opening: Opening): { center: Vec2; di
 }
 
 /**
- * The topmost thing at `point`: a corner, then an opening, then furniture, then a wall,
- * then a room.
+ * The topmost thing at `point`: a corner, an opening, furniture, stairs, a wall, a room,
+ * then an outdoor area.
  * `tolerance` is the pick distance in plan units (cm).
  */
 export function hitTest(
@@ -63,6 +64,10 @@ export function hitTest(
   }
   if (bestItem) return { kind: 'furniture', id: bestItem.id }
 
+  for (const stair of Object.values(level.stairs)) {
+    if (containsPoint(stairFootprint(stair), point)) return { kind: 'stair', id: stair.id }
+  }
+
   let bestWall: { id: Id; d: number } | null = null
   for (const wall of Object.values(level.walls)) {
     const { start, end } = getWallSegment(level, wall)
@@ -77,10 +82,15 @@ export function hitTest(
   for (const room of rooms) {
     if (containsPoint(room.face.polygon, point)) return { kind: 'room', id: room.id }
   }
+  // Areas drawn later lie on top.
+  const areas = Object.values(level.areas)
+  for (let i = areas.length - 1; i >= 0; i--) {
+    if (containsPoint(areas[i]!.points, point)) return { kind: 'area', id: areas[i]!.id }
+  }
   return null
 }
 
-/** Walls, openings and furniture inside a rectangle (marquee selection). */
+/** Walls, openings, furniture, stairs and areas inside a rectangle (marquee selection). */
 export function itemsInRect(level: Level, a: Vec2, b: Vec2): Hit[] {
   const minX = Math.min(a.x, b.x)
   const maxX = Math.max(a.x, b.x)
@@ -99,6 +109,12 @@ export function itemsInRect(level: Level, a: Vec2, b: Vec2): Hit[] {
   }
   for (const item of Object.values(level.furniture)) {
     if (inside(item.position)) hits.push({ kind: 'furniture', id: item.id })
+  }
+  for (const stair of Object.values(level.stairs)) {
+    if (inside(stair.position)) hits.push({ kind: 'stair', id: stair.id })
+  }
+  for (const a of Object.values(level.areas)) {
+    if (a.points.every(inside)) hits.push({ kind: 'area', id: a.id })
   }
   return hits
 }

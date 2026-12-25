@@ -19,6 +19,9 @@ import RoomsLayer from './layers/RoomsLayer.vue'
 import WallsLayer from './layers/WallsLayer.vue'
 import OpeningsLayer from './layers/OpeningsLayer.vue'
 import FurnitureLayer from './layers/FurnitureLayer.vue'
+import AreasLayer from './layers/AreasLayer.vue'
+import StairsLayer from './layers/StairsLayer.vue'
+import LevelBelowLayer from './layers/LevelBelowLayer.vue'
 import DimensionsLayer from './layers/DimensionsLayer.vue'
 import OverlayLayer from './layers/OverlayLayer.vue'
 
@@ -117,7 +120,11 @@ function onWheel(e: WheelEvent) {
 
 /** Fits the whole level in view, and the background picture if there is one. */
 function fitToPlan() {
-  const points = Object.values(plan.level.nodes).map((n) => n.position)
+  const points = [
+    ...Object.values(plan.level.nodes).map((n) => n.position),
+    ...Object.values(plan.level.areas).flatMap((a) => a.points),
+    ...Object.values(plan.below?.nodes ?? {}).map((n) => n.position),
+  ]
   const bg = ctx.project.project.background
   if (bg) {
     const b = backgroundBounds(bg)
@@ -186,13 +193,16 @@ defineExpose({
     <svg class="canvas" :width="view.width" :height="view.height">
       <GridLayer :view="view" :grid-size="editor.snap.gridSize" />
       <g :transform="worldTransform">
+        <AreasLayer />
         <RoomsLayer :px="px" :paint-view="editor.tool === 'paint'" />
+        <LevelBelowLayer />
         <BackgroundLayer />
         <WallsLayer
           :px="px"
           :show-nodes="editor.tool === 'select'"
           :paint-view="editor.tool === 'paint'"
         />
+        <StairsLayer :px="px" />
         <OpeningsLayer />
         <FurnitureLayer :px="px" />
         <DimensionsLayer v-if="editor.showDimensions" :px="px" />

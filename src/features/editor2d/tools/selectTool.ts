@@ -15,6 +15,8 @@ import { getWallSegment, getWallsAtNode, findNodeNear } from '@/core/model/queri
 import { mergeNodes, moveNode, splitWall } from '@/core/operations/walls'
 import { updateOpening } from '@/core/operations/openings'
 import { footprint } from '@/core/furniture/placement'
+import { moveStair } from '@/core/operations/stairs'
+import { moveArea } from '@/core/operations/areas'
 import { useFurnitureStore, WALL_SNAP } from '@/stores/furniture'
 import { hitTest, itemsInRect, type Hit } from '@/core/plan/hitTest'
 import { dot, distance, normalize, perpendicular, sub } from '@/core/geometry/vec2'
@@ -29,6 +31,8 @@ type Drag =
   | { kind: 'wall'; nodes: Map<Id, Vec2>; normal: Vec2 }
   | { kind: 'opening'; openingId: Id }
   | { kind: 'room'; nodes: Map<Id, Vec2> }
+  | { kind: 'stair'; id: Id; start: Vec2 }
+  | { kind: 'area'; id: Id; start: Vec2[] }
   /** Furniture drags are run by the furniture store, shared with the 3D view. */
   | { kind: 'furniture' }
   | { kind: 'marquee'; additive: boolean }
@@ -38,6 +42,8 @@ const DRAG_LABELS: Record<Exclude<Drag['kind'], 'marquee' | 'furniture'>, string
   wall: 'Move wall',
   opening: 'Move opening',
   room: 'Move room',
+  stair: 'Move stairs',
+  area: 'Move area',
 }
 
 export function createSelectTool(ctx: ToolContext): PlanTool {
@@ -105,6 +111,9 @@ export function createSelectTool(ctx: ToolContext): PlanTool {
       furniture.startMove(hit.id)
       return { kind: 'furniture' }
     }
+    if (hit.kind === 'stair')
+      return { kind: 'stair', id: hit.id, start: lv.stairs[hit.id]!.position }
+    if (hit.kind === 'area') return { kind: 'area', id: hit.id, start: lv.areas[hit.id]!.points }
     if (hit.kind === 'wall') {
       const wall = lv.walls[hit.id]!
       const { start, end } = getWallSegment(lv, wall)
@@ -156,6 +165,17 @@ export function createSelectTool(ctx: ToolContext): PlanTool {
       ensureTransaction('room')
       ctx.changeLevel('Move room', (lv) => {
         for (const [id, p] of d.nodes) moveNode(lv, id, { x: p.x + dx, y: p.y + dy })
+      })
+      return
+    }
+
+    if (d.kind === 'stair' || d.kind === 'area') {
+      const dx = alt ? raw.x - origin.x : roundGrid(raw.x - origin.x)
+      const dy = alt ? raw.y - origin.y : roundGrid(raw.y - origin.y)
+      ensureTransaction(d.kind)
+      ctx.changeLevel(DRAG_LABELS[d.kind], (lv) => {
+        if (d.kind === 'stair') moveStair(lv, d.id, { x: d.start.x + dx, y: d.start.y + dy })
+        else moveArea(lv, d.id, d.start, { x: dx, y: dy })
       })
       return
     }

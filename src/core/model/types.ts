@@ -31,7 +31,11 @@ export interface WallNode {
   position: Vec2
 }
 
-export type WallKind = 'full' | 'half' | 'railing'
+/**
+ * full, half and railing walls enclose rooms. A fence encloses nothing: it is left out of
+ * room and building detection, so a fence around the garden does not turn it into a room.
+ */
+export type WallKind = 'full' | 'half' | 'railing' | 'fence'
 
 /**
  * A straight wall between two nodes.
@@ -97,6 +101,30 @@ export interface FurnitureItem {
   color?: string
 }
 
+/**
+ * A straight flight of stairs from this level's floor up to the next level's floor.
+ * Local frame as for furniture: width along x, length along y; the flight climbs toward
+ * -y, so the top step is at the "back".
+ */
+export interface Stair {
+  id: Id
+  /** Center of the flight's footprint. */
+  position: Vec2
+  rotation: number
+  width: number
+  length: number
+  railing: boolean
+  finish: SurfaceFinish
+}
+
+/** An outdoor surface on the ground: a lawn, patio, path or deck. */
+export interface GroundArea {
+  id: Id
+  name: string
+  points: Vec2[]
+  finish: SurfaceFinish
+}
+
 export type RoofKind = 'flat' | 'gable' | 'hip' | 'shed'
 
 export interface Roof {
@@ -125,6 +153,8 @@ export interface Level {
   rooms: Record<Id, Room>
   furniture: Record<Id, FurnitureItem>
   roofs: Record<Id, Roof>
+  stairs: Record<Id, Stair>
+  areas: Record<Id, GroundArea>
 }
 
 /** A reference picture (scan or photo of a plan) shown under the 2D plan for tracing. */

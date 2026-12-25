@@ -4,6 +4,8 @@ import DeleteButton from './DeleteButton.vue'
 import InspectorSection from './InspectorSection.vue'
 import NodeInspector from './NodeInspector.vue'
 import FurnitureInspector from './FurnitureInspector.vue'
+import StairInspector from './StairInspector.vue'
+import AreaInspector from './AreaInspector.vue'
 import FurniturePanel from '@/features/furniture/FurniturePanel.vue'
 import OpeningInspector from './OpeningInspector.vue'
 import ProjectInspector from './ProjectInspector.vue'
@@ -30,6 +32,8 @@ const item = computed(() => {
     (s.kind === 'opening' && s.id in lv.openings) ||
     (s.kind === 'node' && s.id in lv.nodes) ||
     (s.kind === 'furniture' && s.id in lv.furniture) ||
+    (s.kind === 'stair' && s.id in lv.stairs) ||
+    (s.kind === 'area' && s.id in lv.areas) ||
     (s.kind === 'room' && plan.rooms.some((r) => r.id === s.id))
   return exists ? s : null
 })
@@ -40,6 +44,8 @@ const item = computed(() => {
     <PaintPanel v-if="editor.tool === 'paint'" />
     <FurniturePanel v-else-if="editor.tool === 'furniture'" />
     <FurnitureInspector v-else-if="item?.kind === 'furniture'" :key="item.id" :item-id="item.id" />
+    <StairInspector v-else-if="item?.kind === 'stair'" :key="item.id" :stair-id="item.id" />
+    <AreaInspector v-else-if="item?.kind === 'area'" :key="item.id" :area-id="item.id" />
     <WallInspector v-else-if="item?.kind === 'wall'" :key="item.id" :wall-id="item.id" />
     <OpeningInspector v-else-if="item?.kind === 'opening'" :key="item.id" :opening-id="item.id" />
     <RoomInspector v-else-if="item?.kind === 'room'" :key="item.id" :room-id="item.id" />

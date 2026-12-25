@@ -8,6 +8,17 @@ describe('project files', () => {
     expect(parseProject(serializeProject(project))).toEqual(project)
   })
 
+  it('adds stairs and outdoor areas to version 1 files', () => {
+    const project = createProject('Old')
+    const old = JSON.parse(serializeProject(project))
+    old.schemaVersion = 1
+    for (const level of Object.values(old.levels) as Record<string, unknown>[]) {
+      delete level.stairs
+      delete level.areas
+    }
+    expect(parseProject(JSON.stringify(old))).toEqual(project)
+  })
+
   it.each([
     ['not json', '{'],
     ['not a project', '{"hello": 1}'],

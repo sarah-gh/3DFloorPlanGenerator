@@ -6,7 +6,7 @@ import { pruneRooms } from './rooms'
 import { removeWall } from './walls'
 
 export interface DeleteTarget {
-  kind: 'wall' | 'node' | 'opening' | 'room' | 'furniture' | 'roof'
+  kind: 'wall' | 'node' | 'opening' | 'room' | 'furniture' | 'roof' | 'stair' | 'area'
   id: Id
 }
 
@@ -25,6 +25,8 @@ export function deleteItems(level: Level, targets: readonly DeleteTarget[]): voi
     if (t.kind === 'opening') removeOpening(level, t.id)
     if (t.kind === 'furniture') delete level.furniture[t.id]
     if (t.kind === 'roof') delete level.roofs[t.id]
+    if (t.kind === 'stair') delete level.stairs[t.id]
+    if (t.kind === 'area') delete level.areas[t.id]
     if (t.kind === 'room') {
       const room = rooms.find((r) => r.id === t.id)
       if (!room) continue

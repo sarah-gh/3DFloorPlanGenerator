@@ -14,6 +14,8 @@ export interface ShortcutActions {
   open: () => void
   fit: () => void
   zoomBy: (factor: number) => void
+  /** Moves to the floor above (+1) or below (-1). */
+  changeLevel: (step: number) => void
 }
 
 const isTyping = (e: KeyboardEvent) => {
@@ -59,6 +61,8 @@ export function useShortcuts(actions: ShortcutActions) {
     '+': () => actions.zoomBy(1.25),
     '=': () => actions.zoomBy(1.25),
     '-': () => actions.zoomBy(0.8),
+    pageup: () => actions.changeLevel(1),
+    pagedown: () => actions.changeLevel(-1),
     '1': () => (editor.layout = '2d'),
     '2': () => (editor.layout = 'split'),
     '3': () => (editor.layout = '3d'),

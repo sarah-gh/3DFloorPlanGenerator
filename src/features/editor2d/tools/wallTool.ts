@@ -1,5 +1,8 @@
+/** Fences are thin and low; they enclose no rooms. */
+export const FENCE = { thickness: 5, height: 110 } as const
+
 /**
- * Wall tool: click to start, click to place each corner, and the walls chain together.
+ * Wall tool (and Fence tool, with `kind` 'fence'): click to start, click to place each corner, and the walls chain together.
  * Type a length and press Enter to place the next corner at that distance.
  * Double-click, Enter, right-click or Escape ends the chain. Clicking the first corner closes it.
  */
@@ -14,7 +17,11 @@ import { emptyOverlay, guideLines, type Overlay, type PlanTool } from './types'
 
 const LENGTH_KEYS = /^[0-9.,'"a-z ]$/i
 
-export function createWallTool(ctx: ToolContext): PlanTool {
+export function createWallTool(ctx: ToolContext, mode: 'wall' | 'fence' = 'wall'): PlanTool {
+  const wallOptions = () =>
+    mode === 'fence'
+      ? { thickness: FENCE.thickness, kind: 'fence' as const, height: FENCE.height }
+      : { thickness: ctx.editor.wallOptions.thickness, kind: ctx.editor.wallOptions.kind }
   const start = ref<Vec2 | null>(null)
   const first = ref<Vec2 | null>(null)
   const current = ref<SnapResult | null>(null)
@@ -57,7 +64,7 @@ export function createWallTool(ctx: ToolContext): PlanTool {
   const hint = computed(() =>
     start.value
       ? 'Click to place the next corner · type a length + Enter · double-click or Esc to finish'
-      : 'Click to start a wall · hold Alt to turn snapping off',
+      : `Click to start a ${mode} · hold Alt to turn snapping off`,
   )
 
   function endChain() {
@@ -74,11 +81,8 @@ export function createWallTool(ctx: ToolContext): PlanTool {
     }
     if (distance(start.value, point) < ctx.viewport.px(2)) return
     const from = start.value
-    ctx.changeLevel('Draw wall', (level) => {
-      addWall(level, from, point, {
-        thickness: ctx.editor.wallOptions.thickness,
-        kind: ctx.editor.wallOptions.kind,
-      })
+    ctx.changeLevel(mode === 'fence' ? 'Draw fence' : 'Draw wall', (level) => {
+      addWall(level, from, point, wallOptions())
     })
     typed.value = ''
     const closed = first.value && distance(first.value, point) < 1e-6

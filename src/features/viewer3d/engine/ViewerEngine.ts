@@ -6,7 +6,13 @@ import * as THREE from 'three'
 import CameraControls from 'camera-controls'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import type { Vec2 } from '@/core/model/types'
-import { FLOOR_LIFT, type HouseModel, type PickTag, type SurfaceTag } from '../build/buildHouse'
+import {
+  FLOOR_LIFT,
+  isInactive,
+  type HouseModel,
+  type PickTag,
+  type SurfaceTag,
+} from '../build/buildHouse'
 import { FurnitureLayer } from '../furniture/FurnitureLayer'
 
 CameraControls.install({ THREE })
@@ -69,8 +75,9 @@ export class ViewerEngine {
       new THREE.CircleGeometry(400, 64),
       new THREE.MeshStandardMaterial({ color: GROUND, roughness: 1 }),
     )
+    // The far ground, under the lawn the house model brings.
     ground.rotation.x = -Math.PI / 2
-    ground.position.y = -0.002
+    ground.position.y = -0.05
     ground.receiveShadow = true
     this.scene.add(ground)
     this.scene.add(this.furniture.root)
@@ -147,22 +154,33 @@ export class ViewerEngine {
     return ray
   }
 
-  /** The plan object under a screen point, if any: a piece of furniture, wall, opening or room. */
-  pick(clientX: number, clientY: number): PickTag | null {
+  /**
+   * The plan object under a screen point, if any: a piece of furniture, wall, opening, room,
+   * stair or outdoor area. Only things that `accept` (those of the active level) can be picked;
+   * the rest of the house is looked through.
+   */
+  pick(clientX: number, clientY: number, accept: (tag: PickTag) => boolean = () => true) {
     const roots = this.model ? [this.model.root, this.furniture.root] : [this.furniture.root]
     for (const hit of this.rayAt(clientX, clientY).intersectObjects(roots, true)) {
       if (!isVisible(hit.object) || hit.object.userData.highlight) continue
+      if (isInactive(hit.object)) continue
       for (let o: THREE.Object3D | null = hit.object; o; o = o.parent) {
         const pick = o.userData.pick as PickTag | undefined
-        if (pick) return pick
+        if (pick) {
+          if (accept(pick)) return pick
+          break
+        }
       }
     }
     return null
   }
 
-  /** The floor point (plan cm) under a screen point, or null when looking above the horizon. */
-  floorPoint(clientX: number, clientY: number): Vec2 | null {
-    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -FLOOR_LIFT / 100)
+  /**
+   * The floor point (plan cm) under a screen point, on a floor `elevation` cm above the ground,
+   * or null when looking above the horizon.
+   */
+  floorPoint(clientX: number, clientY: number, elevation = 0): Vec2 | null {
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(elevation + FLOOR_LIFT) / 100)
     const p = this.rayAt(clientX, clientY).ray.intersectPlane(plane, new THREE.Vector3())
     if (!p || p.distanceTo(this.camera.position) > 500) return null
     return { x: p.x * 100, y: p.z * 100 }
@@ -179,7 +197,7 @@ export class ViewerEngine {
     if (!this.model) return null
     for (const hit of this.rayAt(clientX, clientY).intersectObject(this.model.root, true)) {
       if (!isVisible(hit.object) || hit.object instanceof THREE.LineSegments) continue
-      if (hit.object.userData.highlight) continue
+      if (hit.object.userData.highlight || isInactive(hit.object)) continue
       return {
         pick: (hit.object.userData.pick as PickTag | undefined) ?? null,
         surface: (hit.object.userData.surface as SurfaceTag | undefined) ?? null,

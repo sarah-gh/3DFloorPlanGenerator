@@ -25,11 +25,15 @@ interface HalfEdge {
   angle: number
 }
 
-/** Walls whose removal cannot change any face: chains ending in a node with one wall. */
+/**
+ * The walls that can enclose something: fences never do, and neither do chains ending in a
+ * node with one wall (removing them cannot change any face).
+ */
 function prunedWallIds(level: Level): Set<Id> {
   const degree = new Map<Id, number>()
-  const alive = new Set(Object.keys(level.walls))
-  for (const w of Object.values(level.walls)) {
+  const enclosing = Object.values(level.walls).filter((w) => w.kind !== 'fence')
+  const alive = new Set(enclosing.map((w) => w.id))
+  for (const w of enclosing) {
     degree.set(w.startNodeId, (degree.get(w.startNodeId) ?? 0) + 1)
     degree.set(w.endNodeId, (degree.get(w.endNodeId) ?? 0) + 1)
   }

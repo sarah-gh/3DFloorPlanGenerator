@@ -278,5 +278,72 @@
     ],
     "source": "https://polyhaven.com/a/corrugated_iron",
     "license": "CC0-1.0"
+  },
+  {
+    "id": "leafy_grass",
+    "name": "Leafy Grass",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "sizeCm": [
+      200,
+      200
+    ],
+    "source": "https://polyhaven.com/a/leafy_grass",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "gravel_floor_02",
+    "name": "Gravel Floor 02",
+    "authors": [
+      "Jenelle van Heerden",
+      "Dimitrios Savva"
+    ],
+    "sizeCm": [
+      200,
+      200
+    ],
+    "source": "https://polyhaven.com/a/gravel_floor_02",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "hexagonal_concrete_paving",
+    "name": "Hexagonal Concrete Paving",
+    "authors": [
+      "Stephan Seeliger"
+    ],
+    "sizeCm": [
+      160,
+      160
+    ],
+    "source": "https://polyhaven.com/a/hexagonal_concrete_paving",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "cobblestone_floor_04",
+    "name": "Cobblestone Floor 04",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "sizeCm": [
+      150,
+      150
+    ],
+    "source": "https://polyhaven.com/a/cobblestone_floor_04",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "pavement_03",
+    "name": "Pavement 03",
+    "authors": [
+      "Dario Barresi",
+      "Charlotte Baglioni"
+    ],
+    "sizeCm": [
+      200,
+      200
+    ],
+    "source": "https://polyhaven.com/a/pavement_03",
+    "license": "CC0-1.0"
   }
 ]

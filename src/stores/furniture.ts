@@ -9,6 +9,7 @@ import {
   type FurniturePose,
 } from '@/core/furniture/placement'
 import { addFurniture, duplicateFurniture, updateFurniture } from '@/core/operations/furniture'
+import { updateStair } from '@/core/operations/stairs'
 import type { Id, Vec2 } from '@/core/model/types'
 import { showToast } from '@/ui/toast'
 import { useEditorStore } from './editor'
@@ -186,12 +187,19 @@ export const useFurnitureStore = defineStore('furniture', () => {
       .filter((i) => i.kind === 'furniture' && i.id in plan.level.furniture)
       .map((i) => i.id)
 
-  /** Turns each selected item around its own center. Returns false if none is selected. */
+  /**
+   * Turns each selected item (furniture and stairs) around its own center. Returns false if
+   * none is selected.
+   */
   function rotateSelected(step: number): boolean {
     const ids = selectedIds()
-    if (ids.length === 0) return false
-    changeLevel(ids.length === 1 ? 'Rotate item' : 'Rotate items', (lv) => {
+    const stairs = selection.items
+      .filter((i) => i.kind === 'stair' && i.id in plan.level.stairs)
+      .map((i) => i.id)
+    if (ids.length + stairs.length === 0) return false
+    changeLevel(ids.length + stairs.length === 1 ? 'Rotate item' : 'Rotate items', (lv) => {
       for (const id of ids) updateFurniture(lv, id, { rotation: lv.furniture[id]!.rotation + step })
+      for (const id of stairs) updateStair(lv, id, { rotation: lv.stairs[id]!.rotation + step })
     })
     return true
   }

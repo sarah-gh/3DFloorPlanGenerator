@@ -11,6 +11,7 @@ import type { DerivedRoom } from '../plan/rooms'
 import { resolveWallFinish, wallSideAt, type WallSide, type WallSideRooms } from '../plan/wallSides'
 import { getAutoRoof } from './roofs'
 import { updateRoom } from './rooms'
+import { stairFootprint } from './stairs'
 
 /**
  * A surface that can be painted. Rooms are named by `DerivedRoom.key`, which (unlike the id)
@@ -23,6 +24,8 @@ export type PaintTarget =
   | { kind: 'floor'; roomKey: string }
   | { kind: 'ceiling'; roomKey: string }
   | { kind: 'roof' }
+  | { kind: 'area'; areaId: Id }
+  | { kind: 'stair'; stairId: Id }
 
 export interface PaintContext {
   rooms: readonly DerivedRoom[]
@@ -41,6 +44,10 @@ export const surfaceOf = (target: PaintTarget): SurfaceKind => {
       return 'ceiling'
     case 'roof':
       return 'roof'
+    case 'area':
+      return 'ground'
+    case 'stair':
+      return 'floor'
   }
 }
 
@@ -84,7 +91,10 @@ export function paint(
       const faces = wallFacesOf(target, ctx)
       for (const { wallId, side } of faces) {
         const wall = level.walls[wallId]
-        if (wall) wall[side] = copy()
+        if (!wall) continue
+        wall[side] = copy()
+        // A fence has one look on both sides.
+        if (wall.kind === 'fence') wall[side === 'left' ? 'right' : 'left'] = copy()
       }
       return faces.length > 0
     }
@@ -107,6 +117,16 @@ export function paint(
       if (!roof) return false
       roof.finish = copy()
       return true
+    }
+    case 'area': {
+      const area = level.areas[target.areaId]
+      if (area) area.finish = copy()
+      return !!area
+    }
+    case 'stair': {
+      const stair = level.stairs[target.stairId]
+      if (stair) stair.finish = copy()
+      return !!stair
     }
   }
 }
@@ -133,6 +153,10 @@ export function readFinish(
     }
     case 'roof':
       return getAutoRoof(level)?.finish ?? null
+    case 'area':
+      return level.areas[target.areaId]?.finish ?? null
+    case 'stair':
+      return level.stairs[target.stairId]?.finish ?? null
   }
 }
 
@@ -149,12 +173,17 @@ export const targetKey = (t: PaintTarget | null): string => {
       return `${t.kind}:${t.roomKey}`
     case 'roof':
       return 'roof'
+    case 'area':
+      return `area:${t.areaId}`
+    case 'stair':
+      return `stair:${t.stairId}`
   }
 }
 
 /**
  * The paintable surface at a plan point: the face of the nearest wall under the point
- * (the face on the point's side), else the floor of the room around it. With `wholeRoom`, a
+ * (the face on the point's side), else stairs, the floor of the room around it, or an
+ * outdoor area. With `wholeRoom`, a
  * wall face widens to every face of the room it faces (or of the outside).
  */
 export function paintTargetAt(
@@ -176,8 +205,15 @@ export function paintTargetAt(
     if (!wholeRoom) return { kind: 'wall-face', wallId: wall.id, side }
     return { kind: 'room-walls', roomKey: roomKeyOf(ctx, ctx.sides.get(wall.id)?.[side] ?? null) }
   }
+  for (const stair of Object.values(level.stairs)) {
+    if (containsPoint(stairFootprint(stair), point)) return { kind: 'stair', stairId: stair.id }
+  }
   for (const room of ctx.rooms) {
     if (containsPoint(room.face.polygon, point)) return { kind: 'floor', roomKey: room.key }
+  }
+  const areas = Object.values(level.areas)
+  for (let i = areas.length - 1; i >= 0; i--) {
+    if (containsPoint(areas[i]!.points, point)) return { kind: 'area', areaId: areas[i]!.id }
   }
   return null
 }

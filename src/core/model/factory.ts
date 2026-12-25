@@ -1,7 +1,7 @@
 import { DEFAULTS, FINISHES } from './defaults'
 import type { Id, Level, Project, SurfaceFinish } from './types'
 
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
 export function createId(prefix: string): Id {
   return `${prefix}_${crypto.randomUUID().slice(0, 8)}`
@@ -21,6 +21,8 @@ export function createLevel(name: string, elevation = 0): Level {
     rooms: {},
     furniture: {},
     roofs: {},
+    stairs: {},
+    areas: {},
   }
 }
 

@@ -34,7 +34,20 @@ export function parseProject(text: string): Project {
       throw new ProjectFormatError('The project file references a missing level.')
     }
   }
+  migrate(data)
   return data as unknown as Project
+}
+
+/** Brings an older file up to the current schema, one version at a time. */
+function migrate(data: Record<string, unknown>): void {
+  if (data.schemaVersion === 1) {
+    // Version 2 added stairs and outdoor areas to each level.
+    for (const level of Object.values(data.levels as Record<string, Record<string, unknown>>)) {
+      level.stairs ??= {}
+      level.areas ??= {}
+    }
+    data.schemaVersion = 2
+  }
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

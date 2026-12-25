@@ -2,7 +2,7 @@
 /** The brush while the Paint tool is active: material, color, recent finishes and tips. */
 import { computed, ref, watch } from 'vue'
 import { CATEGORY_LABELS, type MaterialDef, type SurfaceKind } from '@/core/materials/catalog'
-import { surfaceOf } from '@/core/operations/paint'
+import type { PaintTarget } from '@/core/operations/paint'
 import { useEditorStore } from '@/stores/editor'
 import { usePaintStore } from '@/stores/paint'
 import SegmentedControl from '@/ui/SegmentedControl.vue'
@@ -19,6 +19,7 @@ const tabs: { value: Tab; label: string }[] = [
   { value: 'wall', label: 'Walls' },
   { value: 'floor', label: 'Floors' },
   { value: 'roof', label: 'Roof' },
+  { value: 'ground', label: 'Outdoor' },
 ]
 const tab = ref<Tab>(brush.material.surfaces.includes('wall') ? 'wall' : 'floor')
 
@@ -30,7 +31,16 @@ watch(
   },
 )
 
-const hovered = computed(() => (brush.target ? surfaceOf(brush.target) : null))
+const TARGET_LABELS: Record<PaintTarget['kind'], string> = {
+  'wall-face': 'wall',
+  'room-walls': 'room',
+  floor: 'floor',
+  ceiling: 'ceiling',
+  roof: 'roof',
+  area: 'outdoor area',
+  stair: 'staircase',
+}
+const hovered = computed(() => (brush.target ? TARGET_LABELS[brush.target.kind] : null))
 
 function selectMaterial(m: MaterialDef) {
   const keep = m.colorable && brush.material.colorable
@@ -94,7 +104,7 @@ function selectMaterial(m: MaterialDef) {
       </p>
       <p v-else-if="hovered" class="muted">Click to paint this {{ hovered }}.</p>
       <ul>
-        <li><kbd>Click</kbd> a wall face, floor or roof to paint it</li>
+        <li><kbd>Click</kbd> a wall face, floor, roof, staircase or outdoor area to paint it</li>
         <li><kbd>Shift</kbd> + click paints every wall of the room</li>
         <li><kbd>Alt</kbd> + click picks up a finish</li>
         <li><kbd>Esc</kbd> stops painting</li>

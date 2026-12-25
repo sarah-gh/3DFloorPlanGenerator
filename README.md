@@ -5,32 +5,37 @@ furniture. The goal is a build mode in the spirit of life-simulation games, with
 2D plan editor next to the 3D view.
 
 > **Status:** being rebuilt. The 2D plan editor, the 3D view (walls, doors and windows,
-> floors, ceilings, roofs, cutaway), painting with real materials and furniture work.
-> Multiple levels and the exterior come next. The old editor is still at `/legacy`.
+> floors, ceilings, roofs, cutaway), painting with real materials, furniture, several floors
+> with stairs, and the garden (fences, lawns, patios, paths) work. Export and onboarding come
+> next. The old editor is still at `/legacy`.
 > See [docs/architecture.md](docs/architecture.md).
 
 ## Using the editor
 
-| Key                 | Action                                      |
-| ------------------- | ------------------------------------------- |
-| `V`                 | Select and move                             |
-| `R`                 | Room: drag a rectangle of walls             |
-| `W`                 | Wall: click corner by corner; type a length |
-| `D` / `N` / `A`     | Door / window / arch: click on a wall       |
-| `M`                 | Measure                                     |
-| `P`                 | Paint walls, floors and the roof            |
-| `B`                 | Furniture: pick from the catalog, click     |
-| `R` (item in hand)  | Turn it a quarter (`Shift+R`: 15°)          |
-| `,` / `.`           | Turn selected furniture (`Shift`: 15°)      |
-| `Ctrl+D`            | Duplicate selected furniture                |
-| `Delete`            | Delete the selection                        |
-| `Ctrl+Z` / `Ctrl+Y` | Undo / redo                                 |
-| `Ctrl+S` / `Ctrl+O` | Save / open a `.house.json` file            |
-| `F`, `+`, `-`       | Fit, zoom in, zoom out                      |
-| `G`                 | Toggle grid snapping                        |
-| `1` / `2` / `3`     | Plan only / plan and 3D side by side / 3D   |
-| `Alt` (held)        | Draw without snapping                       |
-| `Space` + drag      | Pan (or middle mouse button)                |
+| Key                     | Action                                               |
+| ----------------------- | ---------------------------------------------------- |
+| `V`                     | Select and move                                      |
+| `R`                     | Room: drag a rectangle of walls                      |
+| `W`                     | Wall: click corner by corner; type a length          |
+| `D` / `N` / `A`         | Door / window / arch: click on a wall                |
+| `S`                     | Stairs to the floor above: click to place            |
+| `E`                     | Fence: click post by post                            |
+| `L`                     | Outdoor area: drag a rectangle, or click its corners |
+| `M`                     | Measure                                              |
+| `P`                     | Paint walls, floors and the roof                     |
+| `B`                     | Furniture: pick from the catalog, click              |
+| `R` (item in hand)      | Turn it a quarter (`Shift+R`: 15°)                   |
+| `,` / `.`               | Turn selected furniture (`Shift`: 15°)               |
+| `Ctrl+D`                | Duplicate selected furniture                         |
+| `Delete`                | Delete the selection                                 |
+| `Ctrl+Z` / `Ctrl+Y`     | Undo / redo                                          |
+| `Ctrl+S` / `Ctrl+O`     | Save / open a `.house.json` file                     |
+| `F`, `+`, `-`           | Fit, zoom in, zoom out                               |
+| `G`                     | Toggle grid snapping                                 |
+| `1` / `2` / `3`         | Plan only / plan and 3D side by side / 3D            |
+| `Page Up` / `Page Down` | Floor above / floor below                            |
+| `Alt` (held)            | Draw without snapping                                |
+| `Space` + drag          | Pan (or middle mouse button)                         |
 
 In the 3D view, drag to orbit, right-drag to pan, scroll to zoom and click to select. The
 toolbar switches between **Walls up**, **Cutaway** (walls between the camera and the rooms
@@ -50,6 +55,19 @@ them (in 2D or 3D); the inspector sets exact position, rotation and height.
 
 Doors and windows come in several styles (panel, glazed, French, sliding; casement, grid,
 sliding, single pane): pick one in the tool options before placing, or in the inspector.
+
+**Floors.** The floor switcher at the bottom left of the plan moves between floors and adds
+one on top: either with the same outside walls as the floor below, or empty. Each floor sits
+on the walls of the one below, so changing a floor's wall height raises the floors above it.
+The roof moves to the new top floor. The plan shows the floor below faintly, to draw on, and
+the 3D view shows the active floor with the floors under it (floors above are hidden).
+**Stairs** (`S`) climb from the floor they are on to the one above; their steps follow the
+floor height, and they cut an opening in the floor above. `R` turns them while placing.
+
+**Garden.** **Fences** (`E`) are drawn like walls but do not make rooms. **Outdoor areas**
+(`L`) are lawns, patios, paths, driveways, gravel and decks: pick one in the tool options,
+then drag a rectangle or click the corners (close it on the first corner, with a double-click
+or with Enter). Paint them, stairs and fences like any other surface.
 
 To trace an existing plan, open the inspector with nothing selected, add a **Background
 picture**, press **Calibrate**, click both ends of a line whose real length you know, type

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
- * The 3D view of the active level. Rebuilds the model when the plan changes, cuts walls
- * away as the camera moves, and shares the selection with the 2D editor.
+ * The 3D view: the active level and the floors under it. Rebuilds the model when the plan
+ * changes, cuts walls away as the camera moves, and shares the selection with the 2D editor.
+ * Only the active level can be picked, painted or furnished.
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import type { WallDisplay } from '@/stores/editor'
@@ -22,6 +23,7 @@ import type { Id, Vec2 } from '@/core/model/types'
 import { buildHouse, type PickTag } from './build/buildHouse'
 import { WALL_SLOTS } from './build/wallGeometry'
 import { ROOF_SLOTS } from './build/roofMesh'
+import { STAIR_SLOTS } from './build/stairMesh'
 import { MaterialLibrary } from './build/materials'
 import { ViewerEngine } from './engine/ViewerEngine'
 import { applyWallDisplay } from './engine/wallDisplay'
@@ -79,10 +81,23 @@ function applyFurnitureDisplay() {
   e.furniture.applyDisplay((wallId) => shown.get(wallId) ?? true, wallOf)
 }
 
+/** The active level and the levels under it, bottom first. */
+function visibleLevels() {
+  const p = project.project
+  const order = p.levelOrder
+  return order.slice(0, order.indexOf(editor.activeLevelId) + 1).map((id) => p.levels[id]!)
+}
+
 function syncFurniture() {
   const e = engine.value
   if (!e) return
-  e.furniture.sync(Object.values(plan.level.furniture))
+  const floorOf = new Map<Id, number>()
+  const items = visibleLevels().flatMap((level) => {
+    const list = Object.values(level.furniture)
+    for (const item of list) floorOf.set(item.id, level.elevation)
+    return list
+  })
+  e.furniture.sync(items, (item) => floorOf.get(item.id) ?? 0)
   applyFurnitureDisplay()
   e.refreshHighlight()
 }
@@ -90,14 +105,24 @@ function syncFurniture() {
 function showGhost() {
   const g = hand.ghost
   engine.value?.furniture.setGhost(
-    g ? { ...g, elevation: defaultElevation(g.catalogId, plan.level.wallHeight) } : null,
+    g
+      ? {
+          ...g,
+          elevation: plan.level.elevation + defaultElevation(g.catalogId, plan.level.wallHeight),
+        }
+      : null,
   )
 }
 
 function applySelection() {
   const tags = selection.items.filter(
     (i): i is PickTag =>
-      i.kind === 'wall' || i.kind === 'opening' || i.kind === 'room' || i.kind === 'furniture',
+      i.kind === 'wall' ||
+      i.kind === 'opening' ||
+      i.kind === 'room' ||
+      i.kind === 'furniture' ||
+      i.kind === 'stair' ||
+      i.kind === 'area',
   )
   engine.value?.highlight(tags)
 }
@@ -119,10 +144,8 @@ function rebuild() {
     e.setModel(
       buildHouse({
         project: project.project,
-        level: plan.level,
-        rooms: plan.rooms,
-        outlines: plan.outlines,
-        sides: plan.sides,
+        activeLevelId: editor.activeLevelId,
+        active: { rooms: plan.rooms, outlines: plan.outlines, sides: plan.sides },
         materials,
       }),
       frame,
@@ -133,20 +156,31 @@ function rebuild() {
 }
 
 // Furniture is left out: it has its own layer and does not need the house rebuilt.
-watch(() => {
-  const lv = plan.level
-  return [
+watch(
+  () => [
     project.project.id,
     project.project.settings,
-    lv.nodes,
-    lv.walls,
-    lv.openings,
-    lv.rooms,
-    lv.roofs,
-    lv.wallHeight,
-  ]
-}, rebuild)
-watch(() => plan.level.furniture, syncFurniture)
+    editor.activeLevelId,
+    ...visibleLevels().flatMap((lv) => [
+      lv.nodes,
+      lv.walls,
+      lv.openings,
+      lv.rooms,
+      lv.roofs,
+      lv.stairs,
+      lv.areas,
+      lv.wallHeight,
+      lv.elevation,
+    ]),
+    // Stairs climb to the floor above, so its height matters too.
+    project.project.levelOrder,
+  ],
+  rebuild,
+)
+watch(
+  () => [editor.activeLevelId, ...visibleLevels().map((lv) => [lv.furniture, lv.elevation])],
+  syncFurniture,
+)
 watch(() => hand.ghost, showGhost)
 watch(() => [editor.wallDisplay, editor.showRoof], applyDisplay)
 watch(() => selection.items, applySelection, { deep: true })
@@ -170,12 +204,22 @@ function paintTargetAt(e: PointerEvent): PaintTarget | null {
     }
     case 'roof':
       return hit.slot === ROOF_SLOTS.surface ? { kind: 'roof' } : null
+    case 'stair':
+      return id && hit.slot === STAIR_SLOTS.steps ? { kind: 'stair', stairId: id } : null
+    case 'ground':
+      return id ? { kind: 'area', areaId: id } : null
   }
 }
 
 // Clicks select (or paint, or place furniture); drags move the camera, or the furniture
 // under the pointer.
 let downAt: { x: number; y: number } | null = null
+
+/** The point on the active level's floor under the pointer. */
+const floorAt = (e: { clientX: number; clientY: number }) =>
+  engine.value?.floorPoint(e.clientX, e.clientY, plan.level.elevation) ?? null
+/** Furniture of other levels is in the scene too, but only the active level's can be picked. */
+const onActiveLevel = (tag: PickTag) => tag.kind !== 'furniture' || tag.id in plan.level.furniture
 /** A furniture drag: started on pointer down over an item, live once the pointer moves. */
 let furnitureDrag: { id: Id; from: Vec2; live: boolean } | null = null
 
@@ -183,8 +227,8 @@ function onPointerDownCapture(e: PointerEvent) {
   downAt = { x: e.clientX, y: e.clientY }
   const en = engine.value
   if (!en || e.button !== 0 || painting.value || placing.value) return
-  const hit = en.pick(e.clientX, e.clientY)
-  const from = en.floorPoint(e.clientX, e.clientY)
+  const hit = en.pick(e.clientX, e.clientY, onActiveLevel)
+  const from = floorAt(e)
   if (hit?.kind !== 'furniture' || !from) return
   // Keep the camera still while dragging furniture.
   en.controls.enabled = false
@@ -201,13 +245,13 @@ function onPointerMove(e: PointerEvent) {
       furnitureDrag.live = true
       hand.startMove(furnitureDrag.id)
     }
-    const p = en.floorPoint(e.clientX, e.clientY)
+    const p = floorAt(e)
     if (p) hand.moveBy(sub(p, furnitureDrag.from), e.altKey)
     return
   }
   if (e.buttons !== 0) return
   if (painting.value) brush.hover(e.altKey ? null : paintTargetAt(e))
-  else if (placing.value) hand.hover(en?.floorPoint(e.clientX, e.clientY) ?? null, e.altKey)
+  else if (placing.value) hand.hover(floorAt(e), e.altKey)
 }
 
 function endFurnitureDrag(commit: boolean) {
@@ -231,11 +275,11 @@ function onPointerUp(e: PointerEvent) {
     return
   }
   if (placing.value) {
-    hand.hover(engine.value?.floorPoint(e.clientX, e.clientY) ?? null, e.altKey)
+    hand.hover(floorAt(e), e.altKey)
     hand.place(e.shiftKey)
     return
   }
-  const hit = engine.value?.pick(e.clientX, e.clientY) ?? null
+  const hit = engine.value?.pick(e.clientX, e.clientY, onActiveLevel) ?? null
   if (hit) selection.select(hit, e.shiftKey)
   else if (!e.shiftKey) selection.clear()
 }

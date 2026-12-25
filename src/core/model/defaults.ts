@@ -19,4 +19,6 @@ export const FINISHES = {
   floor: { materialId: 'wood-laminate', color: '#ffffff' },
   ceiling: { materialId: 'paint', color: '#ffffff' },
   roof: { materialId: 'roof-clay', color: '#ffffff' },
+  fence: { materialId: 'wood-boards', color: '#ffffff' },
+  ground: { materialId: 'grass', color: '#7ea657' },
 } as const satisfies Record<string, SurfaceFinish>

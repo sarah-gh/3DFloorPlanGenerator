@@ -11,10 +11,20 @@
  * Textures come from Poly Haven (CC0); see public/assets/textures/polyhaven/credits.json.
  */
 
-export type SurfaceKind = 'wall' | 'floor' | 'ceiling' | 'roof'
+/** `ground` is outdoor areas: lawns, patios, paths. */
+export type SurfaceKind = 'wall' | 'floor' | 'ceiling' | 'roof' | 'ground'
 
 export type MaterialCategory =
-  'paint' | 'plaster' | 'brick' | 'stone' | 'wood' | 'tile' | 'concrete' | 'carpet' | 'roofing'
+  | 'paint'
+  | 'plaster'
+  | 'brick'
+  | 'stone'
+  | 'wood'
+  | 'tile'
+  | 'concrete'
+  | 'carpet'
+  | 'roofing'
+  | 'ground'
 
 export interface MaterialDef {
   id: string
@@ -45,6 +55,8 @@ const ph = (id: string, size: number) => ({ path: `polyhaven/${id}`, size })
 const WALLS = ['wall'] as const
 const FLOORS = ['floor'] as const
 const WALLS_FLOORS = ['wall', 'floor'] as const
+const WALLS_FLOORS_GROUND = ['wall', 'floor', 'ground'] as const
+const FLOORS_GROUND = ['floor', 'ground'] as const
 const ALL = ['wall', 'floor', 'ceiling', 'roof'] as const
 
 export const MATERIALS: readonly MaterialDef[] = [
@@ -95,7 +107,7 @@ export const MATERIALS: readonly MaterialDef[] = [
     id: 'concrete',
     name: 'Concrete',
     category: 'concrete',
-    surfaces: WALLS_FLOORS,
+    surfaces: WALLS_FLOORS_GROUND,
     colorable: true,
     defaultColor: '#a7a399',
     swatch: '#8d8670',
@@ -128,7 +140,7 @@ export const MATERIALS: readonly MaterialDef[] = [
     id: 'brick-red',
     name: 'Red brick',
     category: 'brick',
-    surfaces: WALLS_FLOORS,
+    surfaces: WALLS_FLOORS_GROUND,
     colorable: false,
     defaultColor: NATURAL,
     swatch: '#6d5851',
@@ -195,7 +207,7 @@ export const MATERIALS: readonly MaterialDef[] = [
     id: 'wood-planks',
     name: 'Walnut planks',
     category: 'wood',
-    surfaces: WALLS_FLOORS,
+    surfaces: WALLS_FLOORS_GROUND,
     colorable: false,
     defaultColor: NATURAL,
     swatch: '#73543b',
@@ -251,7 +263,7 @@ export const MATERIALS: readonly MaterialDef[] = [
     id: 'tile-terracotta',
     name: 'Terracotta tiles',
     category: 'tile',
-    surfaces: FLOORS,
+    surfaces: FLOORS_GROUND,
     colorable: false,
     defaultColor: NATURAL,
     swatch: '#4f271a',
@@ -314,6 +326,64 @@ export const MATERIALS: readonly MaterialDef[] = [
     roughness: 0.45,
     texture: ph('corrugated_iron', 112),
   },
+
+  // Outdoor ground
+  {
+    id: 'grass',
+    name: 'Grass',
+    category: 'ground',
+    surfaces: ['ground'],
+    // The scanned lawn is brownish; its relief under a chosen green reads better as grass.
+    colorable: true,
+    defaultColor: '#7ea657',
+    swatch: '#7ea657',
+    roughness: 0.95,
+    texture: ph('leafy_grass', 200),
+  },
+  {
+    id: 'gravel',
+    name: 'Gravel',
+    category: 'ground',
+    surfaces: ['ground'],
+    colorable: false,
+    defaultColor: NATURAL,
+    swatch: '#aea99e',
+    roughness: 0.95,
+    texture: ph('gravel_floor_02', 200),
+  },
+  {
+    id: 'paving',
+    name: 'Hexagonal paving',
+    category: 'ground',
+    surfaces: FLOORS_GROUND,
+    colorable: false,
+    defaultColor: NATURAL,
+    swatch: '#ab9c86',
+    roughness: 0.85,
+    texture: ph('hexagonal_concrete_paving', 160),
+  },
+  {
+    id: 'cobblestone',
+    name: 'Cobblestone',
+    category: 'ground',
+    surfaces: FLOORS_GROUND,
+    colorable: false,
+    defaultColor: NATURAL,
+    swatch: '#91836c',
+    roughness: 0.85,
+    texture: ph('cobblestone_floor_04', 150),
+  },
+  {
+    id: 'pavers',
+    name: 'Brick pavers',
+    category: 'ground',
+    surfaces: FLOORS_GROUND,
+    colorable: false,
+    defaultColor: NATURAL,
+    swatch: '#816f61',
+    roughness: 0.85,
+    texture: ph('pavement_03', 200),
+  },
 ]
 
 export const CATEGORY_LABELS: Record<MaterialCategory, string> = {
@@ -326,6 +396,7 @@ export const CATEGORY_LABELS: Record<MaterialCategory, string> = {
   concrete: 'Concrete',
   carpet: 'Carpet',
   roofing: 'Roofing',
+  ground: 'Outdoor',
 }
 
 const BY_ID = new Map(MATERIALS.map((m) => [m.id, m]))

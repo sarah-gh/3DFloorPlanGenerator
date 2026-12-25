@@ -8,6 +8,10 @@ import LengthInput from '@/ui/LengthInput.vue'
 import SegmentedControl from '@/ui/SegmentedControl.vue'
 import SelectInput from '@/ui/SelectInput.vue'
 import { getOpeningStyle, stylesFor } from '@/core/openings/styles'
+import { AREA_PRESETS } from '@/core/operations/areas'
+import { stairSteps } from '@/core/operations/stairs'
+import { finishDisplayColor } from '@/core/materials/catalog'
+import { usePlanStore } from '@/stores/plan'
 import { useEditorStore } from '@/stores/editor'
 import { useProjectStore } from '@/stores/project'
 
@@ -27,6 +31,10 @@ const kinds: { value: WallKind; label: string }[] = [
 const openingKind = computed(() =>
   editor.tool === 'door' || editor.tool === 'window' || editor.tool === 'arch' ? editor.tool : null,
 )
+const plan = usePlanStore()
+/** A comfortable length for a flight up to the next floor: 26 cm per step. */
+const suggestedLength = computed(() => Math.round((stairSteps(plan.rise).count - 1) * 26))
+
 const styleOptions = computed(() =>
   openingKind.value
     ? stylesFor(openingKind.value).map((s) => ({ value: s.id, label: s.name }))
@@ -66,6 +74,47 @@ function setStyle(id: string) {
       @change="(v) => (editor.wallOptions.kind = v)"
     />
   </div>
+  <div v-else-if="editor.tool === 'stairs'" class="options">
+    <FormRow label="Width">
+      <LengthInput
+        :value="editor.stairOptions.width"
+        :units="units"
+        :min="50"
+        :max="400"
+        @commit="(v) => (editor.stairOptions.width = v)"
+      />
+    </FormRow>
+    <FormRow label="Length">
+      <LengthInput
+        :value="editor.stairOptions.length"
+        :units="units"
+        :min="60"
+        :max="1500"
+        @commit="(v) => (editor.stairOptions.length = v)"
+      />
+    </FormRow>
+    <button
+      v-if="Math.abs(editor.stairOptions.length - suggestedLength) > 1"
+      type="button"
+      class="link"
+      @click="editor.stairOptions.length = suggestedLength"
+    >
+      Comfortable length
+    </button>
+  </div>
+  <div v-else-if="editor.tool === 'area'" class="options presets">
+    <button
+      v-for="p in AREA_PRESETS"
+      :key="p.id"
+      type="button"
+      class="preset"
+      :aria-pressed="editor.areaPreset === p.id"
+      @click="editor.areaPreset = p.id"
+    >
+      <span class="dot" :style="{ background: finishDisplayColor(p.finish) }" />
+      {{ p.name }}
+    </button>
+  </div>
   <div v-else-if="openingKind" class="options">
     <FormRow v-if="styleOptions.length > 1" label="Style">
       <SelectInput
@@ -104,6 +153,38 @@ function setStyle(id: string) {
 </template>
 
 <style scoped>
+.link {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.presets {
+  gap: 4px;
+}
+.preset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.preset[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 15%);
+}
 .options {
   position: absolute;
   top: 12px;

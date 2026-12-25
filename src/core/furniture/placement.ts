@@ -72,7 +72,7 @@ export function snapFurniture(
     const reach = placement === 'wall' ? Math.max(60, options.tolerance) : options.tolerance
     let best: { wallId: Id; gap: number; point: Vec2; n: Vec2; offset: number } | null = null
     for (const wall of Object.values(level.walls)) {
-      if (wall.kind === 'railing') continue
+      if (wall.kind === 'railing' || wall.kind === 'fence') continue
       const { start, end } = getWallSegment(level, wall)
       const proj = projectOnSegment(point, start, end)
       const dir = normalize(sub(end, start))

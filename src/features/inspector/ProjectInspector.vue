@@ -18,6 +18,9 @@ import LengthInput from '@/ui/LengthInput.vue'
 import SegmentedControl from '@/ui/SegmentedControl.vue'
 import TextInput from '@/ui/TextInput.vue'
 import InspectorSection from './InspectorSection.vue'
+import DeleteButton from './DeleteButton.vue'
+import { removeLevel, setLevelWallHeight } from '@/core/operations/levels'
+import { formatLength } from '@/core/units/length'
 import { useInspector } from './useInspector'
 
 const { project, plan, units, changeLevel } = useInspector()
@@ -80,6 +83,29 @@ async function useStyle(style: HouseStyle) {
   project.change(`Style: ${style.name}`, (d) => applyStyle(d, style))
 }
 
+function renameLevel(v: string) {
+  const id = editor.activeLevelId
+  const name = v.trim()
+  if (name) project.change('Rename floor', (d) => void (d.levels[id]!.name = name))
+}
+
+async function deleteLevel() {
+  const id = editor.activeLevelId
+  const level = plan.level
+  const empty = Object.keys(level.walls).length + Object.keys(level.furniture).length === 0
+  if (
+    !empty &&
+    !(await confirmDialog({
+      title: `Delete ${level.name}?`,
+      message: 'Its walls, rooms, furniture and stairs are removed too. You can undo this.',
+      confirmLabel: 'Delete floor',
+      danger: true,
+    }))
+  )
+    return
+  project.change('Delete floor', (d) => void removeLevel(d, id))
+}
+
 const unitOptions: { value: UnitSystem; label: string }[] = [
   { value: 'metric', label: 'Metric' },
   { value: 'imperial', label: 'Imperial' },
@@ -106,15 +132,37 @@ const unitOptions: { value: UnitSystem; label: string }[] = [
     </FormRow>
   </InspectorSection>
   <InspectorSection :title="plan.level.name">
-    <FormRow label="Wall height" hint="Height of new walls on this level">
+    <FormRow label="Name">
+      <TextInput :value="plan.level.name" @commit="renameLevel" />
+    </FormRow>
+    <FormRow label="Wall height" hint="Floor to floor. Walls and the floors above follow.">
       <LengthInput
         :value="plan.level.wallHeight"
         :units="units"
         :min="50"
         :max="2000"
-        @commit="(v) => changeLevel('Change wall height', (lv) => void (lv.wallHeight = v))"
+        @commit="
+          (v) =>
+            project.change('Change wall height', (d) =>
+              setLevelWallHeight(d, editor.activeLevelId, v),
+            )
+        "
       />
     </FormRow>
+    <FormRow
+      v-if="project.project.levelOrder.length > 1"
+      label="Floor level"
+      hint="Height of this floor above the ground. Set by the walls below."
+    >
+      <span>{{
+        plan.level.elevation === 0 ? 'Ground' : formatLength(plan.level.elevation, units)
+      }}</span>
+    </FormRow>
+    <DeleteButton
+      v-if="project.project.levelOrder.length > 1"
+      :label="`Delete ${plan.level.name.toLowerCase()}`"
+      @click="deleteLevel"
+    />
   </InspectorSection>
   <InspectorSection title="Roof">
     <SegmentedControl :value="roof?.kind ?? 'none'" :options="roofKinds" @change="setRoofKind" />

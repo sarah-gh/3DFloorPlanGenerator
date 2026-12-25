@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import { DEFAULTS } from '@/core/model/defaults'
 import { DEFAULT_STYLE } from '@/core/openings/styles'
+import { STAIR_DEFAULTS } from '@/core/operations/stairs'
 import type { WallKind } from '@/core/model/types'
 import { useProjectStore } from './project'
 
@@ -15,6 +16,9 @@ export type BuildTool =
   | 'measure'
   | 'paint'
   | 'furniture'
+  | 'fence'
+  | 'stairs'
+  | 'area'
   /** Not on the tool rail: started from the Background section of the inspector. */
   | 'calibrate'
 
@@ -34,6 +38,11 @@ export interface SnapSettings {
 export interface WallToolOptions {
   thickness: number
   kind: WallKind
+}
+
+export interface StairToolOptions {
+  width: number
+  length: number
 }
 
 export interface OpeningToolOptions {
@@ -73,6 +82,10 @@ export const useEditorStore = defineStore('editor', () => {
     arch: { ...DEFAULTS.arch, sillHeight: 0, catalogId: DEFAULT_STYLE.arch },
   })
 
+  const stairOptions = ref<StairToolOptions>({ ...STAIR_DEFAULTS })
+  /** Preset id from AREA_PRESETS for new outdoor areas. */
+  const areaPreset = ref('lawn')
+
   // Keep the active level valid when levels are removed or a project is opened.
   watch(
     () => projectStore.project.levelOrder,
@@ -92,5 +105,7 @@ export const useEditorStore = defineStore('editor', () => {
     snap,
     wallOptions,
     openingOptions,
+    stairOptions,
+    areaPreset,
   }
 })

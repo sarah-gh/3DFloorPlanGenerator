@@ -44,6 +44,16 @@ features/ ──▶ stores/ ──▶ core/
 - **Only authored data is stored.** Room polygons, wall outlines with mitred corners and roof
   meshes are derived from the walls and recomputed. A `Room` stores only user data (name,
   floor, ceiling) plus an anchor point used to match it to a derived polygon.
+- **Levels.** `project.levelOrder` lists the floors bottom to top. A level's `elevation`
+  is the elevation of the level below plus that level's wall height (`restackLevels` in
+  `core/operations/levels.ts` keeps it so). Each level has its own walls, rooms, furniture,
+  stairs and outdoor areas. Stairs belong to the level they start on and climb to the next
+  one (`storeyHeight`).
+- **Fences are walls** of kind `fence`: they share the wall graph and tools, but room and
+  outline detection leave them out (`prunedWallIds` in `core/plan/rooms.ts`), and doors and
+  furniture ignore them.
+- **Outdoor areas** (`GroundArea`) are free polygons, stored clockwise on screen, with one
+  finish from the `ground` materials.
 - **Records by id.** Collections are `Record<Id, T>` for stable ids and O(1) lookups.
 - **Versioned files.** `schemaVersion` is checked by `parseProject`. When the schema changes,
   add a migration there.
@@ -99,8 +109,14 @@ walls. The calibrate tool rescales it with `calibrateBackground` in `core/operat
 ## The 3D view (`features/viewer3d`)
 
 - `build/` turns the document into Three.js objects and knows nothing about the camera.
-  `buildHouse.ts` makes one mesh per wall (full height and a cut-down copy), one per floor
-  and ceiling, procedural door and window models (`openingModels.ts`) and the roofs.
+  `buildHouse.ts` builds every level from the ground up to the active one, each in a group
+  raised to its elevation (levels above the active one are not built). Per level it makes
+  one mesh per wall (the active level also gets a cut-down copy), one per floor and ceiling,
+  procedural door and window models (`openingModels.ts`), stairs (`stairMesh.ts`), fences
+  (`fenceMesh.ts`), outdoor areas and the roofs. Upper levels stand on a slab, open below so
+  the ceilings under it still show, with holes where stairs come up from below. The lawn
+  around the house is part of the model too. Groups of levels other than the active one
+  are flagged `userData.inactive`, and picking and painting look through them.
   Wall meshes are built directly rather than with CSG: each face is split into strips at the
   opening edges, and the openings get reveals. Material groups follow `WALL_SLOTS` (left
   face, right face, top and ends), so each face gets its own finish. Every mesh carries a
@@ -113,9 +129,11 @@ walls. The calibrate tool rescales it with `calibrateBackground` in `core/operat
   item id, so moving a chair changes one transform instead of rebuilding the walls.
   `furniture/modelCache.ts` loads each GLB once (Draco decoder in `public/assets/draco/`)
   and hands out clones that share geometry and materials.
-- `Viewer3D.vue` rebuilds the house on the next frame after a change to walls, openings,
-  rooms, roofs or settings, syncs the furniture layer on furniture changes, and keeps the
-  selection in step with the 2D editor.
+- `Viewer3D.vue` rebuilds the house on the next frame after a change to the walls,
+  openings, rooms, roofs, stairs or areas of a visible level, to the settings, or to the
+  active level. It syncs the furniture layer (the furniture of every visible level, each
+  raised to its floor) on furniture changes, and keeps the selection in step with the 2D
+  editor. Only the active level's objects can be picked, painted or furnished.
 
 Units: the document is in centimeters; the 3D root group is scaled by 0.01 so the scene is in
 meters.

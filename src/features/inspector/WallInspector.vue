@@ -5,6 +5,7 @@ import { setWallLength, updateWall } from '@/core/operations/walls'
 import { resolveWallFinish, type WallSide } from '@/core/plan/wallSides'
 import type { Id, SurfaceFinish, WallKind } from '@/core/model/types'
 import FinishPicker from '@/features/materials/FinishPicker.vue'
+import { FINISHES } from '@/core/model/defaults'
 import FormRow from '@/ui/FormRow.vue'
 import LengthInput from '@/ui/LengthInput.vue'
 import SegmentedControl from '@/ui/SegmentedControl.vue'
@@ -37,7 +38,14 @@ const kinds: { value: WallKind; label: string }[] = [
   { value: 'full', label: 'Full' },
   { value: 'half', label: 'Half' },
   { value: 'railing', label: 'Railing' },
+  { value: 'fence', label: 'Fence' },
 ]
+const isFence = computed(() => wall.value.kind === 'fence')
+const fenceFinish = computed(() => wall.value.left ?? wall.value.right ?? FINISHES.fence)
+const setFence = (finish: SurfaceFinish) =>
+  changeLevel('Paint fence', (lv) =>
+    updateWall(lv, props.wallId, { left: { ...finish }, right: { ...finish } }),
+  )
 
 const setFace = (side: WallSide, finish: SurfaceFinish) =>
   changeLevel('Paint wall', (lv) => updateWall(lv, props.wallId, { [side]: { ...finish } }))
@@ -46,7 +54,7 @@ const resetFace = (side: WallSide) =>
 </script>
 
 <template>
-  <InspectorSection title="Wall">
+  <InspectorSection :title="isFence ? 'Fence' : 'Wall'">
     <FormRow label="Length">
       <LengthInput
         :value="length"
@@ -89,7 +97,10 @@ const resetFace = (side: WallSide) =>
     </FormRow>
   </InspectorSection>
 
-  <InspectorSection title="Faces">
+  <InspectorSection v-if="isFence" title="Look">
+    <FinishPicker :finish="fenceFinish" surface="wall" label="Fence finish" @change="setFence" />
+  </InspectorSection>
+  <InspectorSection v-else title="Faces">
     <div v-for="face in faces" :key="face.side" class="face">
       <div class="face-head">
         <span>Facing {{ face.facing }}</span>
@@ -111,7 +122,7 @@ const resetFace = (side: WallSide) =>
   </InspectorSection>
 
   <InspectorSection title="Actions">
-    <DeleteButton label="Delete wall" @click="deleteSelection" />
+    <DeleteButton :label="isFence ? 'Delete fence' : 'Delete wall'" @click="deleteSelection" />
   </InspectorSection>
 </template>
 

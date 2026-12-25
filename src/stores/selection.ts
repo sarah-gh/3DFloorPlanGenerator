@@ -3,7 +3,8 @@ import { computed, ref, watch } from 'vue'
 import type { Id } from '@/core/model/types'
 import { usePlanStore } from './plan'
 
-export type SelectableKind = 'wall' | 'node' | 'opening' | 'room' | 'furniture' | 'roof'
+export type SelectableKind =
+  'wall' | 'node' | 'opening' | 'room' | 'furniture' | 'roof' | 'stair' | 'area'
 
 export interface SelectionItem {
   kind: SelectableKind
@@ -55,12 +56,16 @@ export const useSelectionStore = defineStore('selection', () => {
         return item.id in level.furniture
       case 'roof':
         return item.id in level.roofs
+      case 'stair':
+        return item.id in level.stairs
+      case 'area':
+        return item.id in level.areas
       case 'room':
         return plan.rooms.some((r) => r.id === item.id)
     }
   }
   watch(
-    () => plan.rooms,
+    () => [plan.rooms, plan.level],
     () => {
       const valid = items.value.filter(exists)
       if (valid.length !== items.value.length) items.value = valid

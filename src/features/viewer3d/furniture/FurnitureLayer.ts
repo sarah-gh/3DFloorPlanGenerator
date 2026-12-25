@@ -59,8 +59,11 @@ export class FurnitureLayer {
     this.root.name = 'furniture'
   }
 
-  /** Makes the scene show exactly these items. */
-  sync(items: readonly FurnitureItem[]) {
+  /**
+   * Makes the scene show exactly these items. `floorOf` gives the elevation of the floor each
+   * item stands on (its level's), in cm.
+   */
+  sync(items: readonly FurnitureItem[], floorOf: (item: FurnitureItem) => number = () => 0) {
     const seen = new Set<Id>()
     for (const item of items) {
       seen.add(item.id)
@@ -78,7 +81,7 @@ export class FurnitureLayer {
         this.entries.set(item.id, entry)
         this.fill(group, item.catalogId)
       }
-      setPose(entry.group, item, item.elevation)
+      setPose(entry.group, item, floorOf(item) + item.elevation)
     }
     for (const id of [...this.entries.keys()]) if (!seen.has(id)) this.remove(id)
     this.onChange()

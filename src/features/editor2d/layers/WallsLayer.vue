@@ -41,6 +41,7 @@ const wallClass = (id: string) => ({
   hovered: selection.hover?.kind === 'wall' && selection.hover.id === id,
   half: plan.level.walls[id]?.kind === 'half',
   railing: plan.level.walls[id]?.kind === 'railing',
+  fence: plan.level.walls[id]?.kind === 'fence',
 })
 </script>
 
@@ -103,6 +104,11 @@ const wallClass = (id: string) => ({
   stroke: var(--wall);
   stroke-width: 1.5;
   stroke-dasharray: 4 3;
+}
+.wall.fence {
+  fill: #a9865c;
+  stroke: #7d5f3d;
+  stroke-width: 1;
 }
 .wall.hovered {
   fill: var(--wall-hover);

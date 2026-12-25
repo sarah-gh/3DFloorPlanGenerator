@@ -16,11 +16,13 @@ import { showToast } from '@/ui/toast'
 import StatusBar from './StatusBar.vue'
 import ToolOptions from './ToolOptions.vue'
 import ToolRail from './ToolRail.vue'
+import LevelSwitcher from './LevelSwitcher.vue'
 import TopBar from './TopBar.vue'
 import { useShortcuts } from './useShortcuts'
 
 const { project, editor, selection, deleteSelection } = useInspector()
 const planEditor = ref<InstanceType<typeof PlanEditor> | null>(null)
+const levels = ref<InstanceType<typeof LevelSwitcher> | null>(null)
 
 const hint = computed(() => planEditor.value?.hint ?? '')
 const pointer = computed(() => planEditor.value?.pointer ?? null)
@@ -67,6 +69,7 @@ async function open() {
 
 useShortcuts({
   forwardToPlan: (e) => planEditor.value?.handleKey(e) ?? false,
+  changeLevel: (step) => levels.value?.go(step),
   deleteSelection,
   save,
   open,
@@ -88,6 +91,7 @@ useShortcuts({
         <section v-if="editor.layout !== '2d'" class="pane view3d" aria-label="3D view">
           <Viewer3D />
         </section>
+        <LevelSwitcher ref="levels" />
       </main>
       <InspectorPanel />
     </div>
@@ -114,6 +118,7 @@ useShortcuts({
   min-height: 0;
 }
 .stage {
+  position: relative;
   display: flex;
   flex: 1;
   min-width: 0;
