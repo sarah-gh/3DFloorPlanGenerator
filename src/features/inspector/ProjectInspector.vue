@@ -184,7 +184,15 @@ const unitOptions: { value: UnitSystem; label: string }[] = [
           @commit="(v) => patchRoof('Change roof overhang', { overhang: v })"
         />
       </FormRow>
-      <FormRow v-if="roof.kind !== 'flat'" label="Direction" hint="Turn the ridge by 90°">
+      <FormRow
+        v-if="roof.kind !== 'flat'"
+        label="Direction"
+        :hint="
+          roof.kind === 'shed'
+            ? 'Which way the roof rises'
+            : 'Turn the ridge by 90°. On L-, T- and U-shaped houses each wing\'s ridge runs along the wing.'
+        "
+      >
         <SegmentedControl
           :value="String(roof.direction % 180 === 0 ? 0 : 90)"
           :options="[

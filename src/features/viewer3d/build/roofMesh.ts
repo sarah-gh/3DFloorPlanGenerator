@@ -19,8 +19,8 @@ function polygonNormal(points: THREE.Vector3[]): THREE.Vector3 {
 export const ROOF_SLOTS = { surface: 0, gable: 1 } as const
 
 /**
- * Turns a roof shape into geometry. Surfaces face up and gables face away from `center`
- * (a point inside the building, in world coordinates).
+ * Turns a roof shape into geometry. Surfaces face up and gables face the way `gableFacing`
+ * says (or away from `center`, a point inside the building, in world coordinates).
  */
 export function buildRoofGeometry(shape: RoofShape, center: THREE.Vector3): THREE.BufferGeometry {
   const mb = new MeshBuilder(2)
@@ -41,9 +41,17 @@ export function buildRoofGeometry(shape: RoofShape, center: THREE.Vector3): THRE
     const oriented = Math.abs(n.y) > 0.5 ? (n.y > 0 ? n.negate() : n) : outward(pts, n)
     mb.polygon(pts, oriented, ROOF_SLOTS.surface)
   }
-  for (const poly of shape.gables) {
+  shape.gables.forEach((poly, i) => {
     const pts = poly.map(toWorld)
-    mb.polygon(pts, outward(pts, polygonNormal(pts)), ROOF_SLOTS.gable)
-  }
+    const n = polygonNormal(pts)
+    const facing = shape.gableFacing[i]
+    // Face the way the shape says; fall back to facing away from the building's middle.
+    const oriented = facing
+      ? n.dot(new THREE.Vector3(facing.x, 0, facing.y)) < 0
+        ? n.negate()
+        : n
+      : outward(pts, n)
+    mb.polygon(pts, oriented, ROOF_SLOTS.gable)
+  })
   return mb.build()
 }

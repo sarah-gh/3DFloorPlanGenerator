@@ -88,9 +88,16 @@ Computed from a level, never stored, and recomputed on every change (`stores/pla
   gets the inside or outside default.
 - `snap.ts`: snapping for tools (corner, wall, angle, alignment, grid, in that order).
 - `hitTest.ts`: what lies under the pointer.
-- `roofShape.ts`: roof surfaces from a building outline. Flat roofs follow the outline;
-  gable, hip and shed roofs are built over the outline's bounding rectangle, so on an L- or
-  T-shaped house they cover the whole rectangle.
+- `roofShape.ts`: roof surfaces from a building outline.
+  - Flat roofs follow the outline, and a shed roof is one sloping plane over it, so both
+    fit any shape.
+  - Gable and hip roofs are built per rectangle. `roofParts` splits an outline whose walls
+    meet at right angles into a few rectangles that may overlap (an L becomes its two
+    wings). Each gets its own roof, with the ridge along its length. Where a narrower wing
+    ends inside a wider one, it is cut half its own width past the wider one's wall: from
+    there the wider roof is at least as high, so the end stays hidden and the two roofs
+    meet in a valley.
+  - An outline with slanted walls gets one gable or hip roof over its bounding rectangle.
 
 ## The 2D editor (`features/editor2d`)
 
