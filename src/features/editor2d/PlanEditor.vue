@@ -98,6 +98,11 @@ function onPointerUp(e: PointerEvent) {
   tool.value.onPointerUp(toPlanEvent(e))
 }
 
+function onPointerLeave() {
+  ctx.selection.hover = null
+  tool.value.onPointerLeave?.()
+}
+
 function onDoubleClick(e: MouseEvent) {
   tool.value.onDoubleClick?.(toPlanEvent(e))
 }
@@ -175,14 +180,18 @@ defineExpose({
     @dblclick="onDoubleClick"
     @wheel="onWheel"
     @contextmenu.prevent
-    @pointerleave="ctx.selection.hover = null"
+    @pointerleave="onPointerLeave"
   >
     <svg class="canvas" :width="view.width" :height="view.height">
       <GridLayer :view="view" :grid-size="editor.snap.gridSize" />
       <g :transform="worldTransform">
-        <RoomsLayer :px="px" />
+        <RoomsLayer :px="px" :paint-view="editor.tool === 'paint'" />
         <BackgroundLayer />
-        <WallsLayer :px="px" :show-nodes="editor.tool === 'select'" />
+        <WallsLayer
+          :px="px"
+          :show-nodes="editor.tool === 'select'"
+          :paint-view="editor.tool === 'paint'"
+        />
         <OpeningsLayer />
         <DimensionsLayer v-if="editor.showDimensions" :px="px" />
         <OverlayLayer :overlay="tool.overlay.value" :px="px" />

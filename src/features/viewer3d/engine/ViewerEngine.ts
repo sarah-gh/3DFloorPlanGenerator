@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import CameraControls from 'camera-controls'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import type { Vec2 } from '@/core/model/types'
-import type { HouseModel, PickTag } from '../build/buildHouse'
+import type { HouseModel, PickTag, SurfaceTag } from '../build/buildHouse'
 
 CameraControls.install({ THREE })
 
@@ -148,6 +148,34 @@ export class ViewerEngine {
     return null
   }
 
+  /**
+   * The surface under a screen point: the first visible thing hit, with its pick tag (if it
+   * stands for a plan object), its surface kind (if it can be painted) and the material slot.
+   */
+  surfaceAt(
+    clientX: number,
+    clientY: number,
+  ): { pick: PickTag | null; surface: SurfaceTag | null; slot: number } | null {
+    if (!this.model) return null
+    const rect = this.renderer.domElement.getBoundingClientRect()
+    const ndc = new THREE.Vector2(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1,
+    )
+    const ray = new THREE.Raycaster()
+    ray.setFromCamera(ndc, this.camera)
+    for (const hit of ray.intersectObject(this.model.root, true)) {
+      if (!isVisible(hit.object) || hit.object instanceof THREE.LineSegments) continue
+      if (hit.object.userData.highlight) continue
+      return {
+        pick: (hit.object.userData.pick as PickTag | undefined) ?? null,
+        surface: (hit.object.userData.surface as SurfaceTag | undefined) ?? null,
+        slot: hit.face?.materialIndex ?? 0,
+      }
+    }
+    return null
+  }
+
   /** Outlines the given objects in the highlight color. */
   highlight(tags: PickTag[]) {
     this.clearHighlights()
@@ -165,6 +193,7 @@ export class ViewerEngine {
       const fill = new THREE.Mesh(o.geometry, this.highlightFill)
       fill.raycast = () => {}
       fill.userData.sharedGeometry = true
+      fill.userData.highlight = true
       o.add(edges, fill)
       this.highlights.push(edges, fill)
     })

@@ -2,6 +2,7 @@
  * A small sample house: four rooms with doors and windows, to explore the editor with.
  */
 import { produce } from 'immer'
+import { NATURAL } from '@/core/materials/catalog'
 import { createProject } from '@/core/model/factory'
 import { DEFAULTS } from '@/core/model/defaults'
 import { getWallSegment } from '@/core/model/queries'
@@ -44,7 +45,7 @@ function opening(level: Level, kind: OpeningKind, at: Vec2, width?: number) {
 function name(level: Level, inside: Vec2, roomName: string, floor: string) {
   const room = deriveRooms(level).find((r) => containsPoint(r.face.polygon, inside))
   if (room)
-    updateRoom(level, room, { name: roomName, floor: { materialId: 'wood-oak', color: floor } })
+    updateRoom(level, room, { name: roomName, floor: { materialId: floor, color: NATURAL } })
 }
 
 export function createSampleHouse(): Project {
@@ -71,11 +72,11 @@ export function createSampleHouse(): Project {
     opening(level, 'window', { x: 1000, y: 625 }, 120)
     opening(level, 'window', { x: 585, y: 800 }, 80)
 
-    name(level, { x: 200, y: 200 }, 'Kitchen', '#d9d4cc')
-    name(level, { x: 200, y: 600 }, 'Living Room', '#c8a27a')
-    name(level, { x: 700, y: 200 }, 'Bedroom', '#b89272')
-    name(level, { x: 600, y: 600 }, 'Bathroom', '#cfd8dc')
-    name(level, { x: 850, y: 600 }, 'Study', '#c8a27a')
+    name(level, { x: 200, y: 200 }, 'Kitchen', 'tile-checker')
+    name(level, { x: 200, y: 600 }, 'Living Room', 'wood-parquet')
+    name(level, { x: 700, y: 200 }, 'Bedroom', 'wood-laminate')
+    name(level, { x: 600, y: 600 }, 'Bathroom', 'tile-diagonal')
+    name(level, { x: 850, y: 600 }, 'Study', 'wood-planks')
 
     setAutoRoofKind(level, 'hip')
   })

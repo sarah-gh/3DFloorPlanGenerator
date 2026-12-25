@@ -23,10 +23,14 @@ export function startAutosave() {
   const store = useProjectStore()
   let timer: ReturnType<typeof setTimeout> | undefined
   let warned = false
+  // Also watch `previewing`: committing a preview keeps the same document object, so only
+  // the end of the preview says there is something new to save.
   watch(
-    () => store.project,
-    (project) => {
+    () => [store.project, store.previewing] as const,
+    ([project]) => {
       clearTimeout(timer)
+      // A hover preview is not the user's work yet: save only what is real.
+      if (store.previewing) return
       timer = setTimeout(() => {
         try {
           localStorage.setItem(STORAGE_KEY, serializeProject(project))

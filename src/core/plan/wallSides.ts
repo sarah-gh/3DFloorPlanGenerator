@@ -1,7 +1,8 @@
 /**
  * Which room lies on each face of each wall, and the finish each face ends up with.
  */
-import type { Id, Level, ProjectSettings, SurfaceFinish, Wall } from '../model/types'
+import { dot, perpendicular, sub } from '../geometry/vec2'
+import type { Id, Level, ProjectSettings, SurfaceFinish, Vec2, Wall } from '../model/types'
 import type { DerivedRoom } from './rooms'
 
 export type WallSide = 'left' | 'right'
@@ -41,4 +42,15 @@ export function resolveWallFinish(
   const own = wall[side]
   if (own) return own
   return sides?.[side] ? settings.interiorFinish : settings.exteriorFinish
+}
+
+/**
+ * Which face of a wall a plan point is on. The left face is on the side of
+ * `perpendicular(end - start)`, matching `computeWallOutlines`.
+ */
+export function wallSideAt(level: Level, wall: Wall, point: Vec2): WallSide {
+  const a = level.nodes[wall.startNodeId]!.position
+  const b = level.nodes[wall.endNodeId]!.position
+  const n = perpendicular(sub(b, a))
+  return dot(sub(point, a), n) >= 0 ? 'left' : 'right'
 }

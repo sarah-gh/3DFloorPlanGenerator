@@ -1,11 +1,39 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { finishDisplayColor } from '@/core/materials/catalog'
+import { resolveWallFinish } from '@/core/plan/wallSides'
 import { usePlanStore } from '@/stores/plan'
+import { useProjectStore } from '@/stores/project'
 import { useSelectionStore } from '@/stores/selection'
 import { pointsAttr } from '../svg'
 
-defineProps<{ px: (pixels: number) => number; showNodes: boolean }>()
+const props = defineProps<{
+  px: (pixels: number) => number
+  showNodes: boolean
+  /** Shows each wall face in its finish color, for painting. */
+  paintView?: boolean
+}>()
 
 const plan = usePlanStore()
+const project = useProjectStore()
+
+/** Each wall split lengthwise into its two faces, with the color each face shows. */
+const faces = computed(() => {
+  if (!props.paintView) return []
+  const settings = project.project.settings
+  return [...plan.outlines.values()].flatMap((o) => {
+    const wall = plan.level.walls[o.wallId]
+    if (!wall) return []
+    const sides = plan.sides.get(o.wallId)
+    const [start, sRight, eRight, end, eLeft, sLeft] = o.polygon
+    const color = (side: 'left' | 'right') =>
+      finishDisplayColor(resolveWallFinish(wall, side, sides, settings))
+    return [
+      { key: `${o.wallId}:r`, points: [start!, sRight!, eRight!, end!], color: color('right') },
+      { key: `${o.wallId}:l`, points: [end!, eLeft!, sLeft!, start!], color: color('left') },
+    ]
+  })
+})
 const selection = useSelectionStore()
 
 const wallClass = (id: string) => ({
@@ -24,6 +52,13 @@ const wallClass = (id: string) => ({
       :points="pointsAttr(outline.polygon)"
       class="wall"
       :class="wallClass(outline.wallId)"
+    />
+    <polygon
+      v-for="face in faces"
+      :key="face.key"
+      :points="pointsAttr(face.points)"
+      class="face"
+      :style="{ fill: face.color }"
     />
     <template v-for="node in plan.level.nodes" :key="node.id">
       <circle
@@ -46,6 +81,12 @@ const wallClass = (id: string) => ({
 </template>
 
 <style scoped>
+.face {
+  stroke: var(--wall);
+  stroke-width: 0.5;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
 .wall {
   fill: var(--wall);
   stroke: var(--wall);

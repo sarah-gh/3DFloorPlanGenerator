@@ -17,4 +17,5 @@ export const BUILD_TOOLS: ToolEntry[] = [
   { id: 'window', label: 'Window', icon: 'window', key: 'N' },
   { id: 'arch', label: 'Arch', icon: 'arch', key: 'A' },
   { id: 'measure', label: 'Measure', icon: 'measure', key: 'M' },
+  { id: 'paint', label: 'Paint', icon: 'brush', key: 'P' },
 ]

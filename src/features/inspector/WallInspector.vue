@@ -3,8 +3,8 @@ import { computed } from 'vue'
 import { getWallLength } from '@/core/model/queries'
 import { setWallLength, updateWall } from '@/core/operations/walls'
 import { resolveWallFinish, type WallSide } from '@/core/plan/wallSides'
-import type { Id, WallKind } from '@/core/model/types'
-import ColorInput from '@/ui/ColorInput.vue'
+import type { Id, SurfaceFinish, WallKind } from '@/core/model/types'
+import FinishPicker from '@/features/materials/FinishPicker.vue'
 import FormRow from '@/ui/FormRow.vue'
 import LengthInput from '@/ui/LengthInput.vue'
 import SegmentedControl from '@/ui/SegmentedControl.vue'
@@ -39,12 +39,8 @@ const kinds: { value: WallKind; label: string }[] = [
   { value: 'railing', label: 'Railing' },
 ]
 
-const setFaceColor = (side: WallSide, color: string) => {
-  const current = faces.value.find((f) => f.side === side)!.finish
-  changeLevel('Paint wall', (lv) =>
-    updateWall(lv, props.wallId, { [side]: { materialId: current.materialId, color } }),
-  )
-}
+const setFace = (side: WallSide, finish: SurfaceFinish) =>
+  changeLevel('Paint wall', (lv) => updateWall(lv, props.wallId, { [side]: { ...finish } }))
 const resetFace = (side: WallSide) =>
   changeLevel('Reset wall finish', (lv) => updateWall(lv, props.wallId, { [side]: null }))
 </script>
@@ -95,18 +91,23 @@ const resetFace = (side: WallSide) =>
 
   <InspectorSection title="Faces">
     <div v-for="face in faces" :key="face.side" class="face">
-      <FormRow :label="face.facing" :hint="`The ${face.side} face of the wall`">
-        <ColorInput
-          :value="face.finish.color"
-          :label="`${face.facing} face color`"
-          @commit="(c) => setFaceColor(face.side, c)"
-        />
+      <div class="face-head">
+        <span>Facing {{ face.facing }}</span>
         <button v-if="face.custom" type="button" class="link" @click="resetFace(face.side)">
           Use default
         </button>
-      </FormRow>
+      </div>
+      <FinishPicker
+        :finish="face.finish"
+        surface="wall"
+        :label="`${face.facing} face`"
+        @change="(f) => setFace(face.side, f)"
+      />
     </div>
-    <p class="note">Faces without their own color use the project's inside or outside color.</p>
+    <p class="note">
+      Faces without their own finish use the project's inside or outside default. Tip: the Paint
+      tool (P) paints faces with a click.
+    </p>
   </InspectorSection>
 
   <InspectorSection title="Actions">
@@ -115,6 +116,16 @@ const resetFace = (side: WallSide) =>
 </template>
 
 <style scoped>
+.face + .face {
+  margin-top: 10px;
+}
+.face-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
 .link {
   border: 0;
   background: none;

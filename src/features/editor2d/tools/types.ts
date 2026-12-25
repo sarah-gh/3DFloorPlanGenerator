@@ -33,6 +33,8 @@ export interface PlanTool {
   onPointerMove(e: PlanPointerEvent): void
   onPointerUp(e: PlanPointerEvent): void
   onDoubleClick?(e: PlanPointerEvent): void
+  /** The pointer left the plan. */
+  onPointerLeave?(): void
   /** Returns true when the tool handled the key. */
   onKeyDown?(e: KeyboardEvent): boolean
   /** Abandons whatever the tool is in the middle of. */

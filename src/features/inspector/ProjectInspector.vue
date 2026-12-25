@@ -8,8 +8,11 @@ import { pickBackgroundPicture } from '@/features/project/backgroundPicture'
 import { useEditorStore } from '@/stores/editor'
 import { showToast } from '@/ui/toast'
 import AppButton from '@/ui/AppButton.vue'
+import { applyStyle, HOUSE_STYLES, type HouseStyle } from '@/core/materials/styles'
+import FinishPicker from '@/features/materials/FinishPicker.vue'
+import MaterialSwatch from '@/features/materials/MaterialSwatch.vue'
+import { confirmDialog } from '@/ui/dialog'
 import NumberInput from '@/ui/NumberInput.vue'
-import ColorInput from '@/ui/ColorInput.vue'
 import FormRow from '@/ui/FormRow.vue'
 import LengthInput from '@/ui/LengthInput.vue'
 import SegmentedControl from '@/ui/SegmentedControl.vue'
@@ -60,6 +63,21 @@ async function addBackground() {
 function startCalibration() {
   if (editor.layout === '3d') editor.layout = 'split'
   editor.tool = 'calibrate'
+}
+
+async function useStyle(style: HouseStyle) {
+  const painted = project.levels.some((lv) =>
+    Object.values(lv.walls).some((w) => w.left || w.right),
+  )
+  if (painted) {
+    const ok = await confirmDialog({
+      title: `Use the ${style.name} style?`,
+      message: 'Walls you painted one by one go back to the style. You can undo this.',
+      confirmLabel: 'Use style',
+    })
+    if (!ok) return
+  }
+  project.change(`Style: ${style.name}`, (d) => applyStyle(d, style))
 }
 
 const unitOptions: { value: UnitSystem; label: string }[] = [
@@ -128,42 +146,53 @@ const unitOptions: { value: UnitSystem; label: string }[] = [
           @change="(v) => patchRoof('Turn roof', { direction: Number(v) })"
         />
       </FormRow>
-      <FormRow label="Color">
-        <ColorInput
-          :value="roof.finish.color"
-          label="Roof color"
-          @commit="(c) => patchRoof('Change roof color', { finish: { ...roof!.finish, color: c } })"
-        />
-      </FormRow>
+      <div class="sub">Roofing</div>
+      <FinishPicker
+        :finish="roof.finish"
+        surface="roof"
+        label="Roofing"
+        @change="(f) => patchRoof('Change roofing', { finish: f })"
+      />
     </template>
   </InspectorSection>
-  <InspectorSection title="Default wall colors">
-    <FormRow label="Inside">
-      <ColorInput
-        :value="settings.interiorFinish.color"
-        label="Inside wall color"
-        @commit="
-          (c) =>
-            project.change(
-              'Change inside wall color',
-              (d) => void (d.settings.interiorFinish.color = c),
-            )
-        "
-      />
-    </FormRow>
-    <FormRow label="Outside">
-      <ColorInput
-        :value="settings.exteriorFinish.color"
-        label="Outside wall color"
-        @commit="
-          (c) =>
-            project.change(
-              'Change outside wall color',
-              (d) => void (d.settings.exteriorFinish.color = c),
-            )
-        "
-      />
-    </FormRow>
+  <InspectorSection title="House style">
+    <p class="note">Sets every wall, floor, ceiling and the roof at once. You can undo it.</p>
+    <div class="styles">
+      <button
+        v-for="style in HOUSE_STYLES"
+        :key="style.id"
+        type="button"
+        class="style"
+        @click="useStyle(style)"
+      >
+        <span class="chips">
+          <MaterialSwatch :finish="style.exterior" :size="18" />
+          <MaterialSwatch :finish="style.roof" :size="18" />
+          <MaterialSwatch :finish="style.floor" :size="18" />
+        </span>
+        {{ style.name }}
+      </button>
+    </div>
+  </InspectorSection>
+  <InspectorSection title="Default wall finishes">
+    <div class="sub">Inside</div>
+    <FinishPicker
+      :finish="settings.interiorFinish"
+      surface="wall"
+      label="Inside walls"
+      @change="
+        (f) => project.change('Change inside walls', (d) => void (d.settings.interiorFinish = f))
+      "
+    />
+    <div class="sub">Outside</div>
+    <FinishPicker
+      :finish="settings.exteriorFinish"
+      surface="wall"
+      label="Outside walls"
+      @change="
+        (f) => project.change('Change outside walls', (d) => void (d.settings.exteriorFinish = f))
+      "
+    />
   </InspectorSection>
   <InspectorSection title="Background picture">
     <p v-if="!background" class="note">
@@ -210,6 +239,39 @@ const unitOptions: { value: UnitSystem; label: string }[] = [
 </template>
 
 <style scoped>
+.sub {
+  margin: 10px 0 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.sub:first-child {
+  margin-top: 0;
+}
+.styles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.style {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  text-align: left;
+  font-size: 12px;
+}
+.style:hover {
+  border-color: var(--accent);
+}
+.chips {
+  display: flex;
+  gap: 3px;
+}
 .note {
   margin: 0 0 10px;
   color: var(--text-muted);

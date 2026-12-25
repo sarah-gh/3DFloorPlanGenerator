@@ -8,8 +8,11 @@ import ProjectInspector from './ProjectInspector.vue'
 import RoomInspector from './RoomInspector.vue'
 import WallInspector from './WallInspector.vue'
 import { useInspector } from './useInspector'
+import PaintPanel from '@/features/materials/PaintPanel.vue'
+import { useEditorStore } from '@/stores/editor'
 
 const { plan, selection, deleteSelection } = useInspector()
+const editor = useEditorStore()
 
 /** The single selected item, if it still exists. */
 const item = computed(() => {
@@ -27,7 +30,8 @@ const item = computed(() => {
 
 <template>
   <aside class="inspector" aria-label="Inspector">
-    <WallInspector v-if="item?.kind === 'wall'" :key="item.id" :wall-id="item.id" />
+    <PaintPanel v-if="editor.tool === 'paint'" />
+    <WallInspector v-else-if="item?.kind === 'wall'" :key="item.id" :wall-id="item.id" />
     <OpeningInspector v-else-if="item?.kind === 'opening'" :key="item.id" :opening-id="item.id" />
     <RoomInspector v-else-if="item?.kind === 'room'" :key="item.id" :room-id="item.id" />
     <NodeInspector v-else-if="item?.kind === 'node'" :key="item.id" :node-id="item.id" />

@@ -1,32 +1,69 @@
 /**
- * Materials for the house, cached by finish so walls with the same color share one material.
- * Phase 3 replaces the flat colors with textures from the material catalog.
+ * Three.js materials for surface finishes, built from the material catalog and cached so
+ * surfaces with the same finish share one material and one set of textures.
  */
 import * as THREE from 'three'
+import { getMaterial, type MaterialDef } from '@/core/materials/catalog'
 import type { SurfaceFinish } from '@/core/model/types'
-
-const ROUGHNESS: Record<string, number> = {
-  paint: 0.9,
-  plaster: 0.95,
-  'wood-oak': 0.6,
-  'roof-tiles': 0.8,
-}
+import { textureUrl, type TextureMap } from '@/features/materials/textures'
 
 export class MaterialLibrary {
-  private readonly cache = new Map<string, THREE.Material>()
+  private readonly cache = new Map<string, THREE.MeshStandardMaterial>()
+  private readonly textures = new Map<string, THREE.Texture>()
+  private readonly loader = new THREE.TextureLoader()
+  /** Called when a texture finishes loading, so the view can render again. */
+  onTextureLoad: () => void = () => {}
+  /** Set from the renderer for sharper textures at grazing angles. */
+  anisotropy = 1
 
   finish(finish: SurfaceFinish, options: { side?: THREE.Side } = {}): THREE.Material {
-    const key = `${finish.materialId}|${finish.color}|${options.side ?? THREE.FrontSide}`
+    const side = options.side ?? THREE.FrontSide
+    const key = `${finish.materialId}|${finish.color}|${side}`
     let m = this.cache.get(key)
     if (!m) {
-      m = new THREE.MeshStandardMaterial({
-        color: finish.color,
-        roughness: ROUGHNESS[finish.materialId] ?? 0.85,
-        side: options.side ?? THREE.FrontSide,
-      })
+      m = this.create(getMaterial(finish.materialId), finish.color, side)
       this.cache.set(key, m)
     }
     return m
+  }
+
+  private create(def: MaterialDef, color: string, side: THREE.Side) {
+    const m = new THREE.MeshStandardMaterial({ color, roughness: def.roughness, side })
+    if (!def.texture) return m
+    // Colorable materials show the chosen color evenly and take only a soft relief and the
+    // roughness from the texture: their color and occlusion maps have stains that look dirty
+    // once recolored.
+    m.normalMap = this.texture(def, 'normal')
+    // arm = ambient occlusion (r), roughness (g), metalness (b); the maps multiply these.
+    const arm = this.texture(def, 'arm')
+    if (def.colorable) {
+      m.normalScale.set(0.5, 0.5)
+    } else {
+      m.map = this.texture(def, 'color')
+      m.aoMap = arm
+    }
+    m.roughnessMap = arm
+    m.metalnessMap = arm
+    m.roughness = 1
+    m.metalness = 1
+    return m
+  }
+
+  private texture(def: MaterialDef, map: TextureMap): THREE.Texture {
+    const url = textureUrl(def, map)!
+    let t = this.textures.get(url)
+    if (!t) {
+      t = this.loader.load(url, () => this.onTextureLoad())
+      t.wrapS = THREE.RepeatWrapping
+      t.wrapT = THREE.RepeatWrapping
+      // UVs are in meters: one repeat per tile of the texture's real size.
+      const repeat = 100 / def.texture!.size
+      t.repeat.set(repeat, repeat)
+      t.anisotropy = this.anisotropy
+      if (map === 'color') t.colorSpace = THREE.SRGBColorSpace
+      this.textures.set(url, t)
+    }
+    return t
   }
 
   /** Fixed materials for trim, frames and glass. */
@@ -51,6 +88,8 @@ export class MaterialLibrary {
   dispose() {
     for (const m of this.cache.values()) m.dispose()
     this.cache.clear()
+    for (const t of this.textures.values()) t.dispose()
+    this.textures.clear()
     for (const m of [
       this.wallTop,
       this.reveal,

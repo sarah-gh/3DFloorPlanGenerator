@@ -1,0 +1,81 @@
+/** Ready-made colors for the paint picker, in rows of related shades. */
+export const PAINT_PALETTE: readonly { name: string; colors: readonly string[] }[] = [
+  {
+    name: 'Whites',
+    colors: [
+      '#ffffff',
+      '#f7f4ee',
+      '#f4f2ee',
+      '#efe9df',
+      '#ece6dc',
+      '#e8e2d6',
+      '#e3ddd3',
+      '#dcd6cc',
+    ],
+  },
+  {
+    name: 'Neutrals',
+    colors: [
+      '#d4cbbd',
+      '#c2b6a3',
+      '#a89c89',
+      '#8b8173',
+      '#c9c9c4',
+      '#a7a7a2',
+      '#7d7f80',
+      '#4f5357',
+    ],
+  },
+  {
+    name: 'Warm',
+    colors: [
+      '#f3dfc4',
+      '#ecc9a0',
+      '#e2b07a',
+      '#d4935c',
+      '#c46e4f',
+      '#a8543f',
+      '#e8c7c0',
+      '#c98f8a',
+    ],
+  },
+  {
+    name: 'Cool',
+    colors: [
+      '#dbe6e4',
+      '#b9cfcc',
+      '#8fb1ad',
+      '#5e8b86',
+      '#d6e0ea',
+      '#a9bfd4',
+      '#6f8fb0',
+      '#3f5f80',
+    ],
+  },
+  {
+    name: 'Greens',
+    colors: [
+      '#e3e8d4',
+      '#c8d3ae',
+      '#a3b37f',
+      '#7a8f58',
+      '#56693f',
+      '#3d4a30',
+      '#d9e4d0',
+      '#9fbf9a',
+    ],
+  },
+  {
+    name: 'Bold',
+    colors: [
+      '#f2c94c',
+      '#e07a3f',
+      '#c0392b',
+      '#8e3b5f',
+      '#5b4a8b',
+      '#2e6f9e',
+      '#1f7a6a',
+      '#2b2b2b',
+    ],
+  },
+]

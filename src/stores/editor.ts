@@ -12,6 +12,7 @@ export type BuildTool =
   | 'window'
   | 'arch'
   | 'measure'
+  | 'paint'
   /** Not on the tool rail: started from the Background section of the inspector. */
   | 'calibrate'
 

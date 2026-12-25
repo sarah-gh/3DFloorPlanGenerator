@@ -38,8 +38,38 @@ export const useProjectStore = defineStore('project', () => {
   const undoLabel = fromHistory(() => history.undoLabel)
   const redoLabel = fromHistory(() => history.redoLabel)
 
+  /**
+   * A preview is a change shown only while the pointer hovers (painting shows the paint
+   * before the click). It is an open transaction that `commitPreview` keeps as one undo
+   * step; any other change, undo or redo drops it first, so it never leaks into history.
+   */
+  const previewing = shallowRef(false)
+
+  function preview(label: string, recipe: (draft: Draft<Project>) => void) {
+    clearPreview()
+    history.begin(label)
+    previewing.value = true
+    history.apply(label, recipe)
+    sync()
+  }
+
+  function clearPreview() {
+    if (!previewing.value) return
+    previewing.value = false
+    history.cancel()
+    sync()
+  }
+
+  function commitPreview() {
+    if (!previewing.value) return
+    previewing.value = false
+    history.commit()
+    sync()
+  }
+
   /** Changes the project as one undo step (or as part of the open transaction). */
   function change(label: string, recipe: (draft: Draft<Project>) => void): boolean {
+    clearPreview()
     const changed = history.apply(label, recipe)
     if (changed) sync()
     return changed
@@ -55,6 +85,7 @@ export const useProjectStore = defineStore('project', () => {
   }
 
   function begin(label: string) {
+    clearPreview()
     history.begin(label)
   }
 
@@ -69,15 +100,18 @@ export const useProjectStore = defineStore('project', () => {
   }
 
   function undo() {
+    clearPreview()
     if (history.undo()) sync()
   }
 
   function redo() {
+    clearPreview()
     if (history.redo()) sync()
   }
 
   /** Opens a project, replacing the current one and clearing undo history. */
   function open(next: Project) {
+    previewing.value = false
     history.reset(next)
     sync()
   }
@@ -97,5 +131,9 @@ export const useProjectStore = defineStore('project', () => {
     undo,
     redo,
     open,
+    previewing,
+    preview,
+    clearPreview,
+    commitPreview,
   }
 })

@@ -147,6 +147,11 @@ export function interiorPoint(polygon: Vec2[]): Vec2 {
 export interface DerivedRoom {
   /** The Room record id when the user has edited this room, otherwise a key from its walls. */
   id: Id
+  /**
+   * A key from the room's walls. Unlike `id`, it stays the same when the user first edits
+   * the room (which creates its Room record), so it is safe across a preview.
+   */
+  key: string
   /** The matching Room record, or null for a room the user has not edited yet. */
   room: Room | null
   face: DetectedFace
@@ -165,8 +170,10 @@ export function deriveRooms(level: Level): DerivedRoom[] {
     const room =
       records.find((r) => !used.has(r.id) && containsPoint(face.polygon, r.anchor)) ?? null
     if (room) used.add(room.id)
+    const key = `auto:${[...face.wallIds].sort().join(',')}`
     return {
-      id: room?.id ?? `auto:${[...face.wallIds].sort().join(',')}`,
+      id: room?.id ?? key,
+      key,
       room,
       face,
       labelPoint: interiorPoint(face.polygon),

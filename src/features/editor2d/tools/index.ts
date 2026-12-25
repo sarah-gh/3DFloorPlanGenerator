@@ -3,6 +3,7 @@ import type { ToolContext } from './context'
 import { createCalibrateTool } from './calibrateTool'
 import { createMeasureTool } from './measureTool'
 import { createOpeningTool } from './openingTool'
+import { createPaintTool } from './paintTool'
 import { createRoomTool } from './roomTool'
 import { createSelectTool } from './selectTool'
 import type { PlanTool } from './types'
@@ -18,5 +19,6 @@ export function createTools(ctx: ToolContext): Record<BuildTool, PlanTool> {
     arch: createOpeningTool(ctx, 'arch'),
     measure: createMeasureTool(ctx),
     calibrate: createCalibrateTool(ctx),
+    paint: createPaintTool(ctx),
   }
 }

@@ -36,6 +36,17 @@ export interface PickTag {
   id: Id
 }
 
+/**
+ * Which paintable surface a mesh is. For walls the face comes from the material slot that
+ * was hit (WALL_SLOTS); for roofs only slot 0 (the roof surface) is paintable.
+ */
+export type SurfaceTag = 'wall' | 'floor' | 'ceiling' | 'roof'
+
+const surface = <T extends THREE.Object3D>(object: T, kind: SurfaceTag): T => {
+  object.userData.surface = kind
+  return object
+}
+
 export interface WallEntry {
   wallId: Id
   full: THREE.Mesh
@@ -112,7 +123,7 @@ export function buildHouse(input: HouseInput): HouseModel {
       const mesh = new THREE.Mesh(g, isRailing ? materials.metal : [...faceMaterials, trim])
       mesh.castShadow = true
       mesh.receiveShadow = true
-      return tag(mesh, { kind: 'wall', id: wall.id }) as THREE.Mesh
+      return surface(tag(mesh, { kind: 'wall', id: wall.id }), 'wall') as THREE.Mesh
     }
     const height = effectiveHeight(wall.kind, wall.height)
     const full = make(height, materials.reveal)
@@ -172,7 +183,7 @@ export function buildHouse(input: HouseInput): HouseModel {
     geometries.push(floorGeometry)
     const floorMesh = new THREE.Mesh(floorGeometry, materials.finish(floorFinish))
     floorMesh.receiveShadow = true
-    root.add(tag(floorMesh, { kind: 'room', id: room.id }))
+    root.add(surface(tag(floorMesh, { kind: 'room', id: room.id }), 'floor'))
 
     const ceiling = room.room?.ceiling ?? { enabled: true, finish: FINISHES.ceiling }
     if (ceiling.enabled) {
@@ -187,7 +198,7 @@ export function buildHouse(input: HouseInput): HouseModel {
       geometries.push(g)
       const mesh = new THREE.Mesh(g, materials.finish(ceiling.finish))
       mesh.receiveShadow = true
-      root.add(tag(mesh, { kind: 'room', id: room.id }))
+      root.add(surface(tag(mesh, { kind: 'room', id: room.id }), 'ceiling'))
       ceilings.push(mesh)
     }
   }
@@ -228,7 +239,7 @@ export function buildHouse(input: HouseInput): HouseModel {
       const mesh = new THREE.Mesh(g, [roofMaterial, gableMaterial])
       mesh.castShadow = true
       mesh.receiveShadow = true
-      root.add(mesh)
+      root.add(surface(mesh, 'roof'))
       roofs.push(mesh)
     }
   }

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { FINISHES } from '@/core/model/defaults'
+import { finishDisplayColor } from '@/core/materials/catalog'
 import { formatArea } from '@/core/units/length'
 import { usePlanStore } from '@/stores/plan'
 import { useProjectStore } from '@/stores/project'
 import { useSelectionStore } from '@/stores/selection'
 import { pointsAttr } from '../svg'
 
-defineProps<{ px: (pixels: number) => number }>()
+/** `paintView` shows floors in their full color, for painting. */
+defineProps<{ px: (pixels: number) => number; paintView?: boolean }>()
 
 const plan = usePlanStore()
 const project = useProjectStore()
@@ -21,10 +23,11 @@ const selection = useSelectionStore()
       :points="pointsAttr(room.face.polygon)"
       class="room"
       :class="{
+        paint: paintView,
         selected: selection.isSelected('room', room.id),
         hovered: selection.hover?.kind === 'room' && selection.hover.id === room.id,
       }"
-      :style="{ '--room-fill': room.room?.floor.color ?? FINISHES.floor.color }"
+      :style="{ '--room-fill': finishDisplayColor(room.room?.floor ?? FINISHES.floor) }"
     />
     <g v-for="room in plan.rooms" :key="`label-${room.id}`" class="label">
       <text :x="room.labelPoint.x" :y="room.labelPoint.y" :font-size="px(13)" class="name">
@@ -42,6 +45,9 @@ const selection = useSelectionStore()
   fill: var(--room-fill, var(--room-default));
   fill-opacity: 0.28;
   stroke: none;
+}
+.room.paint {
+  fill-opacity: 0.85;
 }
 .room.hovered {
   fill-opacity: 0.4;

@@ -4,7 +4,7 @@ import { updateRoom, defaultRoom, type RoomPatch } from '@/core/operations/rooms
 import { formatArea, formatLength } from '@/core/units/length'
 import { distance } from '@/core/geometry/vec2'
 import type { Id } from '@/core/model/types'
-import ColorInput from '@/ui/ColorInput.vue'
+import FinishPicker from '@/features/materials/FinishPicker.vue'
 import FormRow from '@/ui/FormRow.vue'
 import TextInput from '@/ui/TextInput.vue'
 import DeleteButton from './DeleteButton.vue'
@@ -49,36 +49,32 @@ function patch(label: string, p: RoomPatch) {
     </FormRow>
   </InspectorSection>
   <InspectorSection title="Floor and ceiling">
-    <FormRow label="Floor">
-      <ColorInput
-        :value="room.floor.color"
-        label="Floor color"
-        @commit="(c) => patch('Change floor color', { floor: { ...room.floor, color: c } })"
-      />
-    </FormRow>
-    <FormRow label="Ceiling">
+    <div class="sub">Floor</div>
+    <FinishPicker
+      :finish="room.floor"
+      surface="floor"
+      label="Floor"
+      @change="(f) => patch('Change floor', { floor: f })"
+    />
+    <label class="sub check">
       <input
         type="checkbox"
         :checked="room.ceiling.enabled"
-        aria-label="Ceiling"
         @change="
           patch('Toggle ceiling', {
             ceiling: { ...room.ceiling, enabled: ($event.target as HTMLInputElement).checked },
           })
         "
       />
-      <ColorInput
-        v-if="room.ceiling.enabled"
-        :value="room.ceiling.finish.color"
-        label="Ceiling color"
-        @commit="
-          (c) =>
-            patch('Change ceiling color', {
-              ceiling: { ...room.ceiling, finish: { ...room.ceiling.finish, color: c } },
-            })
-        "
-      />
-    </FormRow>
+      Ceiling
+    </label>
+    <FinishPicker
+      v-if="room.ceiling.enabled"
+      :finish="room.ceiling.finish"
+      surface="ceiling"
+      label="Ceiling"
+      @change="(f) => patch('Change ceiling', { ceiling: { ...room.ceiling, finish: f } })"
+    />
   </InspectorSection>
   <InspectorSection title="Actions">
     <DeleteButton label="Delete room and its walls" @click="deleteSelection" />
@@ -86,6 +82,21 @@ function patch(label: string, p: RoomPatch) {
 </template>
 
 <style scoped>
+.sub {
+  display: block;
+  margin: 10px 0 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.sub:first-child {
+  margin-top: 0;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
 .value {
   font-variant-numeric: tabular-nums;
 }

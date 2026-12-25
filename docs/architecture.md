@@ -20,6 +20,7 @@ features/ ──▶ stores/ ──▶ core/
   - `inspector/`: the panel that edits the selection
   - `project/`: saving, opening, autosave, the sample house
   - `viewer3d/`: the Three.js view, built from the document
+  - `materials/`: material swatches, pickers and the paint panel
   - `catalog/`: coming in a later phase
 - **`ui/`** holds generic components with no knowledge of houses.
 - **`legacy/`** is the previous editor. Nothing new may import from it. It is deleted once
@@ -46,6 +47,24 @@ features/ ──▶ stores/ ──▶ core/
 - **Records by id.** Collections are `Record<Id, T>` for stable ids and O(1) lookups.
 - **Versioned files.** `schemaVersion` is checked by `parseProject`. When the schema changes,
   add a migration there.
+
+## Materials and painting
+
+`core/materials/catalog.ts` lists every material: its name, category, which surfaces it fits,
+its texture folder and real tile size, and an average swatch color for 2D. A `SurfaceFinish`
+is a material id plus a color. For **colorable** materials (paint, plaster, stucco, concrete,
+carpet) the color is the surface color and the texture adds only relief; for **natural**
+ones (brick, stone, wood, tile, roofing) the color is a tint and white shows the material
+as it is. Unknown ids from older files render as paint.
+
+`core/operations/paint.ts` defines `PaintTarget` (a wall face, all faces of a room or of the
+outside, a floor, a ceiling, the roof) and paints or reads one. Rooms are named by
+`DerivedRoom.key`, which does not change when painting creates the room's record.
+
+The paint brush lives in `stores/paint.ts`. Hovering shows the brush on the surface as a
+**preview**: `project.preview()` opens a transaction that is reverted when the pointer moves
+on and kept as one undo step on click (`commitPreview`). Any other change, undo or redo drops
+an open preview first, and autosave skips preview states.
 
 ## Derived plan geometry (`core/plan`)
 
@@ -121,6 +140,19 @@ in `stores/editor.ts` and `stores/selection.ts` and is never saved in the projec
 ## Assets
 
 Models and textures are static files in `public/assets/` and are loaded by URL at runtime,
-so they are not bundled into the JavaScript. The Blender scripts in `tools/blender/` will
-normalize models (meters, origin at floor center, facing +z, Draco compression) and render
-catalog thumbnails.
+so they are not bundled into the JavaScript.
+
+Material textures come from Poly Haven (CC0, checked at https://polyhaven.com/license).
+To add one:
+
+1. Add its Poly Haven id to `tools/assets/polyhaven-textures.json` and run
+   `node tools/assets/fetch-polyhaven.mjs`. This downloads `color.jpg`, `normal.jpg` (OpenGL)
+   and `arm.jpg` (occlusion, roughness, metalness) and rewrites `credits.json`.
+2. Shrink the maps with Blender:
+   `blender -b --python-exit-code 1 -P tools/blender/optimize_textures.py -- public/assets/textures/polyhaven`
+   (color maps to 1024 px, data maps to 512 px, JPEG quality 80).
+3. Add a `MaterialDef` to `core/materials/catalog.ts` with the tile size from `credits.json`
+   and its average color as `swatch`.
+
+The remaining Blender scripts will normalize furniture models (meters, origin at floor
+center, facing +z, Draco compression) and render catalog thumbnails.

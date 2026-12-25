@@ -21,7 +21,9 @@ export class MeshBuilder {
     if (points.length < 3) return
     // Project onto the polygon's plane to triangulate in 2D.
     const n = normal.clone().normalize()
-    const helper = Math.abs(n.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0)
+    // Sloped and vertical faces keep "up" as the texture's v axis, so roof tiles and bricks run
+    // level. Only (nearly) horizontal faces use x.
+    const helper = Math.abs(n.y) < 0.999 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0)
     const ax = new THREE.Vector3().crossVectors(helper, n).normalize()
     const ay = new THREE.Vector3().crossVectors(n, ax)
     const flat = points.map((p) => new THREE.Vector2(p.dot(ax), p.dot(ay)))

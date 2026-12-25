@@ -45,7 +45,7 @@ export function useShortcuts(actions: ShortcutActions) {
   const plain: Record<string, () => void> = {
     delete: () => actions.deleteSelection(),
     backspace: () => actions.deleteSelection(),
-    escape: () => selection.clear(),
+    escape: () => (editor.tool === 'select' ? selection.clear() : (editor.tool = 'select')),
     f: () => actions.fit(),
     g: () => (editor.snap.grid = !editor.snap.grid),
     '+': () => actions.zoomBy(1.25),

@@ -3,7 +3,7 @@
  * The 3D view of the active level. Rebuilds the model when the plan changes, cuts walls
  * away as the camera moves, and shares the selection with the 2D editor.
  */
-import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import type { WallDisplay } from '@/stores/editor'
 import { useEditorStore } from '@/stores/editor'
 import { usePlanStore } from '@/stores/plan'
@@ -11,7 +11,11 @@ import { useProjectStore } from '@/stores/project'
 import { useSelectionStore } from '@/stores/selection'
 import IconButton from '@/ui/IconButton.vue'
 import SegmentedControl from '@/ui/SegmentedControl.vue'
+import { roomKeyOf, type PaintTarget } from '@/core/operations/paint'
+import { usePaintStore } from '@/stores/paint'
 import { buildHouse, type PickTag } from './build/buildHouse'
+import { WALL_SLOTS } from './build/wallGeometry'
+import { ROOF_SLOTS } from './build/roofMesh'
 import { MaterialLibrary } from './build/materials'
 import { ViewerEngine } from './engine/ViewerEngine'
 import { applyWallDisplay } from './engine/wallDisplay'
@@ -20,10 +24,13 @@ const project = useProjectStore()
 const editor = useEditorStore()
 const plan = usePlanStore()
 const selection = useSelectionStore()
+const brush = usePaintStore()
+const painting = computed(() => editor.tool === 'paint')
 
 const host = ref<HTMLDivElement | null>(null)
 const engine = shallowRef<ViewerEngine | null>(null)
 const materials = new MaterialLibrary()
+materials.onTextureLoad = () => engine.value?.invalidate()
 const failed = ref(false)
 
 const displayOptions: { value: WallDisplay; label: string }[] = [
@@ -85,24 +92,60 @@ watch(() => [project.project, plan.level], rebuild)
 watch(() => [editor.wallDisplay, editor.showRoof], applyDisplay)
 watch(() => selection.items, applySelection, { deep: true })
 
-// Clicks select; drags only move the camera.
+/** The paintable surface under a screen point. Shift widens a wall face to its room. */
+function paintTargetAt(e: PointerEvent): PaintTarget | null {
+  const hit = engine.value?.surfaceAt(e.clientX, e.clientY)
+  if (!hit?.surface) return null
+  const id = hit.pick?.id
+  switch (hit.surface) {
+    case 'wall': {
+      if (!id || (hit.slot !== WALL_SLOTS.left && hit.slot !== WALL_SLOTS.right)) return null
+      const side = hit.slot === WALL_SLOTS.left ? 'left' : 'right'
+      if (!e.shiftKey) return { kind: 'wall-face', wallId: id, side }
+      return { kind: 'room-walls', roomKey: roomKeyOf(plan, plan.sides.get(id)?.[side] ?? null) }
+    }
+    case 'floor':
+    case 'ceiling': {
+      const room = plan.rooms.find((r) => r.id === id)
+      return room ? { kind: hit.surface, roomKey: room.key } : null
+    }
+    case 'roof':
+      return hit.slot === ROOF_SLOTS.surface ? { kind: 'roof' } : null
+  }
+}
+
+// Clicks select (or paint); drags only move the camera.
 let downAt: { x: number; y: number } | null = null
 function onPointerDown(e: PointerEvent) {
   downAt = { x: e.clientX, y: e.clientY }
+}
+function onPointerMove(e: PointerEvent) {
+  if (!painting.value || e.buttons !== 0) return
+  brush.hover(e.altKey ? null : paintTargetAt(e))
 }
 function onPointerUp(e: PointerEvent) {
   if (!downAt || e.button !== 0) return
   const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y)
   downAt = null
   if (moved > 4) return
+  if (painting.value) {
+    const t = paintTargetAt(e)
+    if (t && e.altKey) brush.pick(t)
+    else if (t) brush.apply(t)
+    return
+  }
   const hit = engine.value?.pick(e.clientX, e.clientY) ?? null
   if (hit) selection.select(hit, e.shiftKey)
   else if (!e.shiftKey) selection.clear()
+}
+function onPointerLeave() {
+  if (painting.value) brush.leave()
 }
 
 onMounted(() => {
   try {
     const e = new ViewerEngine(host.value!)
+    materials.anisotropy = Math.min(8, e.renderer.capabilities.getMaxAnisotropy())
     e.onCameraChange = () => {
       if (editor.wallDisplay === 'cutaway') applyDisplay()
     }
@@ -124,7 +167,15 @@ defineExpose({ fit: () => engine.value?.viewFrom('corner') })
 
 <template>
   <div class="viewer">
-    <div ref="host" class="canvas" @pointerdown="onPointerDown" @pointerup="onPointerUp" />
+    <div
+      ref="host"
+      class="canvas"
+      :class="{ painting }"
+      @pointerdown="onPointerDown"
+      @pointermove="onPointerMove"
+      @pointerup="onPointerUp"
+      @pointerleave="onPointerLeave"
+    />
     <div v-if="failed" class="failed">
       3D view is not available: this browser could not start WebGL.
     </div>
@@ -144,10 +195,19 @@ defineExpose({ fit: () => engine.value?.viewFrom('corner') })
         Roof
       </label>
       <span class="divider" />
+      <IconButton
+        icon="brush"
+        label="Paint (P)"
+        :active="painting"
+        @click="editor.tool = painting ? 'select' : 'paint'"
+      />
       <IconButton icon="house" label="3/4 view" @click="engine?.viewFrom('corner')" />
       <IconButton icon="grid" label="Top view" @click="engine?.viewFrom('top')" />
     </div>
-    <p class="help">Drag to orbit · right-drag to pan · scroll to zoom · click to select</p>
+    <p class="help">
+      Drag to orbit · right-drag to pan · scroll to zoom ·
+      {{ painting ? 'click to paint · Shift: whole room · Alt: pick up' : 'click to select' }}
+    </p>
   </div>
 </template>
 
@@ -161,6 +221,9 @@ defineExpose({ fit: () => engine.value?.viewFrom('corner') })
 .canvas {
   position: absolute;
   inset: 0;
+}
+.canvas.painting {
+  cursor: crosshair;
 }
 .canvas :deep(canvas) {
   display: block;

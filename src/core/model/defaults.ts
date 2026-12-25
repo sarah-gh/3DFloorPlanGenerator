@@ -11,10 +11,12 @@ export const DEFAULTS = {
   roof: { pitch: 30, overhang: 40, thickness: 20 },
 } as const
 
+/** Starting finishes. Material ids are from core/materials/catalog.ts; '#ffffff' on a
+ * natural material (wood, tile, roofing) means "as it is". */
 export const FINISHES = {
-  exteriorWall: { materialId: 'plaster', color: '#e8e2d6' },
+  exteriorWall: { materialId: 'stucco', color: '#e8e2d6' },
   interiorWall: { materialId: 'paint', color: '#f4f2ee' },
-  floor: { materialId: 'wood-oak', color: '#c8a27a' },
+  floor: { materialId: 'wood-laminate', color: '#ffffff' },
   ceiling: { materialId: 'paint', color: '#ffffff' },
-  roof: { materialId: 'roof-tiles', color: '#8a4b3a' },
+  roof: { materialId: 'roof-clay', color: '#ffffff' },
 } as const satisfies Record<string, SurfaceFinish>
