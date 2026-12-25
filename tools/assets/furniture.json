@@ -198,11 +198,7 @@
       "polyhaven": "modern_ceiling_lamp_01",
       "placement": "ceiling",
       "light": {
-        "at": [
-          0,
-          0,
-          12
-        ],
+        "at": [0, 0, 12],
         "power": 13.2
       }
     },
@@ -213,11 +209,7 @@
       "polyhaven": "hanging_industrial_lamp",
       "placement": "ceiling",
       "light": {
-        "at": [
-          0,
-          0,
-          14
-        ],
+        "at": [0, 0, 14],
         "power": 13.2
       }
     },
@@ -228,11 +220,7 @@
       "polyhaven": "desk_lamp_arm_01",
       "stackable": true,
       "light": {
-        "at": [
-          0,
-          18,
-          70
-        ],
+        "at": [0, 18, 70],
         "power": 4.4
       }
     },
@@ -242,11 +230,7 @@
       "category": "lighting",
       "procedural": "floor_lamp",
       "light": {
-        "at": [
-          0,
-          0,
-          145
-        ],
+        "at": [0, 0, 145],
         "power": 9.9
       }
     },
@@ -257,11 +241,7 @@
       "procedural": "table_lamp",
       "stackable": true,
       "light": {
-        "at": [
-          0,
-          0,
-          33
-        ],
+        "at": [0, 0, 33],
         "power": 5.5
       }
     },
@@ -341,11 +321,7 @@
       "polyhaven": "Lantern_01",
       "stackable": true,
       "light": {
-        "at": [
-          0,
-          0,
-          13
-        ],
+        "at": [0, 0, 13],
         "power": 1.3,
         "color": "#ffb35c"
       }
@@ -494,11 +470,7 @@
       "polyhaven": "Chandelier_02",
       "placement": "ceiling",
       "light": {
-        "at": [
-          0,
-          0,
-          30
-        ],
+        "at": [0, 0, 30],
         "power": 17.6
       }
     },
@@ -509,11 +481,7 @@
       "polyhaven": "lantern_chandelier_01",
       "placement": "ceiling",
       "light": {
-        "at": [
-          0,
-          0,
-          35
-        ],
+        "at": [0, 0, 35],
         "power": 11.0
       }
     },
@@ -524,11 +492,7 @@
       "polyhaven": "industrial_wall_sconce",
       "placement": "wall",
       "light": {
-        "at": [
-          0,
-          6,
-          10
-        ],
+        "at": [0, 6, 10],
         "power": 5.5
       }
     },
@@ -540,11 +504,7 @@
       "placement": "wall",
       "elevation": 170,
       "light": {
-        "at": [
-          0,
-          22,
-          115
-        ],
+        "at": [0, 22, 115],
         "power": 7.7
       }
     },
@@ -583,18 +543,14 @@
       "name": "Wild bush",
       "category": "garden",
       "polyhaven": "wild_rooibos_bush",
-      "keep": [
-        "wild_rooibos_bush_a"
-      ]
+      "keep": ["wild_rooibos_bush_a"]
     },
     {
       "id": "fern",
       "name": "Fern",
       "category": "garden",
       "polyhaven": "fern_02",
-      "keep": [
-        "fern_02_b"
-      ]
+      "keep": ["fern_02_b"]
     },
     {
       "id": "planter-box",

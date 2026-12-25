@@ -4,11 +4,10 @@ Design a house in 2D and see it in 3D: walls, doors and windows, rooms, roofs, m
 furniture. The goal is a build mode in the spirit of life-simulation games, with a precise
 2D plan editor next to the 3D view.
 
-> **Status:** being rebuilt. The 2D plan editor, the 3D view (walls, doors and windows,
-> floors, ceilings, roofs, cutaway), painting with real materials, furniture, several floors
-> with stairs, the garden (fences, lawns, flower beds, plants and trees), day and night and
-> lamps work. Export and onboarding come next. The old editor is still at `/legacy`.
-> See [docs/architecture.md](docs/architecture.md).
+It has a 2D plan editor, a 3D view (walls, doors and windows, floors, ceilings, roofs,
+cutaway, walking inside), painting with real materials, furniture, several floors with
+stairs, a garden (fences, lawns, flower beds, plants and trees), day and night with lamps,
+and exports to PNG and PDF. See [docs/architecture.md](docs/architecture.md).
 
 ## Using the editor
 
@@ -157,7 +156,6 @@ src/
   features/     workspace, editor2d, viewer3d, materials, furniture, inspector, project,
                 export (pictures and PDF), help (welcome and shortcuts)
   ui/           shared UI components
-  legacy/       the old editor, kept running until it is replaced
 public/assets/  3D models and textures, served as static files
 tools/assets/   asset lists and download scripts (Poly Haven textures and models)
 tools/blender/  Blender scripts that build furniture and shrink textures
@@ -175,9 +173,3 @@ wardrobe, TV stand, rug, floor and table lamps, flower bushes, trees, hedge) are
 `tools/blender/procedural_furniture.py`. Each item's
 source and authors are in [src/core/furniture/catalog.json](src/core/furniture/catalog.json)
 and shown in the inspector.
-
-The older models in `public/assets/models/` are used only by the legacy editor. They came
-from Sketchfab under different licenses: most are CC BY 4.0 (credit required), and
-`chairs/chair1.glb`, `tables/table1.glb` and `tables/table2.glb` are under the Sketchfab
-Standard license, which does not allow sharing them as stand-alone files. Remove that folder
-together with the legacy editor, and before publishing the app.

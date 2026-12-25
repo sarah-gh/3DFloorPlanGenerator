@@ -21,10 +21,10 @@ features/ ──▶ stores/ ──▶ core/
   - `project/`: saving, opening, autosave, the sample house
   - `viewer3d/`: the Three.js view, built from the document
   - `materials/`: material swatches, pickers and the paint panel
-  - `catalog/`: coming in a later phase
+  - `furniture/`: the furniture catalog panel and model loading
+  - `export/`: plan and 3D pictures, and the printable PDF
+  - `help/`: the welcome guide and the keyboard shortcuts list
 - **`ui/`** holds generic components with no knowledge of houses.
-- **`legacy/`** is the previous editor. Nothing new may import from it. It is deleted once
-  the new editor covers its features.
 
 ## The project document
 

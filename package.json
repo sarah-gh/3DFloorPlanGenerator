@@ -14,13 +14,10 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@vueuse/core": "^10.7.0",
     "camera-controls": "^3.1.0",
     "immer": "^11.2.26",
     "pinia": "^2.1.0",
     "three": "^0.160.0",
-    "three-bvh-csg": "^0.0.17",
-    "three-mesh-bvh": "^0.9.1",
     "vue": "^3.4.0",
     "vue-router": "^4.2.0"
   },

@@ -19,7 +19,7 @@ import { Vector3 } from 'three'
 import { area, centroid, containsPoint } from '@/core/geometry/polygon'
 import { interiorPoint } from '@/core/plan/rooms'
 import { WALK_KEYS } from '@/features/workspace/useShortcuts'
-import SegmentedControl from '@/ui/SegmentedControl.vue'
+import SegmentedControl, { type SegmentedOption } from '@/ui/SegmentedControl.vue'
 import { roomKeyOf, type PaintTarget } from '@/core/operations/paint'
 import { usePaintStore } from '@/stores/paint'
 import { useFurnitureStore } from '@/stores/furniture'
@@ -57,10 +57,15 @@ const materials = new MaterialLibrary()
 materials.onTextureLoad = () => engine.value?.invalidate()
 const failed = ref(false)
 
-const displayOptions: { value: WallDisplay; label: string }[] = [
-  { value: 'up', label: 'Walls up' },
-  { value: 'cutaway', label: 'Cutaway' },
-  { value: 'down', label: 'Walls down' },
+const displayOptions: SegmentedOption<WallDisplay>[] = [
+  { value: 'up', label: 'Walls up', icon: 'wallsUp', hint: 'All walls at full height' },
+  {
+    value: 'cutaway',
+    label: 'Cutaway',
+    icon: 'cutaway',
+    hint: 'Lower the walls between the camera and the rooms',
+  },
+  { value: 'down', label: 'Walls down', icon: 'wallsDown', hint: 'Lower every wall' },
 ]
 
 function applyDisplay() {
@@ -490,15 +495,14 @@ defineExpose({ fit: () => view('corner') })
           :options="displayOptions"
           @change="(v) => (editor.wallDisplay = v)"
         />
-        <label class="toggle" :class="{ disabled: editor.wallDisplay !== 'up' }">
-          <input
-            type="checkbox"
-            :checked="editor.showRoof"
-            :disabled="editor.wallDisplay !== 'up'"
-            @change="editor.showRoof = ($event.target as HTMLInputElement).checked"
-          />
-          Roof
-        </label>
+        <IconButton
+          icon="roof"
+          :label="editor.showRoof ? 'Hide the roof' : 'Show the roof'"
+          :hint="editor.wallDisplay === 'up' ? undefined : 'The roof shows only with Walls up'"
+          :active="editor.showRoof && editor.wallDisplay === 'up'"
+          :disabled="editor.wallDisplay !== 'up'"
+          @click="editor.showRoof = !editor.showRoof"
+        />
       </template>
       <AppButton
         v-else
@@ -587,6 +591,7 @@ defineExpose({ fit: () => view('corner') })
   color: var(--text-muted);
 }
 .viewer {
+  container: viewer / inline-size;
   position: relative;
   width: 100%;
   height: 100%;
@@ -606,7 +611,7 @@ defineExpose({ fit: () => view('corner') })
   height: 100%;
 }
 .toolbar {
-  /* Centered, but kept inside the pane: on a narrow pane it wraps. */
+  /* Centered, and kept inside the pane: on a very narrow pane it wraps. */
   position: absolute;
   top: 12px;
   left: 12px;
@@ -616,30 +621,20 @@ defineExpose({ fit: () => view('corner') })
   margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: 8px;
-  padding: 5px 8px;
+  gap: 4px;
+  padding: 4px 6px;
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow);
   white-space: nowrap;
   z-index: 2;
 }
-.toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 4px;
-  color: var(--text);
-  cursor: pointer;
-}
-.toggle.disabled {
-  color: var(--text-faint);
-  cursor: default;
-}
 .divider {
   width: 1px;
   height: 20px;
+  margin: 0 4px;
   background: var(--border);
 }
 .help {
@@ -657,5 +652,31 @@ defineExpose({ fit: () => view('corner') })
   display: grid;
   place-items: center;
   color: var(--text-muted);
+}
+/* In a narrow pane the wall display options show their icons only. */
+@container viewer (max-width: 760px) {
+  .toolbar :deep(.segmented .label) {
+    display: none;
+  }
+  .toolbar :deep(.segmented button) {
+    padding: 0 7px;
+  }
+}
+/* Narrower still: tighter spacing, so it stays on one row as long as it can. */
+@container viewer (max-width: 440px) {
+  .toolbar {
+    gap: 0;
+    padding: 4px;
+  }
+  .divider {
+    margin: 0 3px;
+  }
+  .toolbar :deep(.icon-button) {
+    min-width: 30px;
+    padding: 0 6px;
+  }
+  .toolbar :deep(.segmented button) {
+    padding: 0 6px;
+  }
 }
 </style>
