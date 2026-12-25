@@ -13,9 +13,13 @@ features/ ──▶ stores/ ──▶ core/
 - **`core/`** is plain TypeScript. It must not import Vue, Pinia or Three.js. Everything here
   is unit-tested.
 - **`stores/`** hold application state in Pinia and wrap `core/` for the UI.
-- **`features/`** are the parts of the app the user sees (2D editor, 3D viewer, catalog,
-  inspector, project menu). A feature may use `core/`, `stores/` and `ui/`, but not another
-  feature's internals.
+- **`features/`** are the parts of the app the user sees. A feature may use `core/`, `stores/`
+  and `ui/`. Only `workspace/` (the screen layout) puts features together.
+  - `workspace/`: the main screen, its bars and the keyboard shortcuts
+  - `editor2d/`: the SVG plan editor, its layers and its tools
+  - `inspector/`: the panel that edits the selection
+  - `project/`: saving, opening, autosave, the sample house
+  - `viewer3d/`, `catalog/`: coming in later phases
 - **`ui/`** holds generic components with no knowledge of houses.
 - **`legacy/`** is the previous editor. Nothing new may import from it. It is deleted once
   the new editor covers its features.
@@ -41,6 +45,30 @@ features/ ──▶ stores/ ──▶ core/
 - **Records by id.** Collections are `Record<Id, T>` for stable ids and O(1) lookups.
 - **Versioned files.** `schemaVersion` is checked by `parseProject`. When the schema changes,
   add a migration there.
+
+## Derived plan geometry (`core/plan`)
+
+Computed from a level, never stored, and recomputed on every change (`stores/plan.ts`):
+
+- `rooms.ts`: rooms are the enclosed faces of the wall graph, found by walking each face
+  of the planar graph. Dead-end walls are ignored. Each face is matched to its `Room` record
+  by the record's anchor point.
+- `wallOutline.ts`: the footprint of each thick wall, with mitred corners where walls meet.
+- `wallSides.ts`: which room is on each face of each wall, so a face without its own finish
+  gets the inside or outside default.
+- `snap.ts`: snapping for tools (corner, wall, angle, alignment, grid, in that order).
+- `hitTest.ts`: what lies under the pointer.
+
+## The 2D editor (`features/editor2d`)
+
+`PlanEditor.vue` owns the viewport (pan and zoom) and forwards pointer and key events to the
+active tool. Each tool is one file in `tools/` implementing `PlanTool` (`tools/types.ts`): it
+reacts to pointer events, edits the project through the store, and describes its previews as
+an `Overlay`, which `OverlayLayer.vue` draws. Tools never draw directly, so a new tool is one
+new file plus one line in `tools/index.ts`.
+
+The SVG layers in `layers/` draw the plan in plan units (cm) inside one transformed group;
+text and strokes are sized in screen pixels with `px()` and `vector-effect`.
 
 ## Changes and undo
 

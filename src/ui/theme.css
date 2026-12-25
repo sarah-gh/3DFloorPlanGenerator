@@ -1,0 +1,62 @@
+:root {
+  --font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --text: #1f2328;
+  --text-muted: #687079;
+  --text-faint: #9aa1a9;
+  --surface: #ffffff;
+  --surface-2: #f6f7f9;
+  --surface-3: #eceef2;
+  --border: #e1e4e8;
+  --canvas: #fbfbfa;
+  --grid-minor: #eeefec;
+  --grid-major: #dfe1dc;
+  --accent: #2f6fde;
+  --accent-soft: #dbe7fb;
+  --accent-text: #ffffff;
+  --hover-soft: #eef3fc;
+  --danger: #d1453b;
+  --guide: #c74bd6;
+  --measure: #e0791b;
+  --wall: #2e3238;
+  --wall-hover: #4b525b;
+  --wall-half: #8b939c;
+  --window: #3a8fd1;
+  --room-default: #cfc6b8;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 16px rgb(0 0 0 / 8%);
+  --shadow-lg: 0 8px 32px rgb(0 0 0 / 18%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface-2);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

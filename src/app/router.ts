@@ -1,23 +1,16 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Home from '../legacy/views/Home.vue'
-import FloorPlanEditor from '../legacy/views/FloorPlanEditor.vue'
+import WorkspaceView from '@/features/workspace/WorkspaceView.vue'
 
-const routes = [
-  {
-    path: '/',
-    name: 'Home',
-    component: Home,
-  },
-  {
-    path: '/editor',
-    name: 'FloorPlanEditor',
-    component: FloorPlanEditor,
-  },
-]
-
-const router = createRouter({
+export default createRouter({
   history: createWebHistory(),
-  routes,
+  routes: [
+    { path: '/', name: 'workspace', component: WorkspaceView },
+    // The previous editor, kept reachable until the new one covers everything it did.
+    {
+      path: '/legacy',
+      name: 'legacy',
+      component: () => import('@/legacy/views/FloorPlanEditor.vue'),
+    },
+    { path: '/:pathMatch(.*)*', redirect: '/' },
+  ],
 })
-
-export default router

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { Id } from '@/core/model/types'
+import { usePlanStore } from './plan'
 
 export type SelectableKind = 'wall' | 'node' | 'opening' | 'room' | 'furniture' | 'roof'
 
@@ -10,7 +11,10 @@ export interface SelectionItem {
 }
 
 export const useSelectionStore = defineStore('selection', () => {
+  const plan = usePlanStore()
   const items = ref<SelectionItem[]>([])
+  /** What the pointer is over, for highlighting. */
+  const hover = ref<SelectionItem | null>(null)
 
   const isEmpty = computed(() => items.value.length === 0)
   /** The selected item when exactly one is selected. */
@@ -29,9 +33,40 @@ export const useSelectionStore = defineStore('selection', () => {
     }
   }
 
+  function set(next: SelectionItem[]) {
+    items.value = next
+  }
+
   function clear() {
     items.value = []
   }
 
-  return { items, isEmpty, single, isSelected, select, clear }
+  // Drop items that no longer exist (after delete, undo, or opening another project).
+  const exists = (item: SelectionItem): boolean => {
+    const level = plan.level
+    switch (item.kind) {
+      case 'wall':
+        return item.id in level.walls
+      case 'node':
+        return item.id in level.nodes
+      case 'opening':
+        return item.id in level.openings
+      case 'furniture':
+        return item.id in level.furniture
+      case 'roof':
+        return item.id in level.roofs
+      case 'room':
+        return plan.rooms.some((r) => r.id === item.id)
+    }
+  }
+  watch(
+    () => plan.rooms,
+    () => {
+      const valid = items.value.filter(exists)
+      if (valid.length !== items.value.length) items.value = valid
+      if (hover.value && !exists(hover.value)) hover.value = null
+    },
+  )
+
+  return { items, hover, isEmpty, single, isSelected, select, set, clear }
 })

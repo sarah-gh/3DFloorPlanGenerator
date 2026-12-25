@@ -36,7 +36,8 @@ export type WallKind = 'full' | 'half' | 'railing'
 /**
  * A straight wall between two nodes.
  * `left` and `right` are the two faces, as seen walking from the start node to the end node.
- * Which face is interior or exterior is derived from the rooms around it.
+ * A face set to null uses the project's default finish: the interior finish when a room
+ * lies on that side, the exterior finish otherwise.
  */
 export interface Wall {
   id: Id
@@ -45,8 +46,8 @@ export interface Wall {
   kind: WallKind
   thickness: number
   height: number
-  left: SurfaceFinish
-  right: SurfaceFinish
+  left: SurfaceFinish | null
+  right: SurfaceFinish | null
 }
 
 export type OpeningKind = 'door' | 'window' | 'arch'
