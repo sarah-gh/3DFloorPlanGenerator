@@ -23,10 +23,17 @@ import { removeLevel, setLevelWallHeight } from '@/core/operations/levels'
 import { formatLength } from '@/core/units/length'
 import { useInspector } from './useInspector'
 
-const { project, plan, units, changeLevel } = useInspector()
+const { project, plan, units } = useInspector()
 const settings = computed(() => project.project.settings)
 
-const roof = computed(() => getAutoRoof(plan.level))
+const editor = useEditorStore()
+
+/** The roof always sits on the top level, whichever level is being edited. */
+const roofLevel = computed(() => project.project.levels[project.project.levelOrder.at(-1)!]!)
+const roofIsElsewhere = computed(() => roofLevel.value.id !== editor.activeLevelId)
+const roof = computed(() => getAutoRoof(roofLevel.value))
+const changeRoofLevel = (label: string, recipe: Parameters<typeof project.changeLevel>[2]) =>
+  project.changeLevel(label, roofLevel.value.id, recipe)
 const roofKinds: { value: RoofKind | 'none'; label: string }[] = [
   { value: 'none', label: 'None' },
   { value: 'flat', label: 'Flat' },
@@ -34,12 +41,16 @@ const roofKinds: { value: RoofKind | 'none'; label: string }[] = [
   { value: 'hip', label: 'Hip' },
   { value: 'shed', label: 'Shed' },
 ]
-const setRoofKind = (kind: RoofKind | 'none') =>
-  changeLevel('Change roof', (lv) => setAutoRoofKind(lv, kind === 'none' ? null : kind))
+function setRoofKind(kind: RoofKind | 'none') {
+  changeRoofLevel('Change roof', (lv) => setAutoRoofKind(lv, kind === 'none' ? null : kind))
+  // Cutaway and Walls down hide the roof: show it, so the change can be seen.
+  if (kind !== 'none') {
+    editor.wallDisplay = 'up'
+    editor.showRoof = true
+  }
+}
 const patchRoof = (label: string, p: Parameters<typeof updateRoof>[2]) =>
-  roof.value && changeLevel(label, (lv) => updateRoof(lv, roof.value!.id, p))
-
-const editor = useEditorStore()
+  roof.value && changeRoofLevel(label, (lv) => updateRoof(lv, roof.value!.id, p))
 const background = computed(() => project.project.background)
 
 /** Middle of what is drawn on this level, or the origin on an empty level. */
@@ -165,6 +176,9 @@ const unitOptions: { value: UnitSystem; label: string }[] = [
     />
   </InspectorSection>
   <InspectorSection title="Roof">
+    <p v-if="roofIsElsewhere" class="note">
+      The roof sits on top of the house, on {{ roofLevel.name }}.
+    </p>
     <SegmentedControl :value="roof?.kind ?? 'none'" :options="roofKinds" @change="setRoofKind" />
     <template v-if="roof">
       <FormRow v-if="roof.kind !== 'flat'" label="Pitch">

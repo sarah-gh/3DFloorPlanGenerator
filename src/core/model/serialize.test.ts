@@ -3,6 +3,12 @@ import { createProject } from './factory'
 import { ProjectFormatError, parseProject, serializeProject } from './serialize'
 
 describe('project files', () => {
+  it('starts a new house with a gable roof that follows the walls', () => {
+    const project = createProject()
+    const roofs = Object.values(project.levels[project.levelOrder[0]!]!.roofs)
+    expect(roofs.map((r) => [r.kind, r.outline.length])).toEqual([['gable', 0]])
+  })
+
   it('round-trips a project', () => {
     const project = createProject('Test')
     expect(parseProject(serializeProject(project))).toEqual(project)

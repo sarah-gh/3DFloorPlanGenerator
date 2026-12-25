@@ -28,6 +28,19 @@ export function createLevel(name: string, elevation = 0): Level {
 
 export function createProject(name = 'Untitled House'): Project {
   const ground = createLevel('Ground Floor')
+  // A new house starts with a gable roof that follows its walls, so drawing rooms gives a
+  // finished-looking house in 3D. The Roof section of the inspector can change or remove it.
+  const roofId = createId('roof')
+  ground.roofs[roofId] = {
+    id: roofId,
+    kind: 'gable',
+    outline: [],
+    pitch: DEFAULTS.roof.pitch,
+    overhang: DEFAULTS.roof.overhang,
+    thickness: DEFAULTS.roof.thickness,
+    direction: 0,
+    finish: copyFinish(FINISHES.roof),
+  }
   return {
     schemaVersion: SCHEMA_VERSION,
     id: createId('project'),

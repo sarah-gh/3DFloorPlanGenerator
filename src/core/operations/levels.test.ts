@@ -24,6 +24,8 @@ function house(): Project {
     [vec(200, 0), vec(200, 300)],
   ] as const)
     addWall(lv, a, b, { thickness: 20, height: lv.wallHeight })
+  // Replace the roof a new project starts with by one with a known id.
+  lv.roofs = {}
   lv.roofs.r = {
     id: 'r',
     kind: 'gable',

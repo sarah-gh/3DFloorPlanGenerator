@@ -21,6 +21,7 @@ import { interiorPoint } from '@/core/plan/rooms'
 import { WALK_KEYS } from '@/features/workspace/useShortcuts'
 import SegmentedControl, { type SegmentedOption } from '@/ui/SegmentedControl.vue'
 import { roomKeyOf, type PaintTarget } from '@/core/operations/paint'
+import { setAutoRoofKind } from '@/core/operations/roofs'
 import { usePaintStore } from '@/stores/paint'
 import { useFurnitureStore } from '@/stores/furniture'
 import { getFurniture } from '@/core/furniture/catalog'
@@ -39,6 +40,17 @@ import { applyWallDisplay } from './engine/wallDisplay'
 const project = useProjectStore()
 const editor = useEditorStore()
 const plan = usePlanStore()
+
+/** The roof sits on the top level, so that is where the toolbar looks for it and adds it. */
+const roofLevelId = computed(() => project.project.levelOrder.at(-1)!)
+const hasRoof = computed(
+  () => Object.keys(project.project.levels[roofLevelId.value]?.roofs ?? {}).length > 0,
+)
+function addRoof() {
+  project.changeLevel('Add roof', roofLevelId.value, (lv) => setAutoRoofKind(lv, 'gable'))
+  editor.showRoof = true
+  editor.wallDisplay = 'up'
+}
 const selection = useSelectionStore()
 const brush = usePaintStore()
 const hand = useFurnitureStore()
@@ -496,6 +508,15 @@ defineExpose({ fit: () => view('corner') })
           @change="(v) => (editor.wallDisplay = v)"
         />
         <IconButton
+          v-if="!hasRoof"
+          icon="roof"
+          label="Add a roof"
+          hint="This house has no roof. Adds a gable roof; change its shape in the Roof section on the right."
+          :disabled="walking"
+          @click="addRoof"
+        />
+        <IconButton
+          v-else
           icon="roof"
           :label="editor.showRoof ? 'Hide the roof' : 'Show the roof'"
           :hint="editor.wallDisplay === 'up' ? undefined : 'The roof shows only with Walls up'"
