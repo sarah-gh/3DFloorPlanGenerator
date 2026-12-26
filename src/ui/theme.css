@@ -41,6 +41,15 @@ body,
   margin: 0;
 }
 
+/* On phones 100% can reach under the browser's toolbar: use the height actually visible. */
+#app {
+  height: 100dvh;
+}
+
+body {
+  overflow: hidden;
+}
+
 body {
   font-family: var(--font);
   font-size: 13px;

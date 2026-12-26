@@ -12,7 +12,10 @@ import { backgroundBounds } from '@/core/operations/background'
 import { useEditorStore } from '@/stores/editor'
 import { usePlanStore } from '@/stores/plan'
 import { createViewport } from './viewport'
-import { createToolContext } from './tools/context'
+import { createToolContext, PICK_PIXELS } from './tools/context'
+import { hitTest } from '@/core/plan/hitTest'
+import IconButton from '@/ui/IconButton.vue'
+import { useCompactLayout } from '@/ui/useMediaQuery'
 import { createTools } from './tools'
 import type { PlanPointerEvent } from './tools/types'
 import BackgroundLayer from './layers/BackgroundLayer.vue'
@@ -37,6 +40,32 @@ const tools = createTools(ctx)
 const tool = computed(() => tools[editor.tool])
 
 const host = ref<HTMLDivElement | null>(null)
+const compact = useCompactLayout()
+/** Panned or zoomed by hand since the last fit: then a resize leaves the view alone. */
+let viewTouched = false
+
+/**
+ * On a phone, dragging empty space with Select moves the plan (as in map apps) instead of
+ * drawing a selection box. Shift-drag still selects with a mouse.
+ */
+function pansHere(e: PointerLike): boolean {
+  if (editor.tool !== 'select' || e.shiftKey) return false
+  const point = viewport.toPlan(localPoint(e))
+  const hit = hitTest(plan.level, plan.rooms, point, viewport.px(PICK_PIXELS))
+  // A room fills the screen on a phone: dragging it would move it by mistake. Tap to select
+  // it first, then drag.
+  if (hit?.kind === 'room') return !ctx.selection.isSelected('room', hit.id)
+  return !hit
+}
+/** Where a pan started, so letting go without moving counts as a click for the tool. */
+let panStart: PointerLike | null = null
+let panMoved = false
+/** A press that turned out not to pan: give it to the tool as a click. */
+function clickTool(e: PointerLike) {
+  const pe = toPlanEvent(e)
+  tool.value.onPointerDown(pe)
+  tool.value.onPointerUp(pe)
+}
 const spaceDown = ref(false)
 const panning = ref<{ x: number; y: number } | null>(null)
 const pointerPlan = ref<Vec2 | null>(null)
@@ -90,6 +119,8 @@ let pinch: { distance: number; mid: { x: number; y: number } } | null = null
 let ignoreTouches = false
 let lastTap = { time: 0, x: 0, y: 0 }
 let lastPointerType = 'mouse'
+/** One finger moving the plan, from where it last was. */
+let touchPan: { x: number; y: number; moved: boolean; start: PointerLike } | null = null
 /** How long a finger waits for a second one before the tool gets it, in ms. */
 const TOUCH_DELAY = 110
 /** Moving a finger this far (px) hands it to the tool at once. */
@@ -108,8 +139,13 @@ const snapshot = (e: PointerEvent): PointerLike => ({
 function giveTouchToTool() {
   if (!pending) return
   window.clearTimeout(pending.timer)
-  const pe = toPlanEvent(pending.event)
+  const start = pending.event
   pending = null
+  if (pansHere(start)) {
+    touchPan = { x: start.clientX, y: start.clientY, moved: false, start }
+    return
+  }
+  const pe = toPlanEvent(start)
   toolHasTouch = true
   // A finger has no hover: show the tool where it landed first.
   pointerPlan.value = pe.point
@@ -135,6 +171,7 @@ function onTouchDown(e: PointerEvent) {
     return
   }
   // A second finger: pan and zoom instead, and undo whatever the first one started.
+  touchPan = null
   if (pending) {
     window.clearTimeout(pending.timer)
     pending = null
@@ -151,6 +188,7 @@ function onTouchMove(e: PointerEvent) {
   if (pinch) {
     if (touches.size < 2) return
     const next = pinchState()
+    viewTouched = true
     viewport.panBy(next.mid.x - pinch.mid.x, next.mid.y - pinch.mid.y)
     viewport.zoomAt(
       localPoint({ clientX: next.mid.x, clientY: next.mid.y }),
@@ -164,6 +202,14 @@ function onTouchMove(e: PointerEvent) {
     const moved = Math.hypot(e.clientX - pending.event.clientX, e.clientY - pending.event.clientY)
     if (moved < TOUCH_SLOP) return
     giveTouchToTool()
+  }
+  if (touchPan) {
+    viewTouched = true
+    touchPan.moved = true
+    viewport.panBy(e.clientX - touchPan.x, e.clientY - touchPan.y)
+    touchPan.x = e.clientX
+    touchPan.y = e.clientY
+    return
   }
   if (toolHasTouch) {
     const pe = toPlanEvent(snapshot(e))
@@ -188,6 +234,13 @@ function onTouchUp(e: PointerEvent) {
   }
   const tapped = pending?.id === e.pointerId
   giveTouchToTool()
+  if (touchPan) {
+    // A tap: select what is there, or clear the selection on empty space.
+    const { moved, start } = touchPan
+    touchPan = null
+    if (!moved) clickTool(start)
+    return
+  }
   if (!toolHasTouch) return
   toolHasTouch = false
   const pe = toPlanEvent(snapshot(e))
@@ -210,8 +263,14 @@ function onPointerDown(e: PointerEvent) {
     return
   }
   host.value?.focus()
-  if (e.button === 1 || (e.button === 0 && spaceDown.value)) {
+  if (
+    e.button === 1 ||
+    (e.button === 0 && spaceDown.value) ||
+    (e.button === 0 && compact.value && pansHere(e))
+  ) {
     panning.value = { x: e.clientX, y: e.clientY }
+    panMoved = false
+    panStart = e.button === 0 && !spaceDown.value ? snapshot(e) : null
     host.value?.setPointerCapture(e.pointerId)
     e.preventDefault()
     return
@@ -226,6 +285,8 @@ function onPointerMove(e: PointerEvent) {
     return
   }
   if (panning.value) {
+    if (e.clientX !== panning.value.x || e.clientY !== panning.value.y) panMoved = true
+    viewTouched = true
     viewport.panBy(e.clientX - panning.value.x, e.clientY - panning.value.y)
     panning.value = { x: e.clientX, y: e.clientY }
     return
@@ -243,6 +304,8 @@ function onPointerUp(e: PointerEvent) {
   if (host.value?.hasPointerCapture(e.pointerId)) host.value.releasePointerCapture(e.pointerId)
   if (panning.value) {
     panning.value = null
+    if (!panMoved && panStart) clickTool(panStart)
+    panStart = null
     return
   }
   tool.value.onPointerUp(toPlanEvent(e))
@@ -261,6 +324,7 @@ function onDoubleClick(e: MouseEvent) {
 
 function onWheel(e: WheelEvent) {
   e.preventDefault()
+  viewTouched = true
   // Pinch-zoom on trackpads arrives as ctrl+wheel with small deltas.
   const factor = Math.pow(1.0015, -e.deltaY * (e.ctrlKey ? 4 : 1))
   viewport.zoomAt(localPoint(e), factor)
@@ -279,9 +343,11 @@ function fitToPlan() {
     points.push({ x: b.x, y: b.y }, { x: b.x + b.width, y: b.y + b.height })
   }
   if (points.length > 0) viewport.fit(points)
+  viewTouched = false
 }
 
 function zoomBy(factor: number) {
+  viewTouched = true
   viewport.zoomAt({ x: view.width / 2, y: view.height / 2 }, factor)
 }
 
@@ -307,7 +373,9 @@ onMounted(() => {
     const first = view.width === 0
     view.width = entry.contentRect.width
     view.height = entry.contentRect.height
-    if (first) fitToPlan()
+    // The pane changed size (a layout switch, a rotated phone): keep the house in view,
+    // unless it was panned or zoomed by hand.
+    if (first || !viewTouched) fitToPlan()
   })
   resizeObserver.observe(host.value!)
 })
@@ -364,10 +432,28 @@ defineExpose({
       <strong>Start with the Room tool (R) or the Wall tool (W)</strong>
       <span>Drag to draw a room, or click corner by corner to draw walls.</span>
     </div>
+    <IconButton
+      v-if="compact && editor.tool === 'select'"
+      class="fit"
+      icon="fit"
+      label="Fit the house in view"
+      @pointerdown.stop
+      @click="fitToPlan"
+    />
   </div>
 </template>
 
 <style scoped>
+.fit {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
 .plan-editor {
   position: relative;
   width: 100%;

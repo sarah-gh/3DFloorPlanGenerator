@@ -66,7 +66,9 @@ const title = computed(() => {
 watch(
   () => [editor.tool, item.value?.kind, item.value?.id, selection.items.length] as const,
   ([tool, , id, count]) => {
-    open.value = tool === 'paint' || tool === 'furniture' || !!id || count > 1
+    // While drawing, the sheet folds away to leave the plan free.
+    open.value =
+      tool === 'paint' || tool === 'furniture' || (tool === 'select' && (!!id || count > 1))
   },
 )
 </script>
@@ -118,18 +120,29 @@ watch(
   border-left: 1px solid var(--border);
 }
 .inspector.sheet {
+  /* Only the title bar takes room: the open sheet floats up over the views, so they keep
+     their size and the plan does not jump. */
+  position: relative;
   display: flex;
   flex-direction: column;
   width: auto;
-  max-height: 52vh;
-  overflow: hidden;
+  overflow: visible;
   border-left: 0;
   border-top: 1px solid var(--border);
-  box-shadow: 0 -6px 16px rgb(0 0 0 / 6%);
+  z-index: 30;
 }
 .sheet .content {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  max-height: min(55vh, calc(100dvh - 160px));
   overflow-y: auto;
   overscroll-behavior: contain;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 12%);
 }
 .handle {
   position: relative;
