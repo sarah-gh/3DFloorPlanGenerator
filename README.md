@@ -4,6 +4,9 @@ Design a house in 2D and see it in 3D: walls, doors and windows, rooms, roofs, m
 furniture. The goal is a build mode in the spirit of life-simulation games, with a precise
 2D plan editor next to the 3D view.
 
+**Try it:** https://sarah-gh.github.io/3DFloorPlanGenerator/ (built and published by
+`.github/workflows/pages.yml` on every push to `main`). Projects are kept in your own browser.
+
 It has a 2D plan editor, a 3D view (walls, doors and windows, floors, ceilings, roofs,
 cutaway, walking inside), painting with real materials, furniture, several floors with
 stairs, a garden (fences, lawns, flower beds, plants and trees), day and night with lamps,
