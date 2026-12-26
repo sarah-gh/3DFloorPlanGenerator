@@ -4,9 +4,8 @@
  * show here as a dashed opening marked "Down", since they arrive through this floor.
  */
 import { computed } from 'vue'
-import { lerp } from '@/core/geometry/vec2'
 import type { Stair, Vec2 } from '@/core/model/types'
-import { stairFootprint, stairSteps } from '@/core/operations/stairs'
+import { stairLayout } from '@/core/operations/stairs'
 import { storeyHeight } from '@/core/operations/levels'
 import { usePlanStore } from '@/stores/plan'
 import { useProjectStore } from '@/stores/project'
@@ -22,20 +21,20 @@ const selection = useSelectionStore()
 interface Flight {
   id: string
   outline: Vec2[]
-  treads: [Vec2, Vec2][]
-  arrow: [Vec2, Vec2]
+  steps: Vec2[][]
+  path: Vec2[]
+  /** Where the "Down" label goes on the floor above: the top of the climb. */
+  top: Vec2
 }
 
 function flight(stair: Stair, rise: number): Flight {
-  const [tl, tr, br, bl] = stairFootprint(stair) as [Vec2, Vec2, Vec2, Vec2]
-  const { count } = stairSteps(rise)
-  const treads: [Vec2, Vec2][] = []
-  for (let i = 1; i < count; i++) treads.push([lerp(bl, tl, i / count), lerp(br, tr, i / count)])
+  const layout = stairLayout(stair, rise)
   return {
     id: stair.id,
-    outline: [tl, tr, br, bl],
-    treads,
-    arrow: [lerp(bl, br, 0.5), lerp(tl, tr, 0.5)],
+    outline: layout.footprint,
+    steps: layout.treads.map((t) => t.quad),
+    path: layout.path,
+    top: layout.path.at(-1)!,
   }
 }
 
@@ -56,27 +55,12 @@ const stateClass = (id: string) => ({
   <g>
     <g v-for="f in arriving" :key="`down-${f.id}`" class="arriving">
       <polygon :points="pointsAttr(f.outline)" class="hole" />
-      <text :x="f.arrow[0].x" :y="f.arrow[0].y" :font-size="px(11)" text-anchor="middle">Down</text>
+      <text :x="f.top.x" :y="f.top.y" :font-size="px(11)" text-anchor="middle">Down</text>
     </g>
     <g v-for="f in flights" :key="f.id" class="flight" :class="stateClass(f.id)">
       <polygon :points="pointsAttr(f.outline)" class="outline" />
-      <line
-        v-for="(t, i) in f.treads"
-        :key="i"
-        :x1="t[0].x"
-        :y1="t[0].y"
-        :x2="t[1].x"
-        :y2="t[1].y"
-        class="tread"
-      />
-      <line
-        :x1="f.arrow[0].x"
-        :y1="f.arrow[0].y"
-        :x2="f.arrow[1].x"
-        :y2="f.arrow[1].y"
-        class="arrow"
-        marker-end="url(#stair-arrow)"
-      />
+      <polygon v-for="(q, i) in f.steps" :key="i" :points="pointsAttr(q)" class="tread" />
+      <polyline :points="pointsAttr(f.path)" class="arrow" marker-end="url(#stair-arrow)" />
     </g>
     <defs>
       <marker
@@ -105,11 +89,13 @@ const stateClass = (id: string) => ({
   vector-effect: non-scaling-stroke;
 }
 .tread {
+  fill: none;
   stroke: var(--wall);
   stroke-width: 0.75;
   vector-effect: non-scaling-stroke;
 }
 .arrow {
+  fill: none;
   stroke: var(--wall);
   stroke-width: 1.25;
   vector-effect: non-scaling-stroke;

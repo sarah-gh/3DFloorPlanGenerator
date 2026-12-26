@@ -5,7 +5,7 @@
 import { computed, ref } from 'vue'
 import { normalizeAngle } from '@/core/furniture/placement'
 import { levelAbove } from '@/core/operations/levels'
-import { addStair, stairFootprint } from '@/core/operations/stairs'
+import { addStair, stairLayout } from '@/core/operations/stairs'
 import type { Id, Vec2 } from '@/core/model/types'
 import type { ToolContext } from './context'
 import { emptyOverlay, type Overlay, type PlanTool } from './types'
@@ -24,13 +24,13 @@ export function createStairTool(ctx: ToolContext): PlanTool {
     const o = emptyOverlay()
     const g = ghost.value
     if (!g) return o
-    const [tl, tr, br, bl] = stairFootprint(g)
-    o.polygons.push({ points: [tl!, tr!, br!, bl!], style: 'preview' })
-    // An arrow from the bottom step to the top one.
-    const bottom = { x: (bl!.x + br!.x) / 2, y: (bl!.y + br!.y) / 2 }
-    const top = { x: (tl!.x + tr!.x) / 2, y: (tl!.y + tr!.y) / 2 }
-    o.lines.push({ from: bottom, to: top, style: 'preview' })
-    o.labels.push({ at: top, text: 'Up' })
+    const layout = stairLayout(g, ctx.plan.rise)
+    o.polygons.push({ points: layout.footprint, style: 'preview' })
+    // The walking line, from the bottom step to the top one.
+    for (let i = 0; i + 1 < layout.path.length; i++) {
+      o.lines.push({ from: layout.path[i]!, to: layout.path[i + 1]!, style: 'preview' })
+    }
+    o.labels.push({ at: layout.path.at(-1)!, text: 'Up' })
     return o
   })
 
@@ -45,8 +45,8 @@ export function createStairTool(ctx: ToolContext): PlanTool {
     hint: computed(() => {
       const top = !levelAbove(ctx.project.project, ctx.editor.activeLevelId)
       return `Click to place stairs · R: rotate${
-        top ? ' · there is no floor above yet: add one in the floor switcher' : ''
-      } · Esc: done`
+        ctx.editor.stairOptions.shape === 'l' ? ' · T: turn the other way' : ''
+      }${top ? ' · there is no floor above yet: add one in the floor switcher' : ''} · Esc: done`
     }),
     onPointerMove(e) {
       position.value = snapPoint(e.point, e.alt)
@@ -69,6 +69,11 @@ export function createStairTool(ctx: ToolContext): PlanTool {
     onKeyDown(e) {
       if (e.key === 'Escape') {
         ctx.editor.tool = 'select'
+        return true
+      }
+      if (e.key.toLowerCase() === 't' && ctx.editor.stairOptions.shape === 'l') {
+        const o = ctx.editor.stairOptions
+        o.turn = o.turn === 'left' ? 'right' : 'left'
         return true
       }
       if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey) {

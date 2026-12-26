@@ -9,7 +9,8 @@ import SegmentedControl from '@/ui/SegmentedControl.vue'
 import SelectInput from '@/ui/SelectInput.vue'
 import { getOpeningStyle, sizeForStyle, stylesFor } from '@/core/openings/styles'
 import { AREA_PRESETS } from '@/core/operations/areas'
-import { stairSteps } from '@/core/operations/stairs'
+import { comfortableLengths, L_STAIR_DEFAULTS, STAIR_DEFAULTS } from '@/core/operations/stairs'
+import type { StairShape } from '@/core/model/types'
 import { finishDisplayColor } from '@/core/materials/catalog'
 import { usePlanStore } from '@/stores/plan'
 import { useEditorStore } from '@/stores/editor'
@@ -40,8 +41,28 @@ function openGarden() {
   hand.category = 'garden'
   editor.tool = 'furniture'
 }
-/** A comfortable length for a flight up to the next floor: 26 cm per step. */
-const suggestedLength = computed(() => Math.round((stairSteps(plan.rise).count - 1) * 26))
+/** Lengths that give about 26 cm steps up to the next floor. */
+const suggested = computed(() => comfortableLengths(editor.stairOptions, plan.rise))
+const comfortable = computed(
+  () =>
+    Math.abs(editor.stairOptions.length - suggested.value.length) <= 1 &&
+    (editor.stairOptions.shape !== 'l' ||
+      Math.abs(editor.stairOptions.length2 - suggested.value.length2) <= 1),
+)
+const stairShapes: { value: StairShape; label: string; hint: string }[] = [
+  { value: 'straight', label: 'Straight', hint: 'One straight flight' },
+  { value: 'l', label: 'L-shaped', hint: 'Two flights at a right angle, with a landing' },
+]
+/** Switching shape starts from that shape's usual sizes. */
+function setStairShape(shape: StairShape) {
+  const o = editor.stairOptions
+  if (o.shape === shape) return
+  o.shape = shape
+  Object.assign(o, shape === 'l' ? L_STAIR_DEFAULTS : { length: STAIR_DEFAULTS.length })
+}
+function useComfortable() {
+  Object.assign(editor.stairOptions, suggested.value)
+}
 
 const styleOptions = computed(() =>
   openingKind.value
@@ -87,6 +108,20 @@ function setStyle(id: string) {
     />
   </div>
   <div v-else-if="editor.tool === 'stairs'" class="options">
+    <SegmentedControl
+      :value="editor.stairOptions.shape"
+      :options="stairShapes"
+      @change="setStairShape"
+    />
+    <SegmentedControl
+      v-if="editor.stairOptions.shape === 'l'"
+      :value="editor.stairOptions.turn"
+      :options="[
+        { value: 'left', label: 'Turn left', hint: 'Turns left at the landing (T)' },
+        { value: 'right', label: 'Turn right', hint: 'Turns right at the landing (T)' },
+      ]"
+      @change="(v) => (editor.stairOptions.turn = v)"
+    />
     <FormRow label="Width">
       <LengthInput
         :value="editor.stairOptions.width"
@@ -96,7 +131,7 @@ function setStyle(id: string) {
         @commit="(v) => (editor.stairOptions.width = v)"
       />
     </FormRow>
-    <FormRow label="Length">
+    <FormRow :label="editor.stairOptions.shape === 'l' ? 'First run' : 'Length'">
       <LengthInput
         :value="editor.stairOptions.length"
         :units="units"
@@ -105,12 +140,16 @@ function setStyle(id: string) {
         @commit="(v) => (editor.stairOptions.length = v)"
       />
     </FormRow>
-    <button
-      v-if="Math.abs(editor.stairOptions.length - suggestedLength) > 1"
-      type="button"
-      class="link"
-      @click="editor.stairOptions.length = suggestedLength"
-    >
+    <FormRow v-if="editor.stairOptions.shape === 'l'" label="Second run">
+      <LengthInput
+        :value="editor.stairOptions.length2"
+        :units="units"
+        :min="25"
+        :max="1500"
+        @commit="(v) => (editor.stairOptions.length2 = v)"
+      />
+    </FormRow>
+    <button v-if="!comfortable" type="button" class="link" @click="useComfortable">
       Comfortable length
     </button>
   </div>

@@ -125,13 +125,23 @@ export interface FurnitureItem {
  * Local frame as for furniture: width along x, length along y; the flight climbs toward
  * -y, so the top step is at the "back".
  */
+/** A straight flight, or two flights at a right angle with a square landing between them. */
+export type StairShape = 'straight' | 'l'
+
 export interface Stair {
   id: Id
-  /** Center of the flight's footprint. */
+  /** Center of the stairs' bounding box. */
   position: Vec2
   rotation: number
   width: number
+  /** Run of the (first) flight, landing included for L-shaped stairs. */
   length: number
+  /** Missing means straight. */
+  shape?: StairShape
+  /** Which way an L-shaped stair turns at the landing, seen climbing. Missing means right. */
+  turn?: 'left' | 'right'
+  /** Run of the second flight of an L-shaped stair, after the landing. */
+  length2?: number
   railing: boolean
   finish: SurfaceFinish
 }

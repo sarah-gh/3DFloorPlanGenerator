@@ -3,7 +3,7 @@ import { ref, watch } from 'vue'
 import { DEFAULTS } from '@/core/model/defaults'
 import { DEFAULT_STYLE } from '@/core/openings/styles'
 import { STAIR_DEFAULTS } from '@/core/operations/stairs'
-import type { WallKind } from '@/core/model/types'
+import type { StairShape, WallKind } from '@/core/model/types'
 import { useProjectStore } from './project'
 
 export type BuildTool =
@@ -43,6 +43,9 @@ export interface WallToolOptions {
 export interface StairToolOptions {
   width: number
   length: number
+  shape: StairShape
+  turn: 'left' | 'right'
+  length2: number
 }
 
 export interface OpeningToolOptions {
@@ -55,7 +58,38 @@ export interface OpeningToolOptions {
 
 export type CameraMode = 'orbit' | 'walk'
 
-/** UI state of the editor. Nothing here is saved in the project file. */
+const VIEW_KEY = 'house-designer:view'
+interface SavedView {
+  wallDisplay: WallDisplay
+  showRoof: boolean
+}
+
+/** The 3D view as it was left. New visitors see the whole house, roof and all. */
+function loadView(): SavedView {
+  const fallback: SavedView = { wallDisplay: 'up', showRoof: true }
+  try {
+    const saved = JSON.parse(localStorage.getItem(VIEW_KEY) ?? 'null') as Partial<SavedView> | null
+    if (!saved) return fallback
+    return {
+      wallDisplay: (['up', 'cutaway', 'down'] as const).includes(saved.wallDisplay as WallDisplay)
+        ? (saved.wallDisplay as WallDisplay)
+        : fallback.wallDisplay,
+      showRoof: typeof saved.showRoof === 'boolean' ? saved.showRoof : true,
+    }
+  } catch {
+    return fallback
+  }
+}
+
+function saveView(view: SavedView) {
+  try {
+    localStorage.setItem(VIEW_KEY, JSON.stringify(view))
+  } catch {
+    // Storage full or blocked: the view just isn't remembered.
+  }
+}
+
+/** UI state of the editor. Nothing here is saved in the project file; the 3D view is kept in the browser. */
 export const useEditorStore = defineStore('editor', () => {
   const projectStore = useProjectStore()
 
@@ -63,8 +97,13 @@ export const useEditorStore = defineStore('editor', () => {
   const activeLevelId = ref(projectStore.project.levelOrder[0]!)
   const showDimensions = ref(true)
   const layout = ref<ViewLayout>('split')
-  const wallDisplay = ref<WallDisplay>('cutaway')
-  const showRoof = ref(true)
+  const view = loadView()
+  const wallDisplay = ref<WallDisplay>(view.wallDisplay)
+  const showRoof = ref(view.showRoof)
+  // Remembered between visits, so the house looks the same after a reload.
+  watch([wallDisplay, showRoof], () =>
+    saveView({ wallDisplay: wallDisplay.value, showRoof: showRoof.value }),
+  )
   /** 3D camera: orbiting the house, or walking through it at eye height. */
   const cameraMode = ref<CameraMode>('orbit')
   /** Time of day in the 3D view, in hours (13.5 = half past one). */

@@ -37,6 +37,13 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
     ],
   },
   {
+    title: 'Stairs',
+    rows: [
+      { keys: ['R'], action: 'Turn the stairs while placing (Shift: 15°)' },
+      { keys: ['T'], action: 'Make L-shaped stairs turn the other way' },
+    ],
+  },
+  {
     title: 'View',
     rows: [
       { keys: ['1'], action: 'Plan only' },

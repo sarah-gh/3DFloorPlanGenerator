@@ -11,37 +11,38 @@ and exports to PNG and PDF. See [docs/architecture.md](docs/architecture.md).
 
 ## Using the editor
 
-| Key                     | Action                                               |
-| ----------------------- | ---------------------------------------------------- |
-| `V`                     | Select and move                                      |
-| `R`                     | Room: drag a rectangle of walls                      |
-| `W`                     | Wall: click corner by corner; type a length          |
-| `D` / `N` / `A`         | Door / window / arch: click on a wall                |
-| `S`                     | Stairs to the floor above: click to place            |
-| `E`                     | Fence: click post by post                            |
-| `L`                     | Outdoor area: drag a rectangle, or click its corners |
-| `M`                     | Measure                                              |
-| `P`                     | Paint walls, floors and the roof                     |
-| `B`                     | Furniture: pick from the catalog, click              |
-| `R` (item in hand)      | Turn it a quarter (`Shift+R`: 15°)                   |
-| `B` (item selected)     | Back to the furniture catalog                        |
-| `,` / `.`               | Turn selected furniture (`Shift`: 15°)               |
-| `Ctrl+D`                | Duplicate selected furniture                         |
-| `Delete`                | Delete the selection                                 |
-| `Ctrl+Z` / `Ctrl+Y`     | Undo / redo                                          |
-| `Ctrl+S` / `Ctrl+O`     | Save / open a `.house.json` file                     |
-| `F`, `+`, `-`           | Fit, zoom in, zoom out                               |
-| `G`                     | Toggle grid snapping                                 |
-| `1` / `2` / `3`         | Plan only / plan and 3D side by side / 3D            |
-| `K`                     | Walk through the house at eye height (3D)            |
-| `Page Up` / `Page Down` | Floor above / floor below                            |
-| `Alt` (held)            | Draw without snapping                                |
-| `Space` + drag          | Pan (or middle mouse button)                         |
-| `?`                     | List all keyboard shortcuts                          |
+| Key                     | Action                                                |
+| ----------------------- | ----------------------------------------------------- |
+| `V`                     | Select and move                                       |
+| `R`                     | Room: drag a rectangle of walls                       |
+| `W`                     | Wall: click corner by corner; type a length           |
+| `D` / `N` / `A`         | Door / window / arch: click on a wall                 |
+| `S`                     | Stairs to the floor above: click to place (`T`: turn) |
+| `E`                     | Fence: click post by post                             |
+| `L`                     | Outdoor area: drag a rectangle, or click its corners  |
+| `M`                     | Measure                                               |
+| `P`                     | Paint walls, floors and the roof                      |
+| `B`                     | Furniture: pick from the catalog, click               |
+| `R` (item in hand)      | Turn it a quarter (`Shift+R`: 15°)                    |
+| `B` (item selected)     | Back to the furniture catalog                         |
+| `,` / `.`               | Turn selected furniture (`Shift`: 15°)                |
+| `Ctrl+D`                | Duplicate selected furniture                          |
+| `Delete`                | Delete the selection                                  |
+| `Ctrl+Z` / `Ctrl+Y`     | Undo / redo                                           |
+| `Ctrl+S` / `Ctrl+O`     | Save / open a `.house.json` file                      |
+| `F`, `+`, `-`           | Fit, zoom in, zoom out                                |
+| `G`                     | Toggle grid snapping                                  |
+| `1` / `2` / `3`         | Plan only / plan and 3D side by side / 3D             |
+| `K`                     | Walk through the house at eye height (3D)             |
+| `Page Up` / `Page Down` | Floor above / floor below                             |
+| `Alt` (held)            | Draw without snapping                                 |
+| `Space` + drag          | Pan (or middle mouse button)                          |
+| `?`                     | List all keyboard shortcuts                           |
 
 In the 3D view, drag to orbit, right-drag to pan, scroll to zoom and click to select. The
 toolbar switches between **Walls up**, **Cutaway** (walls between the camera and the rooms
-are cut down) and **Walls down**, and shows or hides the roof.
+are cut down) and **Walls down**, and shows or hides the roof. The roof shows with Walls up
+on the top floor, so showing it switches to those. The browser remembers the view.
 
 **Paint** (`P`, or the brush in the 3D toolbar) works in both views: hover a wall face,
 floor or roof to preview the finish, click to paint it, `Shift`+click to paint every wall of
@@ -99,7 +100,9 @@ on the walls of the one below, so changing a floor's wall height raises the floo
 The roof moves to the new top floor. The plan shows the floor below faintly, to draw on, and
 the 3D view shows the active floor with the floors under it (floors above are hidden).
 **Stairs** (`S`) climb from the floor they are on to the one above; their steps follow the
-floor height, and they cut an opening in the floor above. `R` turns them while placing.
+floor height, and they cut an opening in the floor above. They are straight, or L-shaped
+with a landing where they turn; pick the shape in the tool options or in the inspector. `R`
+turns them while placing, and `T` makes an L-shaped stair turn the other way.
 
 **Garden.** **Fences** (`E`) are drawn like walls but do not make rooms. **Outdoor areas**
 (`L`) are lawns, patios, paths, driveways, gravel, decks, flower beds (soil) and mulch beds:

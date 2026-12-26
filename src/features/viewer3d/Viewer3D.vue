@@ -46,10 +46,36 @@ const roofLevelId = computed(() => project.project.levelOrder.at(-1)!)
 const hasRoof = computed(
   () => Object.keys(project.project.levels[roofLevelId.value]?.roofs ?? {}).length > 0,
 )
+/** Upper floors hide while a lower one is being edited, the roof with them. */
+const onRoofLevel = computed(() => editor.activeLevelId === roofLevelId.value)
+const roofShown = computed(
+  () => editor.showRoof && editor.wallDisplay === 'up' && onRoofLevel.value,
+)
+const roofHint = computed(() => {
+  if (roofShown.value) return undefined
+  if (!onRoofLevel.value) {
+    const top = project.project.levels[roofLevelId.value]?.name ?? 'the top floor'
+    return `The roof sits on ${top}, which is hidden from this floor. Click to go up and show it.`
+  }
+  if (editor.wallDisplay !== 'up')
+    return 'The roof is hidden while walls are cut away. Click to stand the walls up and show it.'
+  return undefined
+})
+/** Shows the roof with whatever that takes: the walls up, and the floor it sits on. */
+function toggleRoof() {
+  if (roofShown.value) {
+    editor.showRoof = false
+    return
+  }
+  editor.showRoof = true
+  editor.wallDisplay = 'up'
+  editor.activeLevelId = roofLevelId.value
+}
 function addRoof() {
   project.changeLevel('Add roof', roofLevelId.value, (lv) => setAutoRoofKind(lv, 'gable'))
   editor.showRoof = true
   editor.wallDisplay = 'up'
+  editor.activeLevelId = roofLevelId.value
 }
 const selection = useSelectionStore()
 const brush = usePaintStore()
@@ -518,11 +544,10 @@ defineExpose({ fit: () => view('corner') })
         <IconButton
           v-else
           icon="roof"
-          :label="editor.showRoof ? 'Hide the roof' : 'Show the roof'"
-          :hint="editor.wallDisplay === 'up' ? undefined : 'The roof shows only with Walls up'"
-          :active="editor.showRoof && editor.wallDisplay === 'up'"
-          :disabled="editor.wallDisplay !== 'up'"
-          @click="editor.showRoof = !editor.showRoof"
+          :label="roofShown ? 'Hide the roof' : 'Show the roof'"
+          :hint="roofHint"
+          :active="roofShown"
+          @click="toggleRoof"
         />
       </template>
       <AppButton
