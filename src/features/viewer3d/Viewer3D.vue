@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useCompactLayout } from '@/ui/useMediaQuery'
 /**
  * The 3D view: the active level and the floors under it. Rebuilds the model when the plan
  * changes, cuts walls away as the camera moves, and shares the selection with the 2D editor.
@@ -42,6 +43,8 @@ const editor = useEditorStore()
 const plan = usePlanStore()
 
 /** The roof sits on the top level, so that is where the toolbar looks for it and adds it. */
+/** Phones: touch wording, and the hint moves up clear of the floor switcher. */
+const compact = useCompactLayout()
 const roofLevelId = computed(() => project.project.levelOrder.at(-1)!)
 const hasRoof = computed(
   () => Object.keys(project.project.levels[roofLevelId.value]?.roofs ?? {}).length > 0,
@@ -603,6 +606,10 @@ defineExpose({ fit: () => view('corner') })
             : 'click to select · drag furniture to move it'
       }}
     </p>
+    <p v-else-if="compact" class="help compact">
+      One finger to orbit · two to pan and zoom ·
+      {{ painting ? 'tap to paint' : placing ? 'tap to place' : 'tap to select' }}
+    </p>
     <p v-else class="help">
       Drag to orbit · right-drag to pan · scroll to zoom ·
       {{
@@ -682,6 +689,18 @@ defineExpose({ fit: () => view('corner') })
   height: 20px;
   margin: 0 4px;
   background: var(--border);
+}
+.help.compact {
+  top: 76px;
+  bottom: auto;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 80%);
+  transform: translateX(-50%);
+  text-align: center;
 }
 .help {
   position: absolute;

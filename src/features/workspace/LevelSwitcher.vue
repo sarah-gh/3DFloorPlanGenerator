@@ -34,6 +34,9 @@ function addFloor(copyOuterWalls: boolean) {
 }
 
 defineExpose({ go })
+import { useCompactLayout } from '@/ui/useMediaQuery'
+/** On a phone only the + shows, to leave room for the Done button. */
+const compact = useCompactLayout()
 </script>
 
 <template>
@@ -59,7 +62,7 @@ defineExpose({ go })
       <IconButton
         icon="plus"
         label="Add floor"
-        show-label
+        :show-label="!compact"
         :active="menuOpen"
         @click="menuOpen = !menuOpen"
       />

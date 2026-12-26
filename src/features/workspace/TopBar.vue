@@ -5,6 +5,7 @@ import MenuButton, { type MenuItem } from '@/ui/MenuButton.vue'
 import SegmentedControl from '@/ui/SegmentedControl.vue'
 import { useEditorStore, type ViewLayout } from '@/stores/editor'
 import { useProjectStore } from '@/stores/project'
+import { useCompactLayout } from '@/ui/useMediaQuery'
 
 const project = useProjectStore()
 const editor = useEditorStore()
@@ -43,6 +44,16 @@ const exportItems: MenuItem[] = [
     run: () => emit('export', 'pdf'),
   },
 ]
+const compact = useCompactLayout()
+/** On a phone the file actions, exports and help share one menu. */
+const compactItems: MenuItem[] = [
+  { label: 'New', detail: 'Start an empty project', run: () => emit('new') },
+  { label: 'Open…', detail: 'Open a .house.json file', run: () => emit('open') },
+  { label: 'Save', detail: 'Download the project as a file', run: () => emit('save') },
+  { label: 'Sample house', detail: 'A ready-made house to explore', run: () => emit('sample') },
+  ...exportItems.map((i) => ({ ...i, label: `Export: ${i.label}` })),
+  { label: 'Getting started', run: () => emit('help', 'welcome') },
+]
 const helpItems: MenuItem[] = [
   { label: 'Getting started', run: () => emit('help', 'welcome') },
   { label: 'Keyboard shortcuts', shortcut: '?', run: () => emit('help', 'shortcuts') },
@@ -50,11 +61,13 @@ const helpItems: MenuItem[] = [
 </script>
 
 <template>
-  <header class="top-bar">
+  <header class="top-bar" :class="{ compact }">
     <div class="brand">
       <AppIcon name="house" :size="20" />
-      <span class="app">House Designer</span>
-      <span class="sep">/</span>
+      <template v-if="!compact">
+        <span class="app">House Designer</span>
+        <span class="sep">/</span>
+      </template>
       <span class="name">{{ project.project.name }}</span>
     </div>
     <SegmentedControl
@@ -63,7 +76,7 @@ const helpItems: MenuItem[] = [
       title="Layout (1, 2, 3)"
       @change="(v) => (editor.layout = v)"
     />
-    <div class="group">
+    <div v-if="!compact" class="group">
       <IconButton
         icon="file"
         label="New"
@@ -117,7 +130,8 @@ const helpItems: MenuItem[] = [
         @click="project.redo()"
       />
     </div>
-    <MenuButton icon="info" label="Help" :items="helpItems" />
+    <MenuButton v-if="compact" icon="menu" label="Menu" :items="compactItems" />
+    <MenuButton v-else icon="info" label="Help" :items="helpItems" />
   </header>
 </template>
 
@@ -153,5 +167,9 @@ const helpItems: MenuItem[] = [
 .group {
   display: flex;
   gap: 2px;
+}
+.top-bar.compact {
+  gap: 8px;
+  padding: 0 8px;
 }
 </style>

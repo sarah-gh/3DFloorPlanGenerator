@@ -6,6 +6,9 @@ furniture. The goal is a build mode in the spirit of life-simulation games, with
 
 **Try it:** https://sarah-gh.github.io/3DFloorPlanGenerator/ (built and published by
 `.github/workflows/pages.yml` on every push to `main`). Projects are kept in your own browser.
+It works on phones too: the tools move to the bottom, the inspector becomes a sheet that
+slides up, one finger works the tool, two fingers pan and pinch to zoom, and **Done** ends
+drawing in place of `Esc`.
 
 It has a 2D plan editor, a 3D view (walls, doors and windows, floors, ceilings, roofs,
 cutaway, walking inside), painting with real materials, furniture, several floors with

@@ -21,7 +21,11 @@ export const tooltip = reactive<{
 
 let timer = 0
 
+/** Touch screens have no hover: a tap would leave a tooltip standing over the screen. */
+const noHover = typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches
+
 export function showTooltip(el: Element, content: TooltipContent) {
+  if (noHover) return
   window.clearTimeout(timer)
   const r = el.getBoundingClientRect()
   // A short delay keeps tooltips from flashing while the pointer crosses a toolbar.

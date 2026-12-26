@@ -1,5 +1,7 @@
 /** Icon paths on a 24×24 grid, drawn with a 1.75 stroke. */
 export const ICONS = {
+  menu: 'M4 6h16M4 12h16M4 18h16',
+  check: 'M5 12.5l4.5 4.5L19 7',
   select: 'M6 3l12 8.5-5.5 1.2L9.8 18z',
   wall: 'M3 9.5h18v5H3z',
   room: 'M4 4h16v16H4zM4 4l4 4M20 4l-4 4M4 20l4-4M20 20l-4-4',

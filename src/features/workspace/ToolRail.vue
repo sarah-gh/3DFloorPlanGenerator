@@ -6,9 +6,12 @@
 import { computed } from 'vue'
 import IconButton from '@/ui/IconButton.vue'
 import { useEditorStore } from '@/stores/editor'
+import { useCompactLayout } from '@/ui/useMediaQuery'
 import { BUILD_TOOLS, type ToolEntry } from './buildTools'
 
 const editor = useEditorStore()
+/** On a phone the rail runs along the bottom of the screen and scrolls sideways. */
+const compact = useCompactLayout()
 
 const groups = computed(() => {
   const out: ToolEntry[][] = []
@@ -27,7 +30,7 @@ function pick(t: ToolEntry) {
 </script>
 
 <template>
-  <nav class="rail" aria-label="Build tools">
+  <nav class="rail" :class="{ compact }" aria-label="Build tools">
     <template v-for="(group, i) in groups" :key="group[0]!.group">
       <span v-if="i > 0" class="divider" />
       <IconButton
@@ -37,7 +40,7 @@ function pick(t: ToolEntry) {
         :label="t.label"
         :shortcut="t.key"
         :hint="!t.in3d && editor.layout === '3d' ? `${t.hint}. Opens the plan.` : t.hint"
-        tooltip="right"
+        :tooltip="compact ? 'top' : 'right'"
         :active="editor.tool === t.id"
         @click="pick(t)"
       />
@@ -46,6 +49,24 @@ function pick(t: ToolEntry) {
 </template>
 
 <style scoped>
+.rail.compact {
+  flex-direction: row;
+  padding: 4px 6px;
+  border-right: 0;
+  border-top: 1px solid var(--border);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.rail.compact .divider {
+  width: 1px;
+  height: auto;
+  margin: 6px 4px;
+}
+.rail.compact :deep(.icon-button) {
+  width: 44px;
+  height: 44px;
+}
 .rail {
   display: flex;
   flex-direction: column;

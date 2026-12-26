@@ -23,6 +23,8 @@ import ExportHost from '@/features/export/ExportHost.vue'
 import ShortcutsDialog from '@/features/help/ShortcutsDialog.vue'
 import WelcomeDialog from '@/features/help/WelcomeDialog.vue'
 import { useShortcuts } from './useShortcuts'
+import AppButton from '@/ui/AppButton.vue'
+import { useCompactLayout } from '@/ui/useMediaQuery'
 
 const { project, editor, selection, deleteSelection } = useInspector()
 const planEditor = ref<InstanceType<typeof PlanEditor> | null>(null)
@@ -106,6 +108,12 @@ async function open() {
   }
 }
 
+/** Phones: the panes stack, the tools run along the bottom, and Done stands in for Esc. */
+const compact = useCompactLayout()
+function done() {
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+}
+
 if (!localStorage.getItem(WELCOMED_KEY) && !hasContent()) dialog.value = 'welcome'
 
 useShortcuts({
@@ -121,7 +129,7 @@ useShortcuts({
 </script>
 
 <template>
-  <div class="workspace">
+  <div class="workspace" :class="{ compact }">
     <TopBar
       :exporting="exporter?.busy"
       @new="newProject"
@@ -142,10 +150,19 @@ useShortcuts({
           <Viewer3D />
         </section>
         <LevelSwitcher ref="levels" />
+        <AppButton
+          v-if="compact && !['select', 'furniture', 'paint'].includes(editor.tool)"
+          class="done"
+          icon="check"
+          label="Done"
+          variant="primary"
+          @click="done"
+        />
       </main>
       <InspectorPanel />
     </div>
     <StatusBar
+      v-if="!compact"
       :hint="hint"
       :pointer="pointer"
       :zoom="zoom"
@@ -190,5 +207,34 @@ useShortcuts({
 }
 .stage.split .plan {
   border-right: 1px solid var(--border);
+}
+.done {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+  box-shadow: var(--shadow-lg);
+}
+
+/* Phones: plan and 3D one above the other, then the inspector sheet, then the tools. */
+.compact .body {
+  flex-direction: column;
+}
+.compact .stage {
+  order: 1;
+  min-height: 0;
+}
+.compact .stage.split {
+  flex-direction: column;
+}
+.compact .stage.split .plan {
+  border-right: 0;
+  border-bottom: 1px solid var(--border);
+}
+.compact .body > :deep(.inspector) {
+  order: 2;
+}
+.compact .body > :deep(.rail) {
+  order: 3;
 }
 </style>

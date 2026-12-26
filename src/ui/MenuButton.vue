@@ -81,6 +81,9 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   min-width: 260px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
   padding: 6px;
   border-radius: var(--radius-lg);
   background: var(--surface);

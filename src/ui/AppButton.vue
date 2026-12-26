@@ -7,7 +7,7 @@ withDefaults(
   defineProps<{
     label: string
     icon?: IconName
-    variant?: 'default' | 'danger'
+    variant?: 'default' | 'danger' | 'primary'
     pressed?: boolean
     disabled?: boolean
   }>(),
@@ -58,6 +58,18 @@ function click(e: MouseEvent) {
 .app-button:disabled {
   opacity: 0.5;
   cursor: default;
+}
+.primary {
+  height: 40px;
+  padding: 0 16px;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.primary:hover:not(:disabled) {
+  border-color: var(--accent);
+  filter: brightness(1.05);
 }
 .danger {
   color: var(--danger);
